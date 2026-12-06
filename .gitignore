@@ -17,3 +17,11 @@ __pycache__/
 .idea/
 .DS_Store
 Thumbs.db
+
+# KiCad temporary and backup files
+*-backups/
+*.kicad_prl
+*.lck
+*.rpt
+fp-info-cache
+
