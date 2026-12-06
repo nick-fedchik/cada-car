@@ -11,7 +11,8 @@ component markings or measurements are confirmed.
 | Radio | Chassis label says 2.4 GHz. Board has an `ANT` pad with a wire antenna. |
 | Crystal | Metal can marked `12.000` is present. This is a reference-frequency component, not the 2.4 GHz carrier itself. |
 | Steering | Yellow and white wires run to a two-wire motor that turns the front wheels. |
-| Motor marking | Read as `F130-7120-38V`; rated voltage remains unverified. |
+| Steering motor | Marking read as `F130-7120-38V`; rated voltage remains unverified. |
+| Propulsion motor | Rear motor drives the wheels; marking read as `260SC-2482-38V`. Rated voltage remains unverified. |
 
 ## Tentative identifications
 
@@ -28,7 +29,7 @@ component markings or measurements are confirmed.
 ## Unknowns to resolve
 
 - Exact battery chemistry, nominal voltage, and charge limits.
-- Exact motor voltage/current ratings and which motor drives propulsion.
+- Exact voltage/current ratings for both motors.
 - IC identities, pinouts, and which outputs drive steering and propulsion.
 - Whether a compatible `SY-C51001` transmitter is available.
 - Whether the receiver protocol can be reused or the control board should be

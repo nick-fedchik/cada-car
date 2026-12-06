@@ -10,10 +10,11 @@ for model `SY-C51001` lists operation from 2402 to 2480 MHz. This identifies a
 likely radio family, but the control protocol and compatible transmitter have
 not yet been confirmed.
 
-The front steering mechanism uses a two-wire motor. The motor marking has been
-read as `F130-7120-38V`, but its rated voltage has not been verified. A crystal
-marked `12.000` is present on the board. The possible `MX1616L` marking on a
-motor-driver IC also needs a clearer identification.
+The front steering mechanism uses a two-wire motor marked `F130-7120-38V`.
+The rear drivetrain motor is marked `260SC-2482-38V`. The rated voltages of
+both motors have not been verified. A crystal marked `12.000` is present on
+the board. The possible `MX1616L` marking on a motor-driver IC also needs a
+clearer identification.
 
 ## Project approach
 
