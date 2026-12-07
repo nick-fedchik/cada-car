@@ -1,0 +1,327 @@
+#define _POSIX_C_SOURCE 200809L
+
+#include "cada_client.h"
+
+#include <errno.h>
+#include <fcntl.h>
+#include <linux/joystick.h>
+#include <signal.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/ioctl.h>
+#include <termios.h>
+#include <time.h>
+#include <unistd.h>
+
+static volatile sig_atomic_t g_stop = 0;
+static struct termios g_orig_termios;
+static bool g_raw_tty = false;
+
+static void on_sigint(int sig) {
+    (void)sig;
+    g_stop = 1;
+}
+
+static void restore_tty(void) {
+    if (g_raw_tty) {
+        tcsetattr(STDIN_FILENO, TCSANOW, &g_orig_termios);
+        g_raw_tty = false;
+    }
+}
+
+static void setup_raw_tty(void) {
+    if (!isatty(STDIN_FILENO)) {
+        return;
+    }
+    if (tcgetattr(STDIN_FILENO, &g_orig_termios) != 0) {
+        return;
+    }
+    struct termios raw = g_orig_termios;
+    raw.c_lflag &= (tcflag_t)~(ICANON | ECHO);
+    raw.c_cc[VMIN] = 0;
+    raw.c_cc[VTIME] = 0;
+    if (tcsetattr(STDIN_FILENO, TCSANOW, &raw) == 0) {
+        g_raw_tty = true;
+        atexit(restore_tty);
+    }
+}
+
+static void sleep_ms(uint32_t ms) {
+    struct timespec ts;
+    ts.tv_sec = (time_t)(ms / 1000u);
+    ts.tv_nsec = (long)((ms % 1000u) * 1000000u);
+    while (nanosleep(&ts, &ts) == -1 && errno == EINTR) {
+    }
+}
+
+static int16_t apply_deadzone_permille(int16_t raw_js, int16_t dz_permille) {
+    int32_t norm = ((int32_t)raw_js * 1000) / 32767;
+    if (norm > 1000) {
+        norm = 1000;
+    }
+    if (norm < -1000) {
+        norm = -1000;
+    }
+    const int32_t mag = (norm < 0) ? -norm : norm;
+    if (mag <= dz_permille) {
+        return 0;
+    }
+    const int32_t scaled = ((mag - dz_permille) * 1000) / (1000 - dz_permille);
+    return (int16_t)((norm < 0) ? -scaled : scaled);
+}
+
+static void hold_drive_ms(cada_client_t *cli, int16_t thr, int16_t steer, uint32_t total_ms) {
+    uint32_t done = 0u;
+    while (done < total_ms) {
+        cada_client_set_drive(cli, thr, steer, 0, 0u);
+        const uint32_t step = (total_ms - done > 50u) ? 50u : (total_ms - done);
+        sleep_ms(step);
+        done += step;
+    }
+}
+
+static int run_demo_poc01(cada_client_t *cli) {
+    printf("[cada_ctl] Running TC-POC-01 sequence: ARM -> START +60%% (3s) -> STOP -> START -60%% (3s) -> STOP -> DISARM\n");
+    sleep_ms(250u); /* establish steady 100 ms heartbeat stream */
+
+    cada_client_send_action(cli, CADA_ACT_ARM, 0, 0);
+    sleep_ms(200u);
+
+    cada_client_send_action(cli, CADA_ACT_START, 600, 0);
+    hold_drive_ms(cli, 600, 0, 3000u);
+
+    cada_client_send_action(cli, CADA_ACT_STOP, 0, 0);
+    hold_drive_ms(cli, 0, 0, 400u);
+
+    cada_client_send_action(cli, CADA_ACT_START, -600, 0);
+    hold_drive_ms(cli, -600, 0, 3000u);
+
+    cada_client_send_action(cli, CADA_ACT_STOP, 0, 0);
+    hold_drive_ms(cli, 0, 0, 400u);
+
+    cada_client_send_action(cli, CADA_ACT_DISARM, 0, 0);
+    sleep_ms(250u);
+
+    cada_client_snapshot_t snap;
+    cada_client_get_snapshot(cli, &snap);
+    printf(
+        "[cada_ctl] TC-POC-01 complete: connected=%d state=%s fault=0x%04X tx=%u rx=%u crc_err=%u avg_rtt=%.2f ms\n",
+        (int)snap.connected,
+        cada_state_name((cada_state_t)snap.last_telem.fsm_state),
+        snap.last_telem.fault_flags,
+        snap.tx_packets,
+        snap.rx_packets,
+        snap.rx_crc_errors,
+        (double)snap.avg_rtt_ms
+    );
+    return (!snap.connected || snap.last_telem.fault_flags != 0u ||
+            snap.last_telem.fsm_state != CADA_STATE_DISARMED)
+               ? 1
+               : 0;
+}
+
+int main(int argc, char **argv) {
+    const char *host = "127.0.0.1";
+    uint16_t port = CADA_DEFAULT_UDP_PORT;
+    const char *js_path = "/dev/input/js0";
+    const char *csv_path = NULL;
+    int16_t deadzone_permille = 120;
+    bool demo_poc01 = false;
+    uint32_t duration_ms = 0u;
+
+    for (int i = 1; i < argc; ++i) {
+        if (strcmp(argv[i], "--host") == 0 && i + 1 < argc) {
+            host = argv[++i];
+        } else if (strcmp(argv[i], "--port") == 0 && i + 1 < argc) {
+            port = (uint16_t)strtoul(argv[++i], NULL, 10);
+        } else if (strcmp(argv[i], "--js") == 0 && i + 1 < argc) {
+            js_path = argv[++i];
+        } else if (strcmp(argv[i], "--csv") == 0 && i + 1 < argc) {
+            csv_path = argv[++i];
+        } else if (strcmp(argv[i], "--deadzone") == 0 && i + 1 < argc) {
+            deadzone_permille = (int16_t)strtol(argv[++i], NULL, 10);
+        } else if (strcmp(argv[i], "--demo-poc01") == 0) {
+            demo_poc01 = true;
+        } else if (strcmp(argv[i], "--duration-ms") == 0 && i + 1 < argc) {
+            duration_ms = (uint32_t)strtoul(argv[++i], NULL, 10);
+        } else if (strcmp(argv[i], "--help") == 0 || strcmp(argv[i], "-h") == 0) {
+            printf(
+                "Usage: %s [--host IP] [--port 4210] [--js /dev/input/js0] [--csv log.csv] [--demo-poc01] [--duration-ms N]\n",
+                argv[0]
+            );
+            return 0;
+        }
+    }
+
+    signal(SIGINT, on_sigint);
+    signal(SIGTERM, on_sigint);
+
+    cada_client_config_t cfg = {
+        .host = host,
+        .port = port,
+        .heartbeat_ms = CADA_HEARTBEAT_PERIOD_MS,
+        .source = CADA_SRC_OPERATOR,
+        .csv_log_path = csv_path
+    };
+    cada_client_t *cli = cada_client_create(&cfg);
+    if (cli == NULL || !cada_client_start(cli)) {
+        fprintf(stderr, "cada_ctl: failed to start UDP client for %s:%u\n", host, (unsigned)port);
+        cada_client_destroy(cli);
+        return 1;
+    }
+
+    if (demo_poc01) {
+        int rc = run_demo_poc01(cli);
+        cada_client_destroy(cli);
+        return rc;
+    }
+
+    int js_fd = open(js_path, O_RDONLY | O_NONBLOCK);
+    char js_name[128] = "none";
+    if (js_fd >= 0) {
+        if (ioctl(js_fd, JSIOCGNAME(sizeof(js_name)), js_name) < 0) {
+            snprintf(js_name, sizeof(js_name), "joystick");
+        }
+        /* Reject laptop accelerometer virtual joysticks unless explicitly requested */
+        if (strstr(js_name, "Accelerometer") != NULL || strstr(js_name, "LIS3LV02DL") != NULL) {
+            close(js_fd);
+            js_fd = -1;
+            snprintf(js_name, sizeof(js_name), "none (ignored accel sensor)");
+        }
+    }
+
+    if (duration_ms == 0u) {
+        setup_raw_tty();
+    }
+
+    printf(
+        "[cada_ctl] Target %s:%u | Gamepad: %s | Keys: [a]ARM [d]DISARM [s]START [x]STOP [SPACE]ESTOP [c]CLEAR [i/k]thr [j/l]steer [q]quit\n",
+        host,
+        (unsigned)port,
+        js_name
+    );
+
+    int16_t thr = 0;
+    int16_t steer = 0;
+    uint32_t elapsed_ms = 0u;
+    uint32_t print_accum_ms = 0u;
+
+    while (!g_stop) {
+        if (js_fd >= 0) {
+            struct js_event ev;
+            ssize_t rn = 0;
+            while ((rn = read(js_fd, &ev, sizeof(ev))) == (ssize_t)sizeof(ev)) {
+                const uint8_t type = (uint8_t)(ev.type & ~JS_EVENT_INIT);
+                if (type == JS_EVENT_AXIS) {
+                    if (ev.number == 0u) {
+                        steer = apply_deadzone_permille(ev.value, deadzone_permille);
+                    } else if (ev.number == 1u) {
+                        /* Stick Y up is negative on Linux js API */
+                        const int32_t inv = (ev.value == -32768) ? 32767 : -ev.value;
+                        thr = apply_deadzone_permille((int16_t)inv, deadzone_permille);
+                    }
+                } else if (type == JS_EVENT_BUTTON && ev.value == 1) {
+                    /* Logitech F310 / GamePro MG680 XInput layout */
+                    switch (ev.number) {
+                        case 0: cada_client_send_action(cli, CADA_ACT_START, thr, steer); break;      /* A */
+                        case 1: thr = 0; steer = 0; cada_client_send_action(cli, CADA_ACT_ESTOP, 0, 0); break; /* B */
+                        case 2: thr = 0; steer = 0; cada_client_send_action(cli, CADA_ACT_STOP, 0, 0); break;  /* X */
+                        case 3: cada_client_send_action(cli, CADA_ACT_CLEAR_FAULT, 0, 0); break;      /* Y */
+                        case 4: thr = 0; steer = 0; cada_client_send_action(cli, CADA_ACT_DISARM, 0, 0); break;/* LB */
+                        case 5: cada_client_send_action(cli, CADA_ACT_ARM, 0, 0); break;              /* RB */
+                        default: break;
+                    }
+                }
+            }
+            if (rn == 0 || (rn < 0 && errno != EAGAIN && errno != EWOULDBLOCK)) {
+                /* Gamepad unplugged -> immediately zero drive */
+                close(js_fd);
+                js_fd = -1;
+                thr = 0;
+                steer = 0;
+                cada_client_set_drive(cli, 0, 0, 0, 0u);
+            }
+        }
+
+        if (g_raw_tty) {
+            char ch = 0;
+            while (read(STDIN_FILENO, &ch, 1u) == 1) {
+                if (ch == 'q' || ch == 'Q') {
+                    g_stop = 1;
+                } else if (ch == 'a' || ch == 'A') {
+                    cada_client_send_action(cli, CADA_ACT_ARM, 0, 0);
+                } else if (ch == 'd' || ch == 'D') {
+                    thr = 0; steer = 0;
+                    cada_client_send_action(cli, CADA_ACT_DISARM, 0, 0);
+                } else if (ch == 's' || ch == 'S') {
+                    cada_client_send_action(cli, CADA_ACT_START, thr, steer);
+                } else if (ch == 'x' || ch == 'X') {
+                    thr = 0; steer = 0;
+                    cada_client_send_action(cli, CADA_ACT_STOP, 0, 0);
+                } else if (ch == ' ' || ch == 'e' || ch == 'E') {
+                    thr = 0; steer = 0;
+                    cada_client_send_action(cli, CADA_ACT_ESTOP, 0, 0);
+                } else if (ch == 'c' || ch == 'C') {
+                    cada_client_send_action(cli, CADA_ACT_CLEAR_FAULT, 0, 0);
+                } else if (ch == 'i' || ch == 'w') {
+                    thr = (int16_t)((thr + 100 > 1000) ? 1000 : (thr + 100));
+                    cada_client_set_drive(cli, thr, steer, 0, 0u);
+                } else if (ch == 'k') {
+                    thr = (int16_t)((thr - 100 < -1000) ? -1000 : (thr - 100));
+                    cada_client_set_drive(cli, thr, steer, 0, 0u);
+                } else if (ch == 'j') {
+                    steer = (int16_t)((steer - 200 < -1000) ? -1000 : (steer - 200));
+                    cada_client_set_drive(cli, thr, steer, 0, 0u);
+                } else if (ch == 'l') {
+                    steer = (int16_t)((steer + 200 > 1000) ? 1000 : (steer + 200));
+                    cada_client_set_drive(cli, thr, steer, 0, 0u);
+                } else if (ch == '0') {
+                    thr = 0; steer = 0;
+                    cada_client_set_drive(cli, 0, 0, 0, 0u);
+                }
+            }
+        }
+
+        cada_client_set_drive(cli, thr, steer, 0, 0u);
+        sleep_ms(20u);
+        elapsed_ms += 20u;
+        print_accum_ms += 20u;
+
+        if (print_accum_ms >= 200u) {
+            print_accum_ms = 0u;
+            cada_client_snapshot_t snap;
+            cada_client_get_snapshot(cli, &snap);
+            if (g_raw_tty) {
+                printf(
+                    "\r[LINK:%s] state=%-13s fault=0x%04X set=(%+5d,%+5d) app=(%+5d,%+5d) V=%4u mV I=%+4d mA RTT=%.1f ms   ",
+                    snap.connected ? "UP  " : "DOWN",
+                    cada_state_name((cada_state_t)snap.last_telem.fsm_state),
+                    snap.last_telem.fault_flags,
+                    (int)thr,
+                    (int)steer,
+                    (int)snap.last_telem.applied_throttle_permille,
+                    (int)snap.last_telem.applied_steer_permille,
+                    (unsigned)snap.last_telem.vsys_mv,
+                    (int)snap.last_telem.isys_ma,
+                    (double)snap.avg_rtt_ms
+                );
+                fflush(stdout);
+            }
+        }
+
+        if (duration_ms != 0u && elapsed_ms >= duration_ms) {
+            break;
+        }
+    }
+
+    if (g_raw_tty) {
+        printf("\n");
+        restore_tty();
+    }
+    if (js_fd >= 0) {
+        close(js_fd);
+    }
+    cada_client_destroy(cli);
+    return 0;
+}
