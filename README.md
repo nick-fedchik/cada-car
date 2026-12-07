@@ -20,8 +20,48 @@
    * центральний ходовий мікроконтролер **ESP32-DOWD-V3** (30 виводів, міст універсальної послідовної шини USB Type-C — англ. *Universal Serial Bus* — на мікросхемі CH340) та окремий модуль передньої камери **ESP32-CAM** (матриця OV2640 на 2 Мп із зовнішньою псевдостатичною оперативною пам'яттю 4 МБ PSRAM);
    * силова частина на двох модулях транзисторних мостів **MX1508** на польових транзисторах з ізольованим затвором (англ. *Metal-Oxide-Semiconductor Field-Effect Transistor*, MOSFET), двох підвищувальних імпульсних перетворювачах постійної напруги **MT3608** (3,6 В → 5,00 В) і двонапрямному цифровому вимірювачі потужності **INA226**;
    * навігаційні та охоронні датчики: шестіосьовий інерціальний вимірювальний модуль (англ. *Inertial Measurement Unit*, IMU) **LSM6DS3**, тривісний магнітометр **HW-127**, два часопролітні лазерні далекоміри (англ. *Time-of-Flight*, ToF) **VL53L0X** (передній і задній), оптичний сенсор жестів та освітленості **APDS-9960**, цифровий датчик температури й вологості **HDC1080**, мікрохвильовий доплерівський радар **RCWL-0516**, тепловий інфрачервоний датчик руху **SR-505**, екран локальної діагностики **OLED 0,96"** та магнітний тахометр заднього колеса на біполярному датчику Холла **SS41F**;
-   * базовий контур оператора та обчислень: робоча станція **AORUS-5-SE** (GeForce RTX 3070, SM 8.6) і стаціонарний вузол **Jetson AGX Orin (J501)** (SM 8.7) на спільній графічній архітектурі NVIDIA Ampere з точкою доступу Wi-Fi на адаптері **TP-Link TL-WN722N**, бездротовий геймпад **GamePro MG680**, дротовий еталон **Logitech F310** та смартфон **Samsung Galaxy S22** для мобільного пульта на Android;
-   * визначено програмну архітектуру без інтерпретаторів у контурі керування: бортові прошивки й мережеві демони мовою **C** (спільний заголовок протоколу `cada_proto.h` та імітатор шасі `cada_sim`), стаціонарна приладова панель оператора на **C та C++** (SDL2, OpenGL 3, Dear ImGui, ImPlot) і мобільний додаток виключно мовою **Kotlin** (Jetpack Compose).
+   * базовий контур оператора та обчислень: робоча станція **AORUS-5-SE** (GeForce RTX 3070, SM 8.6) і стаціонарний вузол **Jetson AGX Orin (J501)** (SM 8.7) на спільній графічній архітектурі NVIDIA Ampere з точкою доступу Wi-Fi на адаптері **TP-Link TL-WN722N**, бездротовий геймпад **GamePro MG680**, дротовий еталон **Logitech F310** та смартфон **Samsung Galaxy S22** для мобільного пульта на Android.
+3. **Програмний контур доапаратного відпрацювання (Фаза 0.5) та прискорювач Ampere реалізовані:**
+   * спільне переносне ядро мовою **C11** без прив'язки до операційної системи ([`include/cada_proto.h`](include/cada_proto.h), [`include/cada_fsm.h`](include/cada_fsm.h), [`core/cada_fsm.c`](core/cada_fsm.c)) — 24-байтний кадр команд і 48-байтний кадр телеметрії з контрольною сумою `CRC-16/CCITT-FALSE`, 7-становий детермінований автомат безпеки приводу, шлюз допуску команд за [`ADR-005`](docs/adr/ADR-005-hybrid-edge-ai-and-safety-admission-gate.md), захист упорів керма `F130` та статичний кільцевий буфер датчиків;
+   * клієнтський рушій зв'язку [`client/cada_client.c`](client/cada_client.c) (`100 мс` монотонний пульс, кільцеві буфери осцилограм, запис телеметрії у CSV), мережевий імітатор шасі [`tools/cada_sim.c`](tools/cada_sim.c) (модель батареї 3S Ni-MH, пускового струму `260SC`, тахометра `SS41F` та сокета інжекції аварій `127.0.0.1:4211`), імітатор потоку камери [`tools/cada_mjpeg_sim.c`](tools/cada_mjpeg_sim.c) та консольний пульт [`tools/cada_ctl.c`](tools/cada_ctl.c);
+   * стаціонарна приладова панель оператора [`c2/`](c2/) (`cada_c2` на базі **SDL2 + OpenGL 3 + Dear ImGui + ImPlot + libturbojpeg**) із живими осцилограмами `V_SYS` / `I_SYS` / `RSSI`, підтримкою геймпадів та опційним апаратним відеоконвеєром **NVIDIA Ampere** ([`c2/ampere_gpu_pipeline.cu`](c2/ampere_gpu_pipeline.cu): `nvJPEG` + детектор стикувальної мітки у CUDA + пряме копіювання `CUDA-OpenGL Interop` під архітектури `SM 8.6` / `SM 8.7`);
+   * мобільний пульт керування [`android/`](android/) виключно мовою **Kotlin** (Jetpack Compose, без NDK та JNI) із побітовою сумісністю з еталонними бінарними векторами [`tests/vectors/`](tests/vectors/), підтримкою геймпадів по Bluetooth HID та USB-OTG і автоматичною безпечною зупинкою при згортанні додатка.
+
+---
+
+## Збірка та запуск програмних компонентів
+
+### Нативні інструменти C11 / C++17 (`x86_64` та `aarch64`)
+
+```bash
+# Базова збірка (імітатори, консольний пульт, тести та панель cada_c2 на libturbojpeg)
+cmake -B build-gcc -G Ninja
+cmake --build build-gcc
+ctest --test-dir build-gcc --output-on-failure
+
+# Збірка приладової панелі з апаратним конвеєром NVIDIA Ampere (RTX 3070 SM 8.6 / Orin SM 8.7)
+cmake -B build-cuda -G Ninja -DCADA_ENABLE_CUDA_TRT=ON
+cmake --build build-cuda
+
+# Крос-компіляція базових утиліт і тестів під ARM64 (Jetson AGX Orin)
+cmake -B build-aarch64 -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/aarch64-linux-gnu.cmake -DCADA_BUILD_C2=OFF
+cmake --build build-aarch64
+```
+
+Приклад локального стендового прогону без фізичного шасі:
+
+```bash
+./build-cuda/cada_sim --port 4210 --ctrl-port 4211 &
+./build-cuda/cada_mjpeg_sim --port 18081 --fps 30 &
+__NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia ./build-cuda/cada_c2 --port 4210 --cam-port 18081
+```
+
+### Мобільний пульт Android (`Kotlin + Jetpack Compose`)
+
+```bash
+cd android
+./gradlew testDebugUnitTest assembleDebug
+```
 
 ---
 
