@@ -1,0 +1,11 @@
+# kind	filename	fields	hex	crc16
+CMD	cmd_00.bin	seq=1,client_ms=100,action=0,source=0,thr=0,steer=0,tilt=0,flags=0	44430101010000006400000000000000000000000000aac8	0xc8aa
+CMD	cmd_01.bin	seq=2,client_ms=200,action=1,source=0,thr=0,steer=0,tilt=-10,flags=1	4443010102000000c8000000010000000000f601000006f4	0xf406
+CMD	cmd_02.bin	seq=42,client_ms=4250,action=3,source=0,thr=600,steer=-350,tilt=15,flags=0	444301012a0000009a10000003005802a2fe0f000000c357	0x57c3
+CMD	cmd_03.bin	seq=43,client_ms=7350,action=3,source=1,thr=-600,steer=1000,tilt=-30,flags=2	444301012b000000b61c00000301a8fde803e2020000e900	0x00e9
+CMD	cmd_04.bin	seq=99,client_ms=9900,action=5,source=0,thr=0,steer=0,tilt=0,flags=0	4443010163000000ac2600000500000000000000000070c1	0xc170
+CMD	cmd_05.bin	seq=100,client_ms=10500,action=6,source=0,thr=0,steer=0,tilt=0,flags=0	44430101640000000429000006000000000000000000e260	0x60e2
+TELEM	telem_00.bin	seq=1,uptime_ms=120,echo_ms=100,state=1,src=0,fault=0,thr=0,steer=0,vsys=3920,isys=108,rssi=-48,surf=1,perr=0,rf=850,rr=1200,pulses=0,temp=245,sflags=3	544301020100000078000000640000000100000000000000500f6c00d00100005203b00400000000f50003000000bbb8	0xb8bb
+TELEM	telem_01.bin	seq=15,uptime_ms=4500,echo_ms=4400,state=4,src=0,fault=0,thr=600,steer=-350,vsys=3680,isys=412,rssi=-55,surf=2,perr=1,rf=420,rr=980,pulses=184,temp=263,sflags=67	544301020f0000009411000030110000040000005802a2fe600e9c01c9020100a401d403b8000000070143000000df65	0x65df
+TELEM	telem_02.bin	seq=19,uptime_ms=4900,echo_ms=4500,state=6,src=0,fault=6,thr=0,steer=0,vsys=3210,isys=835,rssi=-67,surf=4,perr=3,rf=150,rr=65535,pulses=205,temp=291,sflags=17	5443010213000000241300009411000006000600000000008a0c4303bd0403009600ffffcd000000230111000000eb26	0x26eb
+TELEM	telem_03.bin	seq=80,uptime_ms=60000,echo_ms=59900,state=1,src=2,fault=0,thr=0,steer=0,vsys=4180,isys=-185,rssi=-42,surf=1,perr=0,rf=195,rr=1500,pulses=1024,temp=275,sflags=11	544301025000000060ea0000fce900000102000000000000541047ffd6010000c300dc050004000013010b000000597a	0x7a59

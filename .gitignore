@@ -1,5 +1,6 @@
 # Build artifacts
 build/
+build-*/
 dist/
 out/
 .pio/
@@ -7,6 +8,13 @@ out/
 *.elf
 *.hex
 *.bin
+!tests/vectors/**
+
+# Android / Gradle build caches
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
 
 # Local Python environments and caches
 .venv/
@@ -17,6 +25,8 @@ __pycache__/
 .idea/
 .DS_Store
 Thumbs.db
+*.core
+core.*
 
 # KiCad temporary and backup files
 *-backups/
