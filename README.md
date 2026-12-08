@@ -25,27 +25,35 @@
    * спільне переносне ядро мовою **C11** без прив'язки до операційної системи ([`include/cada_proto.h`](include/cada_proto.h), [`include/cada_fsm.h`](include/cada_fsm.h), [`core/cada_fsm.c`](core/cada_fsm.c)) — 24-байтний кадр команд і 48-байтний кадр телеметрії з контрольною сумою `CRC-16/CCITT-FALSE`, 7-становий детермінований автомат безпеки приводу, шлюз допуску команд за [`ADR-005`](docs/adr/ADR-005-hybrid-edge-ai-and-safety-admission-gate.md), захист упорів керма `F130` та статичний кільцевий буфер датчиків;
    * клієнтський рушій зв'язку [`client/cada_client.c`](client/cada_client.c) (`100 мс` монотонний пульс, кільцеві буфери осцилограм, запис телеметрії у CSV), мережевий імітатор шасі [`tools/cada_sim.c`](tools/cada_sim.c) (модель батареї 3S Ni-MH, пускового струму `260SC`, тахометра `SS41F` та сокета інжекції аварій `127.0.0.1:4211`), імітатор потоку камери [`tools/cada_mjpeg_sim.c`](tools/cada_mjpeg_sim.c) та консольний пульт [`tools/cada_ctl.c`](tools/cada_ctl.c);
    * стаціонарна приладова панель оператора [`c2/`](c2/) (`cada_c2` на базі **SDL2 + OpenGL 3 + Dear ImGui + ImPlot + libturbojpeg**) із живими осцилограмами `V_SYS` / `I_SYS` / `RSSI`, підтримкою геймпадів та опційним апаратним відеоконвеєром **NVIDIA Ampere** ([`c2/ampere_gpu_pipeline.cu`](c2/ampere_gpu_pipeline.cu): `nvJPEG` + детектор стикувальної мітки у CUDA + пряме копіювання `CUDA-OpenGL Interop` під архітектури `SM 8.6` / `SM 8.7`);
-   * мобільний пульт керування [`android/`](android/) виключно мовою **Kotlin** (Jetpack Compose, без NDK та JNI) із побітовою сумісністю з еталонними бінарними векторами [`tests/vectors/`](tests/vectors/), підтримкою геймпадів по Bluetooth HID та USB-OTG і автоматичною безпечною зупинкою при згортанні додатка.
+   * мобільний пульт керування [`android/`](android/) виключно мовою **Kotlin** (Jetpack Compose, без NDK та JNI) із побітовою сумісністю з еталонними бінарними векторами [`tests/vectors/`](tests/vectors/), підтримкою геймпадів по Bluetooth HID та USB-OTG і автоматичною безпечною зупинкою при згортанні додатка;
+   * бортові модулі C11 без операційної системи та каркаси прошивок ESP-IDF: драйвери шини I²C [`core/cada_i2c_drivers.c`](core/cada_i2c_drivers.c) (`INA226` `0x41`, розведення двох `VL53L0X` на `0x30`/`0x31` через `XSHUT`, `HDC1080`, `SSD1306`), контур тихої варти [`core/cada_guard.c`](core/cada_guard.c), скінченний автомат індуктивного паркування й заряджання `3S Ni-MH` [`core/cada_docking.c`](core/cada_docking.c), квантований класифікатор поверхні `INT8` 1D-CNN+MLP [`core/cada_surface_ml.c`](core/cada_surface_ml.c) (`17 168` байтів ваг у Flash, конвеєр навчання [`tools/train_surface_int8.py`](tools/train_surface_int8.py)) та каркаси [`firmware/esp32_rover/`](firmware/esp32_rover/) і [`firmware/esp32_cam/`](firmware/esp32_cam/);
+   * локальний пакет стендової ко-симуляції Hardware-in-the-Loop для вузлів **PYNQ-Z1** (`XC7Z020` + OpenXC7 + `PREEMPT_RT`) у каталозі [`hil/pynq-z1/`](hil/pynq-z1/): синтезоване ядро `AXI3` (`Fmax = 111,84 МГц` при вимозі `100 МГц`, `2341 LUT`, `794 FF`, `0 DSP48E1`), 10-наносекундний секундомір аварійної відсічки `INA_ALERT` / `DEADMAN`, детектор наскрізного струму H-мосту, замкнений C++17 тест Verilator [`tests/test_pynq_hil_verilator.cpp`](tests/test_pynq_hil_verilator.cpp) та 32-бітна крос-збірка `armv7l` ([`cmake/arm-linux-gnueabihf.cmake`](cmake/arm-linux-gnueabihf.cmake)).
 
 ---
 
 ## Збірка та запуск програмних компонентів
 
-### Нативні інструменти C11 / C++17 (`x86_64` та `aarch64`)
+### Нативні інструменти C11 / C++17 (`x86_64`, `aarch64`, `armv7l`) та HIL-симуляція
 
 ```bash
-# Базова збірка (імітатори, консольний пульт, тести та панель cada_c2 на libturbojpeg)
-cmake -B build-gcc -G Ninja
-cmake --build build-gcc
-ctest --test-dir build-gcc --output-on-failure
+# Базова збірка (імітатори, консольний пульт, модульні тести, ко-симуляція Verilator та панель cada_c2)
+cmake -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+ctest --test-dir build --output-on-failure
 
 # Збірка приладової панелі з апаратним конвеєром NVIDIA Ampere (RTX 3070 SM 8.6 / Orin SM 8.7)
-cmake -B build-cuda -G Ninja -DCADA_ENABLE_CUDA_TRT=ON
+cmake -B build-cuda -G Ninja -DCMAKE_BUILD_TYPE=Release -DCADA_ENABLE_CUDA_TRT=ON
 cmake --build build-cuda
 
-# Крос-компіляція базових утиліт і тестів під ARM64 (Jetson AGX Orin)
-cmake -B build-aarch64 -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/aarch64-linux-gnu.cmake -DCADA_BUILD_C2=OFF
-cmake --build build-aarch64
+# Крос-компіляція базових утиліт і тестів під ARM64 (Jetson AGX Orin) та ARMv7l (PYNQ-Z1 PREEMPT_RT)
+cmake -B build-aarch64 -DCMAKE_TOOLCHAIN_FILE=cmake/aarch64-linux-gnu.cmake -DCMAKE_BUILD_TYPE=Release
+cmake --build build-aarch64 -j && ctest --test-dir build-aarch64 --output-on-failure
+
+cmake -B build-armv7l -DCMAKE_TOOLCHAIN_FILE=cmake/arm-linux-gnueabihf.cmake -DCMAKE_BUILD_TYPE=Release
+cmake --build build-armv7l -j && ctest --test-dir build-armv7l --output-on-failure
+
+# Локальний синтез та трасування бітстріму OpenXC7 і компіляція .dtbo для PYNQ-Z1 (без доступу до плат)
+make -C hil/pynq-z1 all
 ```
 
 Приклад локального стендового прогону без фізичного шасі:

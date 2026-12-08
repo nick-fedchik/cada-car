@@ -65,7 +65,8 @@ enum {
 
 enum {
     CADA_CMD_FLAG_HEADLIGHT = (1u << 0),
-    CADA_CMD_FLAG_GUARD     = (1u << 1)
+    CADA_CMD_FLAG_GUARD     = (1u << 1),
+    CADA_CMD_FLAG_AUTO_DOCK = (1u << 2)
 };
 
 enum {

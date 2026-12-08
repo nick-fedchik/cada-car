@@ -1,11 +1,13 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include "cada_fsm.h"
+#include "cada_surface_ml.h"
 
 #include <arpa/inet.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <inttypes.h>
+#include <sched.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -131,6 +133,7 @@ int main(int argc, char **argv) {
     uint16_t udp_port = CADA_DEFAULT_UDP_PORT;
     uint16_t ctrl_port = CADA_DEFAULT_SIM_PORT;
     uint32_t duration_ms = 0u;
+    int rt_prio = 0;
     bool quiet = false;
 
     for (int i = 1; i < argc; ++i) {
@@ -142,11 +145,22 @@ int main(int argc, char **argv) {
             ctrl_port = (uint16_t)strtoul(argv[++i], NULL, 10);
         } else if (strcmp(argv[i], "--duration-ms") == 0 && i + 1 < argc) {
             duration_ms = (uint32_t)strtoul(argv[++i], NULL, 10);
+        } else if (strcmp(argv[i], "--rt-prio") == 0 && i + 1 < argc) {
+            rt_prio = (int)strtol(argv[++i], NULL, 10);
         } else if (strcmp(argv[i], "--quiet") == 0) {
             quiet = true;
         } else if (strcmp(argv[i], "--help") == 0 || strcmp(argv[i], "-h") == 0) {
-            printf("Usage: %s [--bind IP] [--port 4210] [--ctrl-port 4211] [--duration-ms N] [--quiet]\n", argv[0]);
+            printf("Usage: %s [--bind IP] [--port 4210] [--ctrl-port 4211] [--duration-ms N] [--rt-prio 1..90] [--quiet]\n", argv[0]);
             return 0;
+        }
+    }
+
+    if (rt_prio > 0) {
+        struct sched_param sp;
+        memset(&sp, 0, sizeof(sp));
+        sp.sched_priority = (rt_prio > 90) ? 90 : rt_prio;
+        if (sched_setscheduler(0, SCHED_FIFO, &sp) != 0 && !quiet) {
+            perror("cada_sim: SCHED_FIFO (continuing with SCHED_OTHER)");
         }
     }
 
@@ -303,6 +317,11 @@ int main(int argc, char **argv) {
             last_sensors = s;
 
             cada_fsm_step(&fsm, &s);
+
+            cada_surface_ml_result_t ml_res;
+            if (cada_surface_classify_ring(&fsm.ring, (int16_t)applied_permille, &ml_res)) {
+                fsm.surface_class = ml_res.predicted_surface;
+            }
         }
 
         if (has_peer &&

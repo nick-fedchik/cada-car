@@ -1,0 +1,25 @@
+idf_component_register(
+    SRCS
+        "rover_main.c"
+        "../../../core/cada_fsm.c"
+        "../../../core/cada_i2c_drivers.c"
+        "../../../core/cada_surface_ml.c"
+        "../../../core/cada_guard.c"
+        "../../../core/cada_docking.c"
+    INCLUDE_DIRS
+        "."
+        "../../esp32_cam/main"
+        "../../../include"
+        "../../../core"
+    REQUIRES
+        driver
+        esp_wifi
+        esp_netif
+        esp_event
+        esp_timer
+        esp_app_format
+        app_update
+        nvs_flash
+        lwip
+)
+target_compile_options(${COMPONENT_LIB} PRIVATE -Wall -Wextra -Werror)

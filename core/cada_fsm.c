@@ -131,13 +131,20 @@ bool cada_fsm_on_udp_packet(cada_fsm_t *fsm, const uint8_t *wire, size_t len, ui
     fsm->has_src_seq[src_idx] = true;
     fsm->last_src_seq[src_idx] = cmd.seq;
 
-    /* Safety invariant: only human OPERATOR may clear faults, arm, or initiate START from idle */
+    /* Safety invariant:
+       - ONLY human OPERATOR may ever clear FAULT_LOCKOUT (CADA_ACT_CLEAR_FAULT).
+       - AUTOPILOT cannot ARM or initiate START from idle.
+       - DOCKING may ARM and initiate low-creep START (clamped to [-300..+300] permille)
+         ONLY when the operator has explicitly enabled CADA_CMD_FLAG_AUTO_DOCK. */
+    const bool dock_authorized = (src == CADA_SRC_DOCKING) &&
+                                 ((fsm->cmd_flags & CADA_CMD_FLAG_AUTO_DOCK) != 0u);
     if (src != CADA_SRC_OPERATOR) {
         if (action == CADA_ACT_CLEAR_FAULT ||
-            action == CADA_ACT_ARM ||
-            (action == CADA_ACT_START &&
-             fsm->state != CADA_STATE_RUNNING &&
-             fsm->state != CADA_STATE_RAMP_UP)) {
+            (!dock_authorized &&
+             (action == CADA_ACT_ARM ||
+              (action == CADA_ACT_START &&
+               fsm->state != CADA_STATE_RUNNING &&
+               fsm->state != CADA_STATE_RAMP_UP)))) {
             fsm->has_valid_rx = true;
             fsm->last_rx_ms = now_ms;
             fsm->last_client_ms = cmd.client_ms;
@@ -180,12 +187,19 @@ bool cada_fsm_on_udp_packet(cada_fsm_t *fsm, const uint8_t *wire, size_t len, ui
     fsm->last_rx_ms = now_ms;
     fsm->last_client_ms = cmd.client_ms;
     fsm->cam_tilt_deg = clamp_i8(cmd.cam_tilt_deg, -45, 45);
-    fsm->cmd_flags = cmd.flags;
+    /* Preserve operator-owned authorization flags across non-operator frames */
+    if (src == CADA_SRC_OPERATOR) {
+        fsm->cmd_flags = cmd.flags;
+    } else {
+        const uint8_t op_mask = (uint8_t)(CADA_CMD_FLAG_GUARD | CADA_CMD_FLAG_AUTO_DOCK);
+        fsm->cmd_flags = (uint8_t)((fsm->cmd_flags & op_mask) | (cmd.flags & (uint8_t)~op_mask));
+    }
 
+    const int16_t max_src_thr = (src == CADA_SRC_DOCKING) ? 300 : CADA_PWM_PERMILLE_MAX;
     const int16_t req_throttle = clamp_i16(
         cmd.throttle_permille,
-        -CADA_PWM_PERMILLE_MAX,
-        CADA_PWM_PERMILLE_MAX
+        (int16_t)-max_src_thr,
+        max_src_thr
     );
     const int16_t req_steer = clamp_i16(
         cmd.steer_permille,
