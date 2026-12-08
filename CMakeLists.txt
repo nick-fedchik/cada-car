@@ -130,6 +130,17 @@ if(CADA_BUILD_C2 AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/third_party/imgui/imgui
             target_sources(cada_c2 PRIVATE c2/ampere_gpu_pipeline.cu)
             target_compile_definitions(cada_c2 PRIVATE CADA_HAVE_AMPERE_GPU=1)
             target_link_libraries(cada_c2 PRIVATE CUDA::cudart CUDA::nvjpeg)
+
+            find_path(TENSORRT_INCLUDE_DIR NvInfer.h
+                PATHS /usr/include /usr/include/aarch64-linux-gnu /usr/include/x86_64-linux-gnu /usr/local/include)
+            find_library(TENSORRT_LIBRARY nvinfer
+                PATHS /usr/lib /usr/lib/aarch64-linux-gnu /usr/lib/x86_64-linux-gnu /usr/local/lib)
+            if(TENSORRT_INCLUDE_DIR AND TENSORRT_LIBRARY)
+                message(STATUS "TensorRT enabled for cada_c2: ${TENSORRT_LIBRARY}")
+                target_include_directories(cada_c2 PRIVATE ${TENSORRT_INCLUDE_DIR})
+                target_link_libraries(cada_c2 PRIVATE ${TENSORRT_LIBRARY})
+                target_compile_definitions(cada_c2 PRIVATE CADA_HAVE_TENSORRT=1)
+            endif()
         endif()
 
         add_executable(cada_mjpeg_sim tools/cada_mjpeg_sim.c)

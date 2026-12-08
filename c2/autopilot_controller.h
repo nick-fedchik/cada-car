@@ -41,7 +41,8 @@ public:
         bool marker_detected,
         int marker_cx,
         int frame_w,
-        uint16_t range_front_mm
+        uint16_t range_front_mm,
+        bool visual_hazard = false
     ) {
         AutopilotDecision out{};
         if (operator_override) {
@@ -57,7 +58,7 @@ public:
         }
 
         out.source = CADA_SRC_AUTOPILOT;
-        if (!telem_connected || !marker_detected || frame_w <= 0) {
+        if (!telem_connected || !marker_detected || frame_w <= 0 || visual_hazard) {
             out.throttle_permille = 0;
             out.steer_permille = 0;
             return out;

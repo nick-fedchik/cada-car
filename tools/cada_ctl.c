@@ -71,6 +71,22 @@ static int16_t apply_deadzone_permille(int16_t raw_js, int16_t dz_permille) {
     return (int16_t)((norm < 0) ? -scaled : scaled);
 }
 
+static bool parse_i16_range(const char *opt, const char *s, int16_t min_v, int16_t max_v, int16_t *out) {
+    if (s == NULL || *s == '\0') {
+        fprintf(stderr, "cada_ctl: empty argument for %s\n", opt);
+        return false;
+    }
+    errno = 0;
+    char *end = NULL;
+    long v = strtol(s, &end, 10);
+    if (errno != 0 || end == s || *end != '\0' || v < (long)min_v || v > (long)max_v) {
+        fprintf(stderr, "cada_ctl: %s must be an integer in [%d, %d], got '%s'\n", opt, (int)min_v, (int)max_v, s);
+        return false;
+    }
+    *out = (int16_t)v;
+    return true;
+}
+
 static void hold_drive_ms(cada_client_t *cli, int16_t thr, int16_t steer, uint32_t total_ms) {
     uint32_t done = 0u;
     while (done < total_ms) {
@@ -128,6 +144,8 @@ int main(int argc, char **argv) {
     const char *csv_path = NULL;
     int16_t deadzone_permille = 120;
     bool demo_poc01 = false;
+    bool has_auto_run = false;
+    int16_t auto_run_thr = 0;
     uint32_t duration_ms = 0u;
 
     for (int i = 1; i < argc; ++i) {
@@ -140,14 +158,21 @@ int main(int argc, char **argv) {
         } else if (strcmp(argv[i], "--csv") == 0 && i + 1 < argc) {
             csv_path = argv[++i];
         } else if (strcmp(argv[i], "--deadzone") == 0 && i + 1 < argc) {
-            deadzone_permille = (int16_t)strtol(argv[++i], NULL, 10);
+            if (!parse_i16_range("--deadzone", argv[++i], 0, 900, &deadzone_permille)) {
+                return 1;
+            }
         } else if (strcmp(argv[i], "--demo-poc01") == 0) {
             demo_poc01 = true;
+        } else if (strcmp(argv[i], "--auto-run-throttle") == 0 && i + 1 < argc) {
+            if (!parse_i16_range("--auto-run-throttle", argv[++i], -1000, 1000, &auto_run_thr)) {
+                return 1;
+            }
+            has_auto_run = true;
         } else if (strcmp(argv[i], "--duration-ms") == 0 && i + 1 < argc) {
             duration_ms = (uint32_t)strtoul(argv[++i], NULL, 10);
         } else if (strcmp(argv[i], "--help") == 0 || strcmp(argv[i], "-h") == 0) {
             printf(
-                "Usage: %s [--host IP] [--port 4210] [--js /dev/input/js0] [--csv log.csv] [--demo-poc01] [--duration-ms N]\n",
+                "Usage: %s [--host IP] [--port 4210] [--js /dev/input/js0] [--csv log.csv] [--demo-poc01] [--auto-run-throttle PERMILLE] [--duration-ms N]\n",
                 argv[0]
             );
             return 0;
@@ -183,17 +208,21 @@ int main(int argc, char **argv) {
         if (ioctl(js_fd, JSIOCGNAME(sizeof(js_name)), js_name) < 0) {
             snprintf(js_name, sizeof(js_name), "joystick");
         }
-        /* Reject laptop accelerometer virtual joysticks unless explicitly requested */
-        if (strstr(js_name, "Accelerometer") != NULL || strstr(js_name, "LIS3LV02DL") != NULL) {
+        /* Reject virtual keyboard/mouse/accelerometer HID joystick nodes unless explicitly requested */
+        if (strcmp(js_path, "/dev/input/js0") == 0 &&
+            (strstr(js_name, "Accelerometer") != NULL ||
+             strstr(js_name, "LIS3LV02DL") != NULL ||
+             strstr(js_name, "Keyboard") != NULL ||
+             strstr(js_name, "Mouse") != NULL)) {
             close(js_fd);
             js_fd = -1;
-            snprintf(js_name, sizeof(js_name), "none (ignored accel sensor)");
+            snprintf(js_name, sizeof(js_name), "none (ignored non-gamepad HID)");
         }
     }
 
-    if (duration_ms == 0u) {
-        setup_raw_tty();
-    }
+    /* Enable non-blocking raw key handling whenever stdin is an interactive TTY,
+       so SPACE/x/q emergency abort works in both manual and --auto-run-throttle modes */
+    setup_raw_tty();
 
     printf(
         "[cada_ctl] Target %s:%u | Gamepad: %s | Keys: [a]ARM [d]DISARM [s]START [x]STOP [SPACE]ESTOP [c]CLEAR [i/k]thr [j/l]steer [q]quit\n",
@@ -202,10 +231,17 @@ int main(int argc, char **argv) {
         js_name
     );
 
-    int16_t thr = 0;
+    int16_t thr = has_auto_run ? auto_run_thr : 0;
     int16_t steer = 0;
     uint32_t elapsed_ms = 0u;
     uint32_t print_accum_ms = 0u;
+
+    if (has_auto_run) {
+        sleep_ms(120u);
+        cada_client_send_action(cli, CADA_ACT_ARM, 0, 0);
+        sleep_ms(80u);
+        cada_client_send_action(cli, CADA_ACT_START, thr, 0);
+    }
 
     while (!g_stop) {
         if (js_fd >= 0) {
@@ -314,6 +350,12 @@ int main(int argc, char **argv) {
             break;
         }
     }
+
+    /* Graceful shutdown: explicitly command zero-drive STOP + DISARM before closing socket */
+    cada_client_set_drive(cli, 0, 0, 0, 0u);
+    cada_client_send_action(cli, CADA_ACT_STOP, 0, 0);
+    cada_client_send_action(cli, CADA_ACT_DISARM, 0, 0);
+    sleep_ms(25u);
 
     if (g_raw_tty) {
         printf("\n");

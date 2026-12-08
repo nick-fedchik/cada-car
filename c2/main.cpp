@@ -340,7 +340,8 @@ int main(int argc, char **argv) {
             last_vstats.marker_detected,
             last_vstats.marker_cx,
             last_vstats.width,
-            last_snap.last_telem.range_front_mm
+            last_snap.last_telem.range_front_mm,
+            last_vstats.obstacle_detected || last_vstats.pet_detected
         );
         if (ap_dec.preempted) {
             autopilot_preempt_notice = true;
@@ -417,21 +418,49 @@ int main(int argc, char **argv) {
                 static_cast<ImTextureID>(static_cast<uintptr_t>(video_tex)),
                 img_sz
             );
-            if (last_vstats.marker_detected) {
+            if (last_vstats.width > 0 && last_vstats.height > 0) {
                 const float sx = img_sz.x / static_cast<float>(last_vstats.width);
                 const float sy = img_sz.y / static_cast<float>(last_vstats.height);
-                const float cx = img_p0.x + static_cast<float>(last_vstats.marker_cx) * sx;
-                const float cy = img_p0.y + static_cast<float>(last_vstats.marker_cy) * sy;
                 ImDrawList *dl = ImGui::GetWindowDrawList();
-                dl->AddRect(
-                    ImVec2(cx - 24.0f, cy - 24.0f),
-                    ImVec2(cx + 24.0f, cy + 24.0f),
-                    IM_COL32(40, 240, 120, 230),
-                    4.0f,
-                    0,
-                    2.2f
-                );
-                dl->AddText(ImVec2(cx + 28.0f, cy - 10.0f), IM_COL32(40, 240, 120, 255), "ДОК-МІТКА");
+                if (last_vstats.marker_detected) {
+                    const float cx = img_p0.x + static_cast<float>(last_vstats.marker_cx) * sx;
+                    const float cy = img_p0.y + static_cast<float>(last_vstats.marker_cy) * sy;
+                    dl->AddRect(
+                        ImVec2(cx - 24.0f, cy - 24.0f),
+                        ImVec2(cx + 24.0f, cy + 24.0f),
+                        IM_COL32(40, 240, 120, 230),
+                        4.0f,
+                        0,
+                        2.2f
+                    );
+                    dl->AddText(ImVec2(cx + 28.0f, cy - 10.0f), IM_COL32(40, 240, 120, 255), "ДОК-МІТКА");
+                }
+                if (last_vstats.obstacle_detected) {
+                    const float cx = img_p0.x + static_cast<float>(last_vstats.obstacle_cx) * sx;
+                    const float cy = img_p0.y + static_cast<float>(last_vstats.obstacle_cy) * sy;
+                    dl->AddRect(
+                        ImVec2(cx - 26.0f, cy - 26.0f),
+                        ImVec2(cx + 26.0f, cy + 26.0f),
+                        IM_COL32(255, 70, 70, 240),
+                        4.0f,
+                        0,
+                        2.4f
+                    );
+                    dl->AddText(ImVec2(cx + 30.0f, cy - 10.0f), IM_COL32(255, 70, 70, 255), "ПЕРЕШКОДА");
+                }
+                if (last_vstats.pet_detected) {
+                    const float cx = img_p0.x + static_cast<float>(last_vstats.pet_cx) * sx;
+                    const float cy = img_p0.y + static_cast<float>(last_vstats.pet_cy) * sy;
+                    dl->AddRect(
+                        ImVec2(cx - 26.0f, cy - 26.0f),
+                        ImVec2(cx + 26.0f, cy + 26.0f),
+                        IM_COL32(255, 175, 50, 240),
+                        4.0f,
+                        0,
+                        2.4f
+                    );
+                    dl->AddText(ImVec2(cx + 30.0f, cy - 10.0f), IM_COL32(255, 175, 50, 255), "ТВАРИНА");
+                }
             }
             ImGui::Text(
                 "Потік: %dx%d @ %.1f FPS | Декодування: %.2f мс | Мітка доку: %s",
@@ -629,13 +658,16 @@ int main(int argc, char **argv) {
 
         if (smoke_ms != 0u && (SDL_GetTicks64() - start_ticks) >= smoke_ms) {
             std::printf(
-                "[cada_c2 smoke] connected=%d rx=%u video_frames=%u backend='%s' decode=%.2f ms marker=%d\n",
+                "[cada_c2 smoke] connected=%d rx=%u video_frames=%u backend='%s' decode=%.2f ms trt=%d marker=%d obstacle=%d pet=%d\n",
                 static_cast<int>(last_snap.connected),
                 last_snap.rx_packets,
                 last_vstats.frames_decoded,
                 last_vstats.backend_label.c_str(),
                 static_cast<double>(last_vstats.decode_ms),
-                static_cast<int>(last_vstats.marker_detected)
+                static_cast<int>(last_vstats.tensorrt_active),
+                static_cast<int>(last_vstats.marker_detected),
+                static_cast<int>(last_vstats.obstacle_detected),
+                static_cast<int>(last_vstats.pet_detected)
             );
             quit = true;
         }

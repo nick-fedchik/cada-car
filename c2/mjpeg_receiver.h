@@ -16,9 +16,16 @@ struct MjpegVideoStats {
     float       fps = 0.0f;
     float       decode_ms = 0.0f;
     std::string backend_label = "idle";
+    bool        tensorrt_active = false;
     bool        marker_detected = false;
     int         marker_cx = 0;
     int         marker_cy = 0;
+    bool        obstacle_detected = false;
+    int         obstacle_cx = 0;
+    int         obstacle_cy = 0;
+    bool        pet_detected = false;
+    int         pet_cx = 0;
+    int         pet_cy = 0;
 };
 
 class AmpereGpuPipeline;

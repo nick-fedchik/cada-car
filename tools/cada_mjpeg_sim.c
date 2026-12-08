@@ -29,9 +29,13 @@ static uint64_t monotonic_ms(void) {
     return (uint64_t)ts.tv_sec * 1000ULL + (uint64_t)ts.tv_nsec / 1000000ULL;
 }
 
-static void render_synthetic_frame(uint8_t *rgb, int w, int h, uint32_t frame_idx) {
+static void render_synthetic_frame(uint8_t *rgb, int w, int h, uint32_t frame_idx, bool with_hazards) {
     const int cx = (int)((double)w * 0.5 + sin((double)frame_idx * 0.06) * (double)w * 0.28);
     const int cy = (int)((double)h * 0.52 + cos((double)frame_idx * 0.04) * (double)h * 0.18);
+    const int obs_cx = w / 5;
+    const int obs_cy = (h * 3) / 4;
+    const int pet_cx = (w * 4) / 5;
+    const int pet_cy = (h * 7) / 10;
 
     for (int y = 0; y < h; ++y) {
         for (int x = 0; x < w; ++x) {
@@ -66,6 +70,18 @@ static void render_synthetic_frame(uint8_t *rgb, int w, int h, uint32_t frame_id
                 }
             }
 
+            if (with_hazards) {
+                if (abs(x - obs_cx) <= 24 && abs(y - obs_cy) <= 24) {
+                    r = 240;
+                    g = 28;
+                    b = 28;
+                } else if (abs(x - pet_cx) <= 26 && abs(y - pet_cy) <= 26) {
+                    r = 230;
+                    g = 35;
+                    b = 225;
+                }
+            }
+
             const size_t off = ((size_t)y * (size_t)w + (size_t)x) * 3u;
             rgb[off + 0] = r;
             rgb[off + 1] = g;
@@ -79,6 +95,7 @@ int main(int argc, char **argv) {
     uint32_t fps = 30u;
     uint32_t duration_ms = 0u;
     bool quiet = false;
+    bool with_hazards = false;
 
     for (int i = 1; i < argc; ++i) {
         if (strcmp(argv[i], "--port") == 0 && i + 1 < argc) {
@@ -90,6 +107,8 @@ int main(int argc, char **argv) {
             }
         } else if (strcmp(argv[i], "--duration-ms") == 0 && i + 1 < argc) {
             duration_ms = (uint32_t)strtoul(argv[++i], NULL, 10);
+        } else if (strcmp(argv[i], "--hazards") == 0) {
+            with_hazards = true;
         } else if (strcmp(argv[i], "--quiet") == 0) {
             quiet = true;
         }
@@ -177,7 +196,7 @@ int main(int argc, char **argv) {
 
         if (cli_fd >= 0 && now >= next_frame_ms) {
             next_frame_ms = now + period_ms;
-            render_synthetic_frame(rgb, width, height, frame_idx++);
+            render_synthetic_frame(rgb, width, height, frame_idx++, with_hazards);
 
             unsigned char *jpeg_buf = NULL;
             unsigned long jpeg_len = 0;

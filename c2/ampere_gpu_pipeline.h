@@ -16,10 +16,13 @@ struct AmpereTargetBox {
 struct AmpereDecodeResult {
     bool            ok;
     bool            used_gl_zerocopy;
+    bool            used_tensorrt;
     int             width;
     int             height;
     float           gpu_time_ms;
     AmpereTargetBox marker_box;
+    AmpereTargetBox obstacle_box;
+    AmpereTargetBox pet_box;
 };
 
 class AmpereGpuPipeline {
@@ -34,6 +37,7 @@ public:
     void shutdown();
 
     bool is_available() const;
+    bool has_tensorrt() const;
     const char *device_name() const;
 
     /* Decode JPEG on NVIDIA Ampere GPU via nvJPEG, detect fiducial marker in CUDA,

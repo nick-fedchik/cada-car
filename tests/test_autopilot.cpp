@@ -47,6 +47,12 @@ int main() {
     CHECK(d3.throttle_permille == 0);
     CHECK(d3.steer_permille == 0);
 
+    /* 4b. Visual hazard detected by TensorRT (obstacle or pet) -> immediate stop */
+    AutopilotDecision d3h = ap.step(false, 0, 0, true, true, 480, 640, 800, true);
+    CHECK(d3h.source == CADA_SRC_AUTOPILOT);
+    CHECK(d3h.throttle_permille == 0);
+    CHECK(d3h.steer_permille == 0);
+
     /* 5. Operator override immediately preempts autopilot and switches source to OPERATOR */
     AutopilotDecision d4 = ap.step(true, -400, 150, true, true, 480, 640, 800);
     CHECK(!ap.enabled());

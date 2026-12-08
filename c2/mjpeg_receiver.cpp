@@ -288,6 +288,7 @@ unsigned int MjpegReceiver::update_gl_texture(MjpegVideoStats *out_stats) {
                 );
                 if (gres.ok) {
                     decoded_on_gpu = true;
+                    const char *trt_tag = gres.used_tensorrt ? " + TensorRT FP16" : "";
                     if (!gres.used_gl_zerocopy) {
                         glBindTexture(GL_TEXTURE_2D, gl_tex_);
                         glTexSubImage2D(
@@ -302,17 +303,28 @@ unsigned int MjpegReceiver::update_gl_texture(MjpegVideoStats *out_stats) {
                             host_rgba_.data()
                         );
                         glBindTexture(GL_TEXTURE_2D, 0);
-                        stats_.backend_label = std::string("GPU nvJPEG + CUDA -> GL DMA [") +
-                                               gpu_->device_name() + "]";
+                        stats_.backend_label = std::string("GPU nvJPEG") + trt_tag +
+                                               " + CUDA -> GL DMA [" + gpu_->device_name() + "]";
                     } else {
-                        stats_.backend_label = std::string("GPU nvJPEG + CUDA-GL Zero-Copy [") +
-                                               gpu_->device_name() + "]";
+                        stats_.backend_label = std::string("GPU nvJPEG") + trt_tag +
+                                               " + CUDA-GL Zero-Copy [" + gpu_->device_name() + "]";
                     }
+                    stats_.tensorrt_active = gres.used_tensorrt;
                     stats_.decode_ms = gres.gpu_time_ms;
                     stats_.marker_detected = gres.marker_box.valid;
                     if (gres.marker_box.valid) {
                         stats_.marker_cx = (gres.marker_box.x_min + gres.marker_box.x_max) / 2;
                         stats_.marker_cy = (gres.marker_box.y_min + gres.marker_box.y_max) / 2;
+                    }
+                    stats_.obstacle_detected = gres.obstacle_box.valid;
+                    if (gres.obstacle_box.valid) {
+                        stats_.obstacle_cx = (gres.obstacle_box.x_min + gres.obstacle_box.x_max) / 2;
+                        stats_.obstacle_cy = (gres.obstacle_box.y_min + gres.obstacle_box.y_max) / 2;
+                    }
+                    stats_.pet_detected = gres.pet_box.valid;
+                    if (gres.pet_box.valid) {
+                        stats_.pet_cx = (gres.pet_box.x_min + gres.pet_box.x_max) / 2;
+                        stats_.pet_cy = (gres.pet_box.y_min + gres.pet_box.y_max) / 2;
                     }
                 }
             }
@@ -348,43 +360,81 @@ unsigned int MjpegReceiver::update_gl_texture(MjpegVideoStats *out_stats) {
                     ).count();
                     stats_.decode_ms = static_cast<float>(dt_us) * 0.001f;
                     stats_.backend_label = "CPU libturbojpeg -> OpenGL";
+                    stats_.tensorrt_active = false;
 
-                    /* Lightweight CPU dock-marker scan matching GPU fiducial threshold */
-                    int min_x = w, min_y = h, max_x = 0, max_y = 0, hits = 0;
+                    /* CPU 3-class scan matching GPU perception thresholds (marker, obstacle, pet) */
+                    int min_x[3] = {w, w, w};
+                    int min_y[3] = {h, h, h};
+                    int max_x[3] = {0, 0, 0};
+                    int max_y[3] = {0, 0, 0};
+                    int hits[3] = {0, 0, 0};
                     for (int py = 0; py < h; py += 2) {
                         const uint8_t *row = &host_rgba_[static_cast<size_t>(py) * static_cast<size_t>(w) * 4u];
                         for (int px = 0; px < w; px += 2) {
                             const uint8_t r = row[px * 4];
                             const uint8_t g = row[px * 4 + 1];
                             const uint8_t b = row[px * 4 + 2];
+                            int cls = -1;
                             if (r > 200u && g > 180u && b < 90u) {
-                                if (px < min_x) min_x = px;
-                                if (px > max_x) max_x = px;
-                                if (py < min_y) min_y = py;
-                                if (py > max_y) max_y = py;
-                                hits += 4;
+                                cls = 0;
+                            } else if (r > 200u && g < 70u && b < 70u) {
+                                cls = 1;
+                            } else if (r > 180u && g < 80u && b > 175u) {
+                                cls = 2;
+                            }
+                            if (cls >= 0) {
+                                if (px < min_x[cls]) min_x[cls] = px;
+                                if (px > max_x[cls]) max_x[cls] = px;
+                                if (py < min_y[cls]) min_y[cls] = py;
+                                if (py > max_y[cls]) max_y[cls] = py;
+                                hits[cls] += 4;
                             }
                         }
                     }
-                    stats_.marker_detected = (hits >= 64);
+                    stats_.marker_detected = (hits[0] >= 64);
                     if (stats_.marker_detected) {
-                        stats_.marker_cx = (min_x + max_x) / 2;
-                        stats_.marker_cy = (min_y + max_y) / 2;
+                        stats_.marker_cx = (min_x[0] + max_x[0]) / 2;
+                        stats_.marker_cy = (min_y[0] + max_y[0]) / 2;
                     }
+                    stats_.obstacle_detected = (hits[1] >= 64);
+                    if (stats_.obstacle_detected) {
+                        stats_.obstacle_cx = (min_x[1] + max_x[1]) / 2;
+                        stats_.obstacle_cy = (min_y[1] + max_y[1]) / 2;
+                    }
+                    stats_.pet_detected = (hits[2] >= 64);
+                    if (stats_.pet_detected) {
+                        stats_.pet_cx = (min_x[2] + max_x[2]) / 2;
+                        stats_.pet_cy = (min_y[2] + max_y[2]) / 2;
+                    }
+                    last_frame_ms_ = now_monotonic_ms();
+                    stats_.width = w;
+                    stats_.height = h;
+                    stats_.frames_decoded++;
+                    fps_counter_++;
+                } else {
+                    stats_.marker_detected = false;
+                    stats_.obstacle_detected = false;
+                    stats_.pet_detected = false;
                 }
+            } else {
+                last_frame_ms_ = now_monotonic_ms();
+                stats_.width = w;
+                stats_.height = h;
+                stats_.frames_decoded++;
+                fps_counter_++;
             }
-
-            last_frame_ms_ = now_monotonic_ms();
-            stats_.width = w;
-            stats_.height = h;
-            stats_.frames_decoded++;
-            fps_counter_++;
+        } else {
+            stats_.marker_detected = false;
+            stats_.obstacle_detected = false;
+            stats_.pet_detected = false;
         }
     }
 
     const uint64_t now_ms = now_monotonic_ms();
     if (!connected || last_frame_ms_ == 0u || (now_ms - last_frame_ms_) > 250u) {
         stats_.marker_detected = false;
+        stats_.obstacle_detected = false;
+        stats_.pet_detected = false;
     }
     if (fps_window_start_ms_ == 0u) {
         fps_window_start_ms_ = now_ms;
