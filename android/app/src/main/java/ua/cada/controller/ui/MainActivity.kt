@@ -309,6 +309,11 @@ private fun CadaCockpitScreen(
                         Button(onClick = { onAction(CadaAction.ARM) }) { Text("УЗБРОЇТИ", fontSize = 11.sp) }
                         Button(onClick = { onAction(CadaAction.START) }) { Text("ПУСК", fontSize = 11.sp) }
                         Button(onClick = { onAction(CadaAction.STOP) }) { Text("СТОП", fontSize = 11.sp) }
+                    }
+
+                    Spacer(modifier = Modifier.height(4.dp))
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         OutlinedButton(onClick = { onAction(CadaAction.DISARM) }) { Text("РОЗЗБРОЇТИ", fontSize = 11.sp) }
                         OutlinedButton(onClick = { onAction(CadaAction.CLEAR_FAULT) }) { Text("СКИД", fontSize = 11.sp) }
                     }
