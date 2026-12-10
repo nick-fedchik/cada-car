@@ -248,6 +248,19 @@ def build_cadacar_lib():
             ("4", "GND", "power_in", "L", -7.62),
         ],
     ))
+    symbols.append(make_box_symbol(
+        "OEM_SY_C51001R_DL", "A", 50.80, 35.56,
+        [
+            ("1", "B+ (3.6V)", "power_in", "L", 7.62),
+            ("2", "B- (GND)", "power_in", "L", -7.62),
+            ("3", "M1_A (260SC)", "output", "R", 12.70),
+            ("4", "M1_B (260SC)", "output", "R", 7.62),
+            ("5", "M2_A (F130_YEL)", "output", "R", 0.0),
+            ("6", "M2_B (F130_WHT)", "output", "R", -5.08),
+            ("7", "LED+", "output", "R", -10.16),
+            ("8", "LED-", "passive", "R", -15.24),
+        ],
+    ))
 
     content = (
         '(kicad_symbol_lib\n'
@@ -422,6 +435,23 @@ class KiCadSchematic:
             f'  (label "{name}" (at {round(x,3)} {round(y,3)} {angle}) (fields_autoplaced yes)\n'
             f'    (effects (font (size 1.27 1.27) bold) (justify {just}))\n'
             f'    (uuid "{l_uuid}")\n'
+            f'  )'
+        )
+
+    def add_no_connect(self, x: float, y: float):
+        nc_uuid = self._next_id("nc")
+        self.elements.append(
+            f'  (no_connect (at {round(x,3)} {round(y,3)}) (uuid "{nc_uuid}"))'
+        )
+
+    def add_text(self, text: str, x: float, y: float, size: float = 1.524):
+        t_uuid = self._next_id("txt")
+        esc = text.replace('"', '\\"').replace("\n", "\\n")
+        self.elements.append(
+            f'  (text "{esc}" (exclude_from_sim no)\n'
+            f'    (at {round(x,3)} {round(y,3)} 0)\n'
+            f'    (effects (font (size {size} {size})) (justify left top))\n'
+            f'    (uuid "{t_uuid}")\n'
             f'  )'
         )
 
@@ -955,6 +985,84 @@ def gen_floor2_schematic():
 
 
 # ==============================================================================
+# 2b. KiCad 10 Schematic — Stock Chassis (Pre-Modification Baseline)
+# ==============================================================================
+def gen_stock_chassis_schematic():
+    sch = KiCadSchematic("cada-stock-chassis-schematic", paper="A4")
+
+    sch.add_text(
+        "ПОЧАТКОВИЙ СТАН ШАСІ CaDA SY-C51001R-DL (ДО ПЕРЕРОБКИ)\n"
+        "Умовний блок A1: штатна плата 48x27 мм (U1 RF+MCU 2.4 ГГц + 12 МГц, U2 LDO, U3 MX1516L, 470 мкФ 10 В)",
+        25.40, 50.80, size=1.778
+    )
+
+    # Battery GB1 (3S Ni-MH 3.6V, JST SM-2P)
+    sch.add_symbol("Device:Battery", "GB1", "3S Ni-MH 3,6 В (JST SM-2P)", 45.72, 106.68, angle=0,
+                   ref_offset=(-3.81, -2.54, 0), val_offset=(-3.81, 2.54, 0), justify="right")
+    sch.add_wire(45.72, 111.76, 45.72, 121.92)
+    sch.add_power("GND", 45.72, 121.92)
+    sch.add_pwr_flag(45.72, 121.92)
+
+    # Red wire (+BAT) through SA1 (SPDT on chassis bottom)
+    sch.add_wire(45.72, 101.60, 45.72, 91.44)
+    sch.add_wire(45.72, 91.44, 71.12, 91.44)
+    sch.add_text("BAT+ (черв., JST SM-2P)", 48.26, 87.63, size=1.27)
+
+    sch.add_symbol("Switch:SW_SPDT", "SA1", "Тумблер SPDT (днище)", 76.20, 91.44, angle=0,
+                   ref_offset=(0, -8.255, 0), val_offset=(0, -5.715, 0), justify="center")
+    sch.add_no_connect(81.28, 93.98)
+    sch.add_text("OFF (вільна клема)", 83.82, 93.20, size=1.27)
+
+    # Stock PCB A1 (center 139.70, 96.52; L pins at 111.76, R pins at 167.64)
+    sch.add_symbol("CadaCar:OEM_SY_C51001R_DL", "A1", "Штатна плата SY-C51001R-DL", 139.70, 96.52, angle=0,
+                   ref_offset=(0, -20.32, 0), val_offset=(0, 20.32, 0), justify="center")
+
+    sch.add_wire(81.28, 88.90, 111.76, 88.90)
+    sch.add_junction(96.52, 88.90)
+    sch.add_pwr_flag(96.52, 88.90)
+    sch.add_text("ON → B+ (+3,6 В)", 99.06, 85.09, size=1.27)
+
+    sch.add_wire(111.76, 104.14, 101.60, 104.14)
+    sch.add_wire(101.60, 104.14, 101.60, 114.30)
+    sch.add_power("GND", 101.60, 114.30)
+    sch.add_text("BAT− (чорн., JST SM-2P)", 48.26, 114.30, size=1.27)
+
+    # Traction Motor M1 (260SC-2482-38V) at (208.28, 83.82): pins at y-5.08=78.74 and y+7.62=91.44
+    sch.add_wire(167.64, 83.82, 185.42, 83.82)
+    sch.add_wire(185.42, 83.82, 185.42, 78.74)
+    sch.add_wire(185.42, 78.74, 208.28, 78.74)
+    sch.add_wire(167.64, 88.90, 185.42, 88.90)
+    sch.add_wire(185.42, 88.90, 185.42, 91.44)
+    sch.add_wire(185.42, 91.44, 208.28, 91.44)
+    sch.add_symbol("Motor:Motor_DC", "M1", "260SC-2482-38V (Тяга)", 208.28, 83.82, angle=0,
+                   ref_offset=(5.08, -2.54, 0), val_offset=(5.08, 2.54, 0), justify="left")
+
+    # Steering Motor M2 (F130-7120-38V) at (208.28, 106.68): pins at y-5.08=101.60 and y+7.62=114.30
+    sch.add_wire(167.64, 96.52, 190.50, 96.52)
+    sch.add_wire(190.50, 96.52, 190.50, 101.60)
+    sch.add_wire(190.50, 101.60, 208.28, 101.60)
+    sch.add_text("Жовтий дріт", 192.00, 98.20, size=1.27)
+
+    sch.add_wire(167.64, 101.60, 185.42, 101.60)
+    sch.add_wire(185.42, 101.60, 185.42, 114.30)
+    sch.add_wire(185.42, 114.30, 208.28, 114.30)
+    sch.add_text("Білий дріт", 188.00, 115.00, size=1.27)
+
+    sch.add_symbol("Motor:Motor_DC", "M2", "F130-7120-38V (Кермо)", 208.28, 106.68, angle=0,
+                   ref_offset=(5.08, -2.54, 0), val_offset=(5.08, 2.54, 0), justify="left")
+
+    # LED+ / LED- test points
+    sch.add_wire(167.64, 106.68, 177.80, 106.68)
+    sch.add_symbol("Connector:TestPoint", "TP_LED1", "LED+", 177.80, 106.68, angle=0,
+                   ref_offset=(2.54, 0, 0), val_offset=(5.08, 0, 0), justify="left", hide_ref=True)
+    sch.add_wire(167.64, 111.76, 177.80, 111.76)
+    sch.add_symbol("Connector:TestPoint", "TP_LED2", "LED-", 177.80, 111.76, angle=0,
+                   ref_offset=(2.54, 0, 0), val_offset=(5.08, 0, 0), justify="left", hide_ref=True)
+
+    sch.export_and_verify("stock-chassis", "cada-stock-chassis-schematic")
+
+
+# ==============================================================================
 # 3 & 4. Perfboard Top-View Layouts (FR4 70 x 50 mm, 24 x 18 holes, 300 DPI)
 # ==============================================================================
 ROW_LETTERS = [chr(ord("A") + i) for i in range(18)]
@@ -1149,6 +1257,7 @@ if __name__ == "__main__":
     build_cadacar_lib()
     gen_floor1_schematic()
     gen_floor2_schematic()
+    gen_stock_chassis_schematic()
     gen_floor1_layout()
     gen_floor2_layout()
     print("All 4 CaDA Car engineering figures generated and ERC-verified!")
