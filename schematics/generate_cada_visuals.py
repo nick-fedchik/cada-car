@@ -249,16 +249,14 @@ def build_cadacar_lib():
         ],
     ))
     symbols.append(make_box_symbol(
-        "OEM_SY_C51001R_DL", "A", 50.80, 35.56,
+        "OEM_SY_C51001R_DL", "A", 50.80, 30.48,
         [
             ("1", "B+ (3.6V)", "power_in", "L", 7.62),
             ("2", "B- (GND)", "power_in", "L", -7.62),
-            ("3", "M1+ (черв.)", "output", "R", 12.70),
-            ("4", "M1- (чорн.)", "output", "R", 7.62),
-            ("5", "MR (жовт.)", "output", "R", 0.0),
-            ("6", "ML (біл.)", "output", "R", -5.08),
-            ("7", "LED+", "output", "R", -10.16),
-            ("8", "LED-", "passive", "R", -15.24),
+            ("3", "M1+ (черв.)", "output", "R", 10.16),
+            ("4", "M1- (чорн.)", "output", "R", 5.08),
+            ("5", "MR (жовт.)", "output", "R", -2.54),
+            ("6", "ML (біл.)", "output", "R", -7.62),
         ],
     ))
 
@@ -1028,25 +1026,25 @@ def gen_stock_chassis_schematic():
     sch.add_text("BAT− (чорн., JST SM-2P)", 48.26, 114.30, size=1.27)
 
     # Traction Motor M1 (260SC-2482-38V) at (215.90, 83.82): pins at y-5.08=78.74 and y+7.62=91.44
-    sch.add_wire(167.64, 83.82, 185.42, 83.82)
-    sch.add_wire(185.42, 83.82, 185.42, 78.74)
+    # A1 center 96.52 => M1+ at 96.52-10.16=86.36, M1- at 96.52-5.08=91.44
+    sch.add_wire(167.64, 86.36, 185.42, 86.36)
+    sch.add_wire(185.42, 86.36, 185.42, 78.74)
     sch.add_wire(185.42, 78.74, 215.90, 78.74)
     sch.add_text("Червоний (+)", 190.50, 75.60, size=1.27)
-    sch.add_wire(167.64, 88.90, 185.42, 88.90)
-    sch.add_wire(185.42, 88.90, 185.42, 91.44)
-    sch.add_wire(185.42, 91.44, 215.90, 91.44)
+    sch.add_wire(167.64, 91.44, 215.90, 91.44)
     sch.add_text("Чорний (−)", 190.50, 92.20, size=1.27)
     sch.add_symbol("Motor:Motor_DC", "M1", "260SC-2482-38V (Тяга)", 215.90, 83.82, angle=0,
                    ref_offset=(5.08, -2.54, 0), val_offset=(5.08, 2.54, 0), justify="left")
 
     # Steering Motor M2 (F130-7120-38V) at (215.90, 106.68): pins at y-5.08=101.60 and y+7.62=114.30
-    sch.add_wire(167.64, 96.52, 190.50, 96.52)
-    sch.add_wire(190.50, 96.52, 190.50, 101.60)
+    # A1 center 96.52 => MR at 96.52+2.54=99.06, ML at 96.52+7.62=104.14
+    sch.add_wire(167.64, 99.06, 190.50, 99.06)
+    sch.add_wire(190.50, 99.06, 190.50, 101.60)
     sch.add_wire(190.50, 101.60, 215.90, 101.60)
     sch.add_text("MR: жовтий", 193.04, 98.20, size=1.27)
 
-    sch.add_wire(167.64, 101.60, 185.42, 101.60)
-    sch.add_wire(185.42, 101.60, 185.42, 114.30)
+    sch.add_wire(167.64, 104.14, 185.42, 104.14)
+    sch.add_wire(185.42, 104.14, 185.42, 114.30)
     sch.add_wire(185.42, 114.30, 215.90, 114.30)
     sch.add_text("ML: білий", 190.50, 115.20, size=1.27)
 
@@ -1060,14 +1058,6 @@ def gen_stock_chassis_schematic():
 
     sch.add_symbol("Motor:Motor_DC", "M2", "F130-7120-38V (Кермо)", 215.90, 106.68, angle=0,
                    ref_offset=(5.08, -2.54, 0), val_offset=(5.08, 2.54, 0), justify="left")
-
-    # LED+ / LED- test points
-    sch.add_wire(167.64, 106.68, 177.80, 106.68)
-    sch.add_symbol("Connector:TestPoint", "TP_LED1", "LED+", 177.80, 106.68, angle=0,
-                   ref_offset=(2.54, 0, 0), val_offset=(5.08, 0, 0), justify="left", hide_ref=True)
-    sch.add_wire(167.64, 111.76, 177.80, 111.76)
-    sch.add_symbol("Connector:TestPoint", "TP_LED2", "LED-", 177.80, 111.76, angle=0,
-                   ref_offset=(2.54, 0, 0), val_offset=(5.08, 0, 0), justify="left", hide_ref=True)
 
     sch.export_and_verify("stock-chassis", "cada-stock-chassis-schematic")
 
