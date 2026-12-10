@@ -253,10 +253,10 @@ def build_cadacar_lib():
         [
             ("1", "B+ (3.6V)", "power_in", "L", 7.62),
             ("2", "B- (GND)", "power_in", "L", -7.62),
-            ("3", "M1_A (260SC)", "output", "R", 12.70),
-            ("4", "M1_B (260SC)", "output", "R", 7.62),
-            ("5", "M2_A (F130_YEL)", "output", "R", 0.0),
-            ("6", "M2_B (F130_WHT)", "output", "R", -5.08),
+            ("3", "M1+ (черв.)", "output", "R", 12.70),
+            ("4", "M1- (чорн.)", "output", "R", 7.62),
+            ("5", "MR (жовт.)", "output", "R", 0.0),
+            ("6", "ML (біл.)", "output", "R", -5.08),
             ("7", "LED+", "output", "R", -10.16),
             ("8", "LED-", "passive", "R", -15.24),
         ],
@@ -1027,28 +1027,38 @@ def gen_stock_chassis_schematic():
     sch.add_power("GND", 101.60, 114.30)
     sch.add_text("BAT− (чорн., JST SM-2P)", 48.26, 114.30, size=1.27)
 
-    # Traction Motor M1 (260SC-2482-38V) at (208.28, 83.82): pins at y-5.08=78.74 and y+7.62=91.44
+    # Traction Motor M1 (260SC-2482-38V) at (215.90, 83.82): pins at y-5.08=78.74 and y+7.62=91.44
     sch.add_wire(167.64, 83.82, 185.42, 83.82)
     sch.add_wire(185.42, 83.82, 185.42, 78.74)
-    sch.add_wire(185.42, 78.74, 208.28, 78.74)
+    sch.add_wire(185.42, 78.74, 215.90, 78.74)
+    sch.add_text("Червоний (+)", 190.50, 75.60, size=1.27)
     sch.add_wire(167.64, 88.90, 185.42, 88.90)
     sch.add_wire(185.42, 88.90, 185.42, 91.44)
-    sch.add_wire(185.42, 91.44, 208.28, 91.44)
-    sch.add_symbol("Motor:Motor_DC", "M1", "260SC-2482-38V (Тяга)", 208.28, 83.82, angle=0,
+    sch.add_wire(185.42, 91.44, 215.90, 91.44)
+    sch.add_text("Чорний (−)", 190.50, 92.20, size=1.27)
+    sch.add_symbol("Motor:Motor_DC", "M1", "260SC-2482-38V (Тяга)", 215.90, 83.82, angle=0,
                    ref_offset=(5.08, -2.54, 0), val_offset=(5.08, 2.54, 0), justify="left")
 
-    # Steering Motor M2 (F130-7120-38V) at (208.28, 106.68): pins at y-5.08=101.60 and y+7.62=114.30
+    # Steering Motor M2 (F130-7120-38V) at (215.90, 106.68): pins at y-5.08=101.60 and y+7.62=114.30
     sch.add_wire(167.64, 96.52, 190.50, 96.52)
     sch.add_wire(190.50, 96.52, 190.50, 101.60)
-    sch.add_wire(190.50, 101.60, 208.28, 101.60)
-    sch.add_text("Жовтий дріт", 192.00, 98.20, size=1.27)
+    sch.add_wire(190.50, 101.60, 215.90, 101.60)
+    sch.add_text("MR: жовтий", 193.04, 98.20, size=1.27)
 
     sch.add_wire(167.64, 101.60, 185.42, 101.60)
     sch.add_wire(185.42, 101.60, 185.42, 114.30)
-    sch.add_wire(185.42, 114.30, 208.28, 114.30)
-    sch.add_text("Білий дріт", 188.00, 115.00, size=1.27)
+    sch.add_wire(185.42, 114.30, 215.90, 114.30)
+    sch.add_text("ML: білий", 190.50, 115.20, size=1.27)
 
-    sch.add_symbol("Motor:Motor_DC", "M2", "F130-7120-38V (Кермо)", 208.28, 106.68, angle=0,
+    # Stock ceramic suppression capacitor 104 (100 nF) soldered across M2 terminals
+    sch.add_junction(198.12, 101.60)
+    sch.add_wire(198.12, 101.60, 198.12, 104.14)
+    sch.add_symbol("Device:C", "C_M2", "100 нФ (104)", 198.12, 107.95, angle=0,
+                   ref_offset=(2.286, -1.27, 0), val_offset=(2.286, 1.27, 0), justify="left")
+    sch.add_junction(198.12, 114.30)
+    sch.add_wire(198.12, 111.76, 198.12, 114.30)
+
+    sch.add_symbol("Motor:Motor_DC", "M2", "F130-7120-38V (Кермо)", 215.90, 106.68, angle=0,
                    ref_offset=(5.08, -2.54, 0), val_offset=(5.08, 2.54, 0), justify="left")
 
     # LED+ / LED- test points
