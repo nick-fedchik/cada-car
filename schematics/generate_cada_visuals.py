@@ -259,6 +259,34 @@ def build_cadacar_lib():
             ("6", "ML (біл.)", "output", "R", -7.62),
         ],
     ))
+    symbols.append(make_box_symbol(
+        "ESP32_PoC_Bench", "U", 38.10, 40.64,
+        [
+            ("1", "3V3 (вихід)", "power_out", "L", 12.70),
+            ("2", "GND", "power_in", "L", 7.62),
+            ("3", "D21 (SDA)", "bidirectional", "L", 0.0),
+            ("4", "D22 (SCL)", "output", "L", -5.08),
+            ("5", "D25 (IN1)", "output", "R", 12.70),
+            ("6", "D26 (IN2)", "output", "R", 7.62),
+            ("7", "D27 (IN3)", "output", "R", -2.54),
+            ("8", "D33 (IN4)", "output", "R", -7.62),
+        ],
+    ))
+    symbols.append(make_box_symbol(
+        "MX1508_PoC_Bench", "U", 30.48, 35.56,
+        [
+            ("1", "+ (VDD)", "power_in", "L", 12.70),
+            ("2", "IN1", "input", "L", 5.08),
+            ("3", "IN2", "input", "L", 0.0),
+            ("4", "IN3", "input", "L", -5.08),
+            ("5", "IN4", "input", "L", -10.16),
+            ("6", "- (GND)", "power_in", "L", -15.24),
+            ("7", "MOTOR_A1", "output", "R", 10.16),
+            ("8", "MOTOR_A2", "output", "R", 5.08),
+            ("9", "MOTOR_B1", "output", "R", -5.08),
+            ("10", "MOTOR_B2", "output", "R", -10.16),
+        ],
+    ))
 
     content = (
         '(kicad_symbol_lib\n'
@@ -1063,6 +1091,128 @@ def gen_stock_chassis_schematic():
 
 
 # ==============================================================================
+# 2c. KiCad 10 Schematic — Current PoC Bench (ESP32 + MX1508 + INA226)
+# ==============================================================================
+def gen_poc_bench_schematic():
+    sch = KiCadSchematic("cada-poc-bench-schematic", paper="A3")
+
+    sch.add_text(
+        "ПОТОЧНИЙ НАСТІЛЬНИЙ СТЕНД PoC (2026-12-20): ESP32 + MX1508 + INA226\n"
+        "Живлення ESP32 по USB-C; мотори від батареї 3S Ni-MH 3,7 В через синій клемник INA226 (тільки розрив +!)",
+        25.40, 35.56, size=1.778
+    )
+
+    # Battery GB1 (3S Ni-MH 600 mAh) & bottom switch SA1
+    sch.add_symbol("Device:Battery", "GB1", "3S Ni-MH 3,7 В (600 мА·год)", 43.18, 96.52, angle=0,
+                   ref_offset=(-3.81, -2.54, 0), val_offset=(-3.81, 2.54, 0), justify="right")
+    sch.add_wire(43.18, 101.60, 43.18, 114.30)
+    sch.add_power("GND", 43.18, 114.30)
+    sch.add_pwr_flag(43.18, 114.30)
+
+    sch.add_wire(43.18, 91.44, 43.18, 78.74)
+    sch.add_wire(43.18, 78.74, 60.96, 78.74)
+    sch.add_symbol("Switch:SW_SPDT", "SA1", "Тумблер (днище)", 66.04, 78.74, angle=0,
+                   ref_offset=(0, -8.255, 0), val_offset=(0, -5.715, 0), justify="center")
+    sch.add_no_connect(71.12, 81.28)
+
+    # INA226 at (114.30, 83.82): L pins at x=99.06, R pins at x=129.54
+    # L: IN+ (76.20), VBUS (81.28), VCC (86.36), GND (91.44)
+    # R: IN- (76.20), SDA (81.28), SCL (86.36), ALE (91.44)
+    sch.add_symbol("CadaCar:INA226_0x41", "U1", "INA226 (0x40 / 0x41)", 114.30, 83.82, angle=0,
+                   ref_offset=(0, -13.97, 0), val_offset=(0, 13.97, 0), justify="center")
+    sch.add_wire(71.12, 76.20, 99.06, 76.20)
+    sch.add_junction(86.36, 76.20)
+    sch.add_pwr_flag(86.36, 76.20)
+    sch.add_wire(86.36, 76.20, 86.36, 81.28)
+    sch.add_wire(86.36, 81.28, 99.06, 81.28)
+    sch.add_text("+ батареї → IN+ (синій клемник)", 73.66, 72.39, size=1.27)
+
+    sch.add_wire(99.06, 86.36, 91.44, 86.36)
+    sch.add_power("+3V3", 91.44, 86.36)
+    sch.add_wire(99.06, 91.44, 91.44, 91.44)
+    sch.add_wire(91.44, 91.44, 91.44, 101.60)
+    sch.add_power("GND", 91.44, 101.60)
+
+    sch.add_wire(129.54, 76.20, 144.78, 76.20)
+    sch.add_label("V_SYS", 144.78, 76.20, angle=0)
+    sch.add_text("IN− → + на MX1508", 132.08, 72.39, size=1.27)
+
+    sch.add_wire(129.54, 81.28, 142.24, 81.28)
+    sch.add_label("I2C_SDA", 142.24, 81.28, angle=0)
+    sch.add_wire(129.54, 86.36, 142.24, 86.36)
+    sch.add_label("I2C_SCL", 142.24, 86.36, angle=0)
+    sch.add_no_connect(129.54, 91.44)
+
+    # ESP32 PoC Bench at (114.30, 147.32): L pins at x=92.71, R pins at x=135.89
+    # L: 3V3 (134.62), GND (139.70), D21/SDA (147.32), D22/SCL (152.40)
+    # R: D25/IN1 (134.62), D26/IN2 (139.70), D27/IN3 (149.86), D33/IN4 (154.94)
+    sch.add_symbol("CadaCar:ESP32_PoC_Bench", "U2", "ESP32 (Terminal Adapter, USB-C)", 114.30, 147.32, angle=0,
+                   ref_offset=(0, -22.86, 0), val_offset=(0, 22.86, 0), justify="center")
+
+    sch.add_wire(92.71, 134.62, 81.28, 134.62)
+    sch.add_power("+3V3", 81.28, 134.62)
+
+    sch.add_wire(92.71, 139.70, 81.28, 139.70)
+    sch.add_wire(81.28, 139.70, 81.28, 147.32)
+    sch.add_power("GND", 81.28, 147.32)
+
+    sch.add_wire(92.71, 147.32, 76.20, 147.32)
+    sch.add_label("I2C_SDA", 76.20, 147.32, angle=180)
+    sch.add_wire(92.71, 152.40, 76.20, 152.40)
+    sch.add_label("I2C_SCL", 76.20, 152.40, angle=180)
+
+    # Control wires ESP32 -> MX1508
+    # MX1508 at (215.90, 144.78): L pins at x=198.12, R pins at x=233.68
+    # L: +(132.08), IN1(139.70), IN2(144.78), IN3(149.86), IN4(154.94), -(160.02)
+    # R: A1(134.62), A2(139.70), B1(149.86), B2(154.94)
+    sch.add_symbol("CadaCar:MX1508_PoC_Bench", "U3", "MX1508 (Стенд)", 215.90, 144.78, angle=0,
+                   ref_offset=(0, -20.32, 0), val_offset=(0, 20.32, 0), justify="center")
+
+    sch.add_wire(198.12, 132.08, 182.88, 132.08)
+    sch.add_junction(185.42, 132.08)
+    sch.add_pwr_flag(185.42, 132.08)
+    sch.add_label("V_SYS", 182.88, 132.08, angle=180)
+    sch.add_wire(198.12, 160.02, 187.96, 160.02)
+    sch.add_wire(187.96, 160.02, 187.96, 167.64)
+    sch.add_power("GND", 187.96, 167.64)
+
+    # D25(134.62)->IN1(139.70), D26(139.70)->IN2(144.78), D27(149.86)->IN3(149.86), D33(154.94)->IN4(154.94)
+    sch.add_wire(135.89, 134.62, 165.10, 134.62)
+    sch.add_wire(165.10, 134.62, 165.10, 139.70)
+    sch.add_wire(165.10, 139.70, 198.12, 139.70)
+    sch.add_text("ліловий", 142.24, 131.57, size=1.27)
+
+    sch.add_wire(135.89, 139.70, 160.02, 139.70)
+    sch.add_wire(160.02, 139.70, 160.02, 144.78)
+    sch.add_wire(160.02, 144.78, 198.12, 144.78)
+    sch.add_text("помаранчевий", 142.24, 136.65, size=1.27)
+
+    sch.add_wire(135.89, 149.86, 198.12, 149.86)
+    sch.add_text("сірий", 142.24, 146.81, size=1.27)
+
+    sch.add_wire(135.89, 154.94, 198.12, 154.94)
+    sch.add_text("білий", 142.24, 151.89, size=1.27)
+
+    # Motors: M1 at (266.70, 132.08): pins 127.00, 139.70
+    sch.add_wire(233.68, 134.62, 246.38, 134.62)
+    sch.add_wire(246.38, 134.62, 246.38, 127.00)
+    sch.add_wire(246.38, 127.00, 266.70, 127.00)
+    sch.add_wire(233.68, 139.70, 266.70, 139.70)
+    sch.add_symbol("Motor:Motor_DC", "M1", "260SC (Тяга)", 266.70, 132.08, angle=0,
+                   ref_offset=(5.08, -2.54, 0), val_offset=(5.08, 2.54, 0), justify="left")
+
+    # M2 at (266.70, 154.94): pins 149.86, 162.56
+    sch.add_wire(233.68, 149.86, 266.70, 149.86)
+    sch.add_wire(233.68, 154.94, 246.38, 154.94)
+    sch.add_wire(246.38, 154.94, 246.38, 162.56)
+    sch.add_wire(246.38, 162.56, 266.70, 162.56)
+    sch.add_symbol("Motor:Motor_DC", "M2", "F130 (Кермо)", 266.70, 154.94, angle=0,
+                   ref_offset=(5.08, -2.54, 0), val_offset=(5.08, 2.54, 0), justify="left")
+
+    sch.export_and_verify("poc-bench", "cada-poc-bench-schematic")
+
+
+# ==============================================================================
 # 3 & 4. Perfboard Top-View Layouts (FR4 70 x 50 mm, 24 x 18 holes, 300 DPI)
 # ==============================================================================
 ROW_LETTERS = [chr(ord("A") + i) for i in range(18)]
@@ -1345,6 +1495,7 @@ if __name__ == "__main__":
     gen_floor1_schematic()
     gen_floor2_schematic()
     gen_stock_chassis_schematic()
+    gen_poc_bench_schematic()
     gen_floor1_layout()
     gen_floor2_layout()
     print("All 4 CaDA Car engineering figures generated and ERC-verified!")
