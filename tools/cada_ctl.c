@@ -14,7 +14,7 @@
 #include <time.h>
 #include <unistd.h>
 
-#define CADA_CTL_VERSION "1.1.0"
+#define CADA_CTL_VERSION "1.2.0"
 
 static volatile sig_atomic_t g_stop = 0;
 static struct termios g_orig_termios;
@@ -258,7 +258,7 @@ int main(int argc, char **argv) {
     setup_raw_tty();
 
     printf(
-        "[cada_ctl v%s] Target %s:%u | Gamepad: %s | Keys: [a]ARM [d]DISARM [s]START [x]STOP [SPACE]ESTOP [c]CLEAR [i/k]thr [j/l]steer [0]zero [q]quit\n",
+        "[cada_ctl v%s] Target %s:%u | Gamepad: %s | Keys: [a]ARM [d]DISARM [s]START [x]STOP [SPACE]ESTOP [c]CLEAR [i/k]thr [j/l]steer [0]zero [p]status [q]quit\n",
         CADA_CTL_VERSION,
         host,
         (unsigned)port,
@@ -273,6 +273,9 @@ int main(int argc, char **argv) {
     bool prev_connected = false;
     uint8_t prev_state = 0xFFu;
     uint16_t prev_fault = 0u;
+    int16_t prev_app_thr = 0;
+    int16_t prev_app_steer = 0;
+    bool force_status_print = false;
 
     if (has_auto_run) {
         sleep_ms(120u);
@@ -321,39 +324,55 @@ int main(int argc, char **argv) {
         if (g_raw_tty) {
             char ch = 0;
             while (read(STDIN_FILENO, &ch, 1u) == 1) {
+                const double t_sec = (double)elapsed_ms / 1000.0;
                 if (ch == 'q' || ch == 'Q') {
+                    printf("[CMD  %6.1fs] QUIT\n", t_sec);
                     g_stop = 1;
                 } else if (ch == 'a' || ch == 'A') {
+                    printf("[CMD  %6.1fs] ARM\n", t_sec);
                     cada_client_send_action(cli, CADA_ACT_ARM, 0, 0);
                 } else if (ch == 'd' || ch == 'D') {
                     thr = 0; steer = 0;
+                    printf("[CMD  %6.1fs] DISARM\n", t_sec);
                     cada_client_send_action(cli, CADA_ACT_DISARM, 0, 0);
                 } else if (ch == 's' || ch == 'S') {
+                    printf("[CMD  %6.1fs] START set=(%+d,%+d)\n", t_sec, (int)thr, (int)steer);
                     cada_client_send_action(cli, CADA_ACT_START, thr, steer);
                 } else if (ch == 'x' || ch == 'X') {
                     thr = 0; steer = 0;
+                    printf("[CMD  %6.1fs] STOP\n", t_sec);
                     cada_client_send_action(cli, CADA_ACT_STOP, 0, 0);
                 } else if (ch == ' ' || ch == 'e' || ch == 'E') {
                     thr = 0; steer = 0;
+                    printf("[CMD  %6.1fs] ESTOP\n", t_sec);
                     cada_client_send_action(cli, CADA_ACT_ESTOP, 0, 0);
                 } else if (ch == 'c' || ch == 'C') {
+                    printf("[CMD  %6.1fs] CLEAR_FAULT\n", t_sec);
                     cada_client_send_action(cli, CADA_ACT_CLEAR_FAULT, 0, 0);
                 } else if (ch == 'i' || ch == 'w') {
                     thr = (int16_t)((thr + 100 > 1000) ? 1000 : (thr + 100));
+                    printf("[CMD  %6.1fs] THR=%+d STEER=%+d\n", t_sec, (int)thr, (int)steer);
                     cada_client_set_drive(cli, thr, steer, 0, 0u);
                 } else if (ch == 'k') {
                     thr = (int16_t)((thr - 100 < -1000) ? -1000 : (thr - 100));
+                    printf("[CMD  %6.1fs] THR=%+d STEER=%+d\n", t_sec, (int)thr, (int)steer);
                     cada_client_set_drive(cli, thr, steer, 0, 0u);
                 } else if (ch == 'j') {
                     steer = (int16_t)((steer - 200 < -1000) ? -1000 : (steer - 200));
+                    printf("[CMD  %6.1fs] THR=%+d STEER=%+d\n", t_sec, (int)thr, (int)steer);
                     cada_client_set_drive(cli, thr, steer, 0, 0u);
                 } else if (ch == 'l') {
                     steer = (int16_t)((steer + 200 > 1000) ? 1000 : (steer + 200));
+                    printf("[CMD  %6.1fs] THR=%+d STEER=%+d\n", t_sec, (int)thr, (int)steer);
                     cada_client_set_drive(cli, thr, steer, 0, 0u);
                 } else if (ch == '0') {
                     thr = 0; steer = 0;
+                    printf("[CMD  %6.1fs] ZERO set=(+0,+0)\n", t_sec);
                     cada_client_set_drive(cli, 0, 0, 0, 0u);
+                } else if (ch == 'p' || ch == 'P' || ch == '\n' || ch == '\r') {
+                    force_status_print = true;
                 }
+                fflush(stdout);
             }
         }
 
@@ -362,52 +381,41 @@ int main(int argc, char **argv) {
         elapsed_ms += 20u;
         print_accum_ms += 20u;
 
-        if (print_accum_ms >= 200u) {
+        if (print_accum_ms >= 100u || force_status_print) {
             print_accum_ms = 0u;
             cada_client_snapshot_t snap;
             cada_client_get_snapshot(cli, &snap);
 
-            const bool state_changed = !has_prev_snap ||
-                                       (snap.connected != prev_connected) ||
-                                       (snap.last_telem.fsm_state != prev_state) ||
-                                       (snap.last_telem.fault_flags != prev_fault);
-            if (state_changed) {
+            const bool changed = !has_prev_snap ||
+                                 force_status_print ||
+                                 (snap.connected != prev_connected) ||
+                                 (snap.last_telem.fsm_state != prev_state) ||
+                                 (snap.last_telem.fault_flags != prev_fault) ||
+                                 (snap.last_telem.applied_throttle_permille != prev_app_thr) ||
+                                 (snap.last_telem.applied_steer_permille != prev_app_steer);
+            if (changed) {
                 char fbuf[96];
                 format_fault_flags(snap.last_telem.fault_flags, fbuf, sizeof(fbuf));
-                if (g_raw_tty) {
-                    printf("\r\033[K");
-                }
                 printf(
-                    "[EVENT %6.1fs] LINK=%-4s state=%-13s fault=0x%04X (%s) V=%4u mV I=%+4d mA\n",
+                    "[ROVER%6.1fs] LINK=%-4s state=%-13s fault=0x%04X (%s) app=(%+5d,%+5d) V=%4u mV I=%+4d mA\n",
                     (double)elapsed_ms / 1000.0,
                     snap.connected ? "UP" : "DOWN",
                     cada_state_name((cada_state_t)snap.last_telem.fsm_state),
                     snap.last_telem.fault_flags,
                     fbuf,
-                    (unsigned)snap.last_telem.vsys_mv,
-                    (int)snap.last_telem.isys_ma
-                );
-                has_prev_snap = true;
-                prev_connected = snap.connected;
-                prev_state = snap.last_telem.fsm_state;
-                prev_fault = snap.last_telem.fault_flags;
-            }
-
-            if (g_raw_tty) {
-                printf(
-                    "\r[LINK:%s] state=%-13s fault=0x%04X set=(%+5d,%+5d) app=(%+5d,%+5d) V=%4u mV I=%+4d mA RTT=%.1f ms   ",
-                    snap.connected ? "UP  " : "DOWN",
-                    cada_state_name((cada_state_t)snap.last_telem.fsm_state),
-                    snap.last_telem.fault_flags,
-                    (int)thr,
-                    (int)steer,
                     (int)snap.last_telem.applied_throttle_permille,
                     (int)snap.last_telem.applied_steer_permille,
                     (unsigned)snap.last_telem.vsys_mv,
-                    (int)snap.last_telem.isys_ma,
-                    (double)snap.avg_rtt_ms
+                    (int)snap.last_telem.isys_ma
                 );
                 fflush(stdout);
+                has_prev_snap = true;
+                force_status_print = false;
+                prev_connected = snap.connected;
+                prev_state = snap.last_telem.fsm_state;
+                prev_fault = snap.last_telem.fault_flags;
+                prev_app_thr = snap.last_telem.applied_throttle_permille;
+                prev_app_steer = snap.last_telem.applied_steer_permille;
             }
         }
 
