@@ -14,6 +14,8 @@
 #include <time.h>
 #include <unistd.h>
 
+#define CADA_CTL_VERSION "1.1.0"
+
 static volatile sig_atomic_t g_stop = 0;
 static struct termios g_orig_termios;
 static bool g_raw_tty = false;
@@ -52,6 +54,33 @@ static void sleep_ms(uint32_t ms) {
     ts.tv_sec = (time_t)(ms / 1000u);
     ts.tv_nsec = (long)((ms % 1000u) * 1000000u);
     while (nanosleep(&ts, &ts) == -1 && errno == EINTR) {
+    }
+}
+
+static void format_fault_flags(uint16_t flags, char *buf, size_t len) {
+    if (flags == 0u) {
+        snprintf(buf, len, "NONE");
+        return;
+    }
+    buf[0] = '\0';
+    struct {
+        uint16_t mask;
+        const char *name;
+    } const map[] = {
+        {CADA_FAULT_ESTOP, "ESTOP"},
+        {CADA_FAULT_DEADMAN, "DEADMAN"},
+        {CADA_FAULT_OVERCURRENT, "OVERCURRENT"},
+        {CADA_FAULT_UNDERVOLT, "UNDERVOLT"},
+        {CADA_FAULT_I2C_INA, "I2C_INA"},
+    };
+    size_t used = 0u;
+    for (size_t i = 0u; i < sizeof(map) / sizeof(map[0]); ++i) {
+        if ((flags & map[i].mask) != 0u && used + 1u < len) {
+            int n = snprintf(buf + used, len - used, "%s%s", (used > 0u) ? "|" : "", map[i].name);
+            if (n > 0) {
+                used += (size_t)n;
+            }
+        }
     }
 }
 
@@ -170,9 +199,13 @@ int main(int argc, char **argv) {
             has_auto_run = true;
         } else if (strcmp(argv[i], "--duration-ms") == 0 && i + 1 < argc) {
             duration_ms = (uint32_t)strtoul(argv[++i], NULL, 10);
+        } else if (strcmp(argv[i], "--version") == 0 || strcmp(argv[i], "-v") == 0) {
+            printf("cada_ctl v%s\n", CADA_CTL_VERSION);
+            return 0;
         } else if (strcmp(argv[i], "--help") == 0 || strcmp(argv[i], "-h") == 0) {
             printf(
-                "Usage: %s [--host IP] [--port 4210] [--js /dev/input/js0] [--csv log.csv] [--demo-poc01] [--auto-run-throttle PERMILLE] [--duration-ms N]\n",
+                "cada_ctl v%s\nUsage: %s [--host IP] [--port 4210] [--js /dev/input/js0] [--csv log.csv] [--demo-poc01] [--auto-run-throttle PERMILLE] [--duration-ms N] [--version]\n",
+                CADA_CTL_VERSION,
                 argv[0]
             );
             return 0;
@@ -225,7 +258,8 @@ int main(int argc, char **argv) {
     setup_raw_tty();
 
     printf(
-        "[cada_ctl] Target %s:%u | Gamepad: %s | Keys: [a]ARM [d]DISARM [s]START [x]STOP [SPACE]ESTOP [c]CLEAR [i/k]thr [j/l]steer [q]quit\n",
+        "[cada_ctl v%s] Target %s:%u | Gamepad: %s | Keys: [a]ARM [d]DISARM [s]START [x]STOP [SPACE]ESTOP [c]CLEAR [i/k]thr [j/l]steer [0]zero [q]quit\n",
+        CADA_CTL_VERSION,
         host,
         (unsigned)port,
         js_name
@@ -235,6 +269,10 @@ int main(int argc, char **argv) {
     int16_t steer = 0;
     uint32_t elapsed_ms = 0u;
     uint32_t print_accum_ms = 0u;
+    bool has_prev_snap = false;
+    bool prev_connected = false;
+    uint8_t prev_state = 0xFFu;
+    uint16_t prev_fault = 0u;
 
     if (has_auto_run) {
         sleep_ms(120u);
@@ -328,6 +366,33 @@ int main(int argc, char **argv) {
             print_accum_ms = 0u;
             cada_client_snapshot_t snap;
             cada_client_get_snapshot(cli, &snap);
+
+            const bool state_changed = !has_prev_snap ||
+                                       (snap.connected != prev_connected) ||
+                                       (snap.last_telem.fsm_state != prev_state) ||
+                                       (snap.last_telem.fault_flags != prev_fault);
+            if (state_changed) {
+                char fbuf[96];
+                format_fault_flags(snap.last_telem.fault_flags, fbuf, sizeof(fbuf));
+                if (g_raw_tty) {
+                    printf("\r\033[K");
+                }
+                printf(
+                    "[EVENT %6.1fs] LINK=%-4s state=%-13s fault=0x%04X (%s) V=%4u mV I=%+4d mA\n",
+                    (double)elapsed_ms / 1000.0,
+                    snap.connected ? "UP" : "DOWN",
+                    cada_state_name((cada_state_t)snap.last_telem.fsm_state),
+                    snap.last_telem.fault_flags,
+                    fbuf,
+                    (unsigned)snap.last_telem.vsys_mv,
+                    (int)snap.last_telem.isys_ma
+                );
+                has_prev_snap = true;
+                prev_connected = snap.connected;
+                prev_state = snap.last_telem.fsm_state;
+                prev_fault = snap.last_telem.fault_flags;
+            }
+
             if (g_raw_tty) {
                 printf(
                     "\r[LINK:%s] state=%-13s fault=0x%04X set=(%+5d,%+5d) app=(%+5d,%+5d) V=%4u mV I=%+4d mA RTT=%.1f ms   ",

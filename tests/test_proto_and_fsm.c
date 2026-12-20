@@ -327,8 +327,8 @@ static void test_tc_poc_04_05_overcurrent_undervolt_and_gate(void) {
     /* While ARMED/RAMP_UP with fresh link, duplicate seq must be rejected */
     CHECK(!cada_fsm_on_udp_packet(&fsm, replay_wire, sizeof(replay_wire), t + 20u));
 
-    /* Advance 200 ms: steering hold clamp (> 150 ms) must limit steer to +550 permille */
-    for (int i = 0; i < 20; ++i) {
+    /* Advance 250 ms: steering hold clamp (> CADA_STEER_PULSE_MS) must limit steer to CADA_STEER_HOLD_PERMILLE */
+    for (int i = 0; i < 25; ++i) {
         t += 10u;
         if (i == 9) {
             send_cmd(&fsm, &seq, t, CADA_ACT_HEARTBEAT, CADA_SRC_OPERATOR, 500, 900);

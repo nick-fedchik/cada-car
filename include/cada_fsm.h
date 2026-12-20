@@ -16,8 +16,8 @@ enum {
     CADA_RAMP_DOWN_SLEW_PER_S   = 5000,  /* 500 %/s = 5000 permille/s (200 ms 100%->0%) */
     CADA_MIN_OBSTACLE_MM        = 180u,  /* VL53L0X admission barrier distance */
     CADA_OPERATOR_HOLDOFF_MS    = 1000u, /* Operator preempts autopilot/docking for 1000 ms */
-    CADA_STEER_PULSE_MS         = 150u,  /* Full power pulse on steer change before hold limit */
-    CADA_STEER_HOLD_PERMILLE    = 550,   /* Clamped end-stop hold duty (55%) for F130 protection */
+    CADA_STEER_PULSE_MS         = 220u,  /* Full power pulse on steer change before hold limit */
+    CADA_STEER_HOLD_PERMILLE    = 750,   /* Clamped end-stop hold duty (75%) for F130 spring */
     CADA_SENSOR_RING_CAPACITY   = 64u    /* Static window for onboard C INT8 inference (ADR-005) */
 };
 
