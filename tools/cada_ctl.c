@@ -14,7 +14,7 @@
 #include <time.h>
 #include <unistd.h>
 
-#define CADA_CTL_VERSION "1.2.0"
+#define CADA_CTL_VERSION "1.3.0"
 
 static volatile sig_atomic_t g_stop = 0;
 static struct termios g_orig_termios;
@@ -166,6 +166,86 @@ static int run_demo_poc01(cada_client_t *cli) {
                : 0;
 }
 
+static int run_exec_script(cada_client_t *cli, const char *script) {
+    char buf[512];
+    snprintf(buf, sizeof(buf), "%s", script);
+
+    sleep_ms(120u);
+    int16_t cur_thr = 0;
+    int16_t cur_steer = 0;
+
+    char *saveptr = NULL;
+    for (char *tok = strtok_r(buf, ",;", &saveptr); tok != NULL; tok = strtok_r(NULL, ",;", &saveptr)) {
+        while (*tok == ' ' || *tok == '\t') {
+            tok++;
+        }
+        if (*tok == '\0') {
+            continue;
+        }
+        if (strcmp(tok, "clear") == 0) {
+            printf("[EXEC] CLEAR_FAULT\n");
+            cada_client_send_action(cli, CADA_ACT_CLEAR_FAULT, 0, 0);
+            sleep_ms(120u);
+        } else if (strcmp(tok, "arm") == 0) {
+            printf("[EXEC] ARM\n");
+            cada_client_send_action(cli, CADA_ACT_ARM, 0, 0);
+            sleep_ms(120u);
+        } else if (strcmp(tok, "disarm") == 0) {
+            cur_thr = 0; cur_steer = 0;
+            printf("[EXEC] DISARM\n");
+            cada_client_send_action(cli, CADA_ACT_DISARM, 0, 0);
+            sleep_ms(120u);
+        } else if (strcmp(tok, "start") == 0) {
+            printf("[EXEC] START set=(%+d,%+d)\n", (int)cur_thr, (int)cur_steer);
+            cada_client_send_action(cli, CADA_ACT_START, cur_thr, cur_steer);
+            sleep_ms(120u);
+        } else if (strcmp(tok, "stop") == 0) {
+            cur_thr = 0; cur_steer = 0;
+            printf("[EXEC] STOP\n");
+            cada_client_send_action(cli, CADA_ACT_STOP, 0, 0);
+            sleep_ms(250u);
+        } else if (strcmp(tok, "estop") == 0) {
+            cur_thr = 0; cur_steer = 0;
+            printf("[EXEC] ESTOP\n");
+            cada_client_send_action(cli, CADA_ACT_ESTOP, 0, 0);
+            sleep_ms(120u);
+        } else if (strncmp(tok, "drive:", 6) == 0) {
+            int t = 0, s = 0, ms = 500;
+            if (sscanf(tok + 6, "%d:%d:%d", &t, &s, &ms) >= 2) {
+                cur_thr = (int16_t)t;
+                cur_steer = (int16_t)s;
+                printf("[EXEC] DRIVE thr=%+d steer=%+d for %d ms\n", t, s, ms);
+                hold_drive_ms(cli, cur_thr, cur_steer, (uint32_t)(ms > 0 ? ms : 0));
+            }
+        } else if (strncmp(tok, "wait:", 5) == 0) {
+            int ms = atoi(tok + 5);
+            printf("[EXEC] WAIT %d ms\n", ms);
+            hold_drive_ms(cli, cur_thr, cur_steer, (uint32_t)(ms > 0 ? ms : 0));
+        } else {
+            fprintf(stderr, "cada_ctl: unknown --exec token '%s'\n", tok);
+            return 1;
+        }
+
+        cada_client_snapshot_t snap;
+        cada_client_get_snapshot(cli, &snap);
+        char fbuf[96];
+        format_fault_flags(snap.last_telem.fault_flags, fbuf, sizeof(fbuf));
+        printf(
+            "[ROVER] LINK=%-4s state=%-13s fault=0x%04X (%s) app=(%+5d,%+5d) V=%4u mV I=%+4d mA RTT=%.1f ms\n",
+            snap.connected ? "UP" : "DOWN",
+            cada_state_name((cada_state_t)snap.last_telem.fsm_state),
+            snap.last_telem.fault_flags,
+            fbuf,
+            (int)snap.last_telem.applied_throttle_permille,
+            (int)snap.last_telem.applied_steer_permille,
+            (unsigned)snap.last_telem.vsys_mv,
+            (int)snap.last_telem.isys_ma,
+            (double)snap.avg_rtt_ms
+        );
+    }
+    return 0;
+}
+
 int main(int argc, char **argv) {
     const char *host = "127.0.0.1";
     uint16_t port = CADA_DEFAULT_UDP_PORT;
@@ -173,6 +253,7 @@ int main(int argc, char **argv) {
     const char *csv_path = NULL;
     int16_t deadzone_permille = 120;
     bool demo_poc01 = false;
+    const char *exec_script = NULL;
     bool has_auto_run = false;
     int16_t auto_run_thr = 0;
     uint32_t duration_ms = 0u;
@@ -192,6 +273,8 @@ int main(int argc, char **argv) {
             }
         } else if (strcmp(argv[i], "--demo-poc01") == 0) {
             demo_poc01 = true;
+        } else if (strcmp(argv[i], "--exec") == 0 && i + 1 < argc) {
+            exec_script = argv[++i];
         } else if (strcmp(argv[i], "--auto-run-throttle") == 0 && i + 1 < argc) {
             if (!parse_i16_range("--auto-run-throttle", argv[++i], -1000, 1000, &auto_run_thr)) {
                 return 1;
@@ -204,7 +287,7 @@ int main(int argc, char **argv) {
             return 0;
         } else if (strcmp(argv[i], "--help") == 0 || strcmp(argv[i], "-h") == 0) {
             printf(
-                "cada_ctl v%s\nUsage: %s [--host IP] [--port 4210] [--js /dev/input/js0] [--csv log.csv] [--demo-poc01] [--auto-run-throttle PERMILLE] [--duration-ms N] [--version]\n",
+                "cada_ctl v%s\nUsage: %s [--host IP] [--port 4210] [--js /dev/input/js0] [--csv log.csv] [--demo-poc01] [--exec \"clear,arm,start,drive:600:0:1000,stop,disarm\"] [--auto-run-throttle PERMILLE] [--duration-ms N] [--version]\n",
                 CADA_CTL_VERSION,
                 argv[0]
             );
@@ -231,6 +314,12 @@ int main(int argc, char **argv) {
 
     if (demo_poc01) {
         int rc = run_demo_poc01(cli);
+        cada_client_destroy(cli);
+        return rc;
+    }
+
+    if (exec_script != NULL) {
+        int rc = run_exec_script(cli, exec_script);
         cada_client_destroy(cli);
         return rc;
     }
