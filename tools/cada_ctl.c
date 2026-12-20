@@ -14,7 +14,7 @@
 #include <time.h>
 #include <unistd.h>
 
-#define CADA_CTL_VERSION "1.3.0"
+#define CADA_CTL_VERSION "1.3.1"
 
 static volatile sig_atomic_t g_stop = 0;
 static struct termios g_orig_termios;
@@ -439,21 +439,33 @@ int main(int argc, char **argv) {
                     printf("[CMD  %6.1fs] CLEAR_FAULT\n", t_sec);
                     cada_client_send_action(cli, CADA_ACT_CLEAR_FAULT, 0, 0);
                 } else if (ch == 'i' || ch == 'w') {
-                    thr = (int16_t)((thr + 100 > 1000) ? 1000 : (thr + 100));
-                    printf("[CMD  %6.1fs] THR=%+d STEER=%+d\n", t_sec, (int)thr, (int)steer);
-                    cada_client_set_drive(cli, thr, steer, 0, 0u);
+                    int16_t next_thr = (int16_t)((thr + 100 > 1000) ? 1000 : (thr + 100));
+                    if (next_thr != thr) {
+                        thr = next_thr;
+                        printf("[CMD  %6.1fs] THR=%+d STEER=%+d\n", t_sec, (int)thr, (int)steer);
+                        cada_client_set_drive(cli, thr, steer, 0, 0u);
+                    }
                 } else if (ch == 'k') {
-                    thr = (int16_t)((thr - 100 < -1000) ? -1000 : (thr - 100));
-                    printf("[CMD  %6.1fs] THR=%+d STEER=%+d\n", t_sec, (int)thr, (int)steer);
-                    cada_client_set_drive(cli, thr, steer, 0, 0u);
+                    int16_t next_thr = (int16_t)((thr - 100 < -1000) ? -1000 : (thr - 100));
+                    if (next_thr != thr) {
+                        thr = next_thr;
+                        printf("[CMD  %6.1fs] THR=%+d STEER=%+d\n", t_sec, (int)thr, (int)steer);
+                        cada_client_set_drive(cli, thr, steer, 0, 0u);
+                    }
                 } else if (ch == 'j') {
-                    steer = (int16_t)((steer - 200 < -1000) ? -1000 : (steer - 200));
-                    printf("[CMD  %6.1fs] THR=%+d STEER=%+d\n", t_sec, (int)thr, (int)steer);
-                    cada_client_set_drive(cli, thr, steer, 0, 0u);
+                    int16_t next_steer = (int16_t)((steer - 200 < -1000) ? -1000 : (steer - 200));
+                    if (next_steer != steer) {
+                        steer = next_steer;
+                        printf("[CMD  %6.1fs] THR=%+d STEER=%+d\n", t_sec, (int)thr, (int)steer);
+                        cada_client_set_drive(cli, thr, steer, 0, 0u);
+                    }
                 } else if (ch == 'l') {
-                    steer = (int16_t)((steer + 200 > 1000) ? 1000 : (steer + 200));
-                    printf("[CMD  %6.1fs] THR=%+d STEER=%+d\n", t_sec, (int)thr, (int)steer);
-                    cada_client_set_drive(cli, thr, steer, 0, 0u);
+                    int16_t next_steer = (int16_t)((steer + 200 > 1000) ? 1000 : (steer + 200));
+                    if (next_steer != steer) {
+                        steer = next_steer;
+                        printf("[CMD  %6.1fs] THR=%+d STEER=%+d\n", t_sec, (int)thr, (int)steer);
+                        cada_client_set_drive(cli, thr, steer, 0, 0u);
+                    }
                 } else if (ch == '0') {
                     thr = 0; steer = 0;
                     printf("[CMD  %6.1fs] ZERO set=(+0,+0)\n", t_sec);
