@@ -1143,46 +1143,133 @@ def ext_callout(ax, target_c, target_r, text_x, text_y, text, color="#0F172A", e
     )
 
 
+def draw_fr4_base_vert(ax):
+    """Draw FR4 50 x 70 mm perfboard vertically: front wheels UP (row 24), rear axle DOWN (row 01), left A, right R."""
+    pcb = patches.FancyBboxPatch(
+        (-0.85, -0.45), 19.7, 25.9,
+        boxstyle="round,pad=0.2,rounding_size=0.55",
+        facecolor="#ECFDF5", edgecolor="#047857", linewidth=2.2, zorder=1,
+    )
+    ax.add_patch(pcb)
+
+    for mx, my in [(-0.22, 0.18), (19.22, 0.18), (-0.22, 24.82), (19.22, 24.82)]:
+        ring = patches.Circle((mx, my), radius=0.58, facecolor="#FDE68A", edgecolor="#B45309", lw=1.2, zorder=2)
+        hole = patches.Circle((mx, my), radius=0.34, facecolor="#FFFFFF", edgecolor="#475569", lw=1.0, zorder=2.2)
+        ax.add_patch(ring)
+        ax.add_patch(hole)
+        ax.text(mx, my, "M2.5", ha="center", va="center", fontsize=5.0, fontweight="bold", color="#334155", zorder=2.5)
+
+    for r_idx, r_ch in enumerate(ROW_LETTERS):
+        x = float(r_idx + 1)
+        ax.text(x, 0.25, r_ch, ha="center", va="center", fontsize=7.5, fontweight="bold", color="#065F46")
+        ax.text(x, 24.75, r_ch, ha="center", va="center", fontsize=7.5, fontweight="bold", color="#065F46")
+        for c in range(1, 25):
+            y = float(c)
+            pad = patches.Circle((x, y), radius=0.23, facecolor="#D97706", edgecolor="#92400E", lw=0.4, alpha=0.55, zorder=1.6)
+            hole = patches.Circle((x, y), radius=0.11, facecolor="#FFFFFF", edgecolor="none", zorder=1.7)
+            ax.add_patch(pad)
+            ax.add_patch(hole)
+
+    for c in range(1, 25):
+        lbl = f"{c:02d}"
+        ax.text(0.18, float(c), lbl, ha="center", va="center", fontsize=7.2, fontweight="bold", color="#065F46")
+        ax.text(18.82, float(c), lbl, ha="center", va="center", fontsize=7.2, fontweight="bold", color="#065F46")
+
+    ax.text(9.5, 26.35, "▲  ПЕРЕДНІ КОЛЕСА / УПЕРЕД (Кермо F130)  ▲", ha="center", va="center", fontsize=9.2, fontweight="bold", color="#0F172A")
+    ax.text(9.5, -1.35, "▼  ЗАДНЯ ВІСЬ (Тяга 260SC)  ▼", ha="center", va="center", fontsize=9.2, fontweight="bold", color="#334155")
+    ax.text(-1.55, 23.2, "ЛІВИЙ\nБОРТ", ha="right", va="center", fontsize=8.2, fontweight="bold", color="#475569")
+    ax.text(20.55, 23.2, "ПРАВИЙ БОРТ\n(тумблер і батарея)", ha="left", va="center", fontsize=8.2, fontweight="bold", color="#991B1B")
+
+
+def add_mod_box_v(ax, c1, r1, c2, r2, title, fc="#EFF6FF", ec="#1D4ED8", tc="#1E3A8A", alpha=0.92, fs=7.5):
+    x_l = (ROW_LETTERS.index(r1) + 1) - 0.38
+    x_r = (ROW_LETTERS.index(r2) + 1) + 0.38
+    y_bot = min(c1, c2) - 0.38
+    y_top = max(c1, c2) + 0.38
+    rect = patches.FancyBboxPatch(
+        (x_l, y_bot), x_r - x_l, y_top - y_bot,
+        boxstyle="round,pad=0.04,rounding_size=0.22",
+        facecolor=fc, edgecolor=ec, linewidth=1.5, alpha=alpha, zorder=3,
+    )
+    ax.add_patch(rect)
+    ax.text((x_l + x_r) / 2, (y_top + y_bot) / 2, title,
+            ha="center", va="center", fontsize=fs, fontweight="bold", color=tc, zorder=3.5)
+
+
+def add_cap_el_v(ax, c_plus, c_minus, r, label):
+    x = float(ROW_LETTERS.index(r) + 1)
+    yp = float(c_plus)
+    ym = float(c_minus)
+    yc = (yp + ym) / 2.0
+    circ = patches.Circle((x, yc), radius=0.68, facecolor="#DBEAFE", edgecolor="#1E40AF", lw=1.4, zorder=3.2)
+    ax.add_patch(circ)
+    ax.text(x, yp - 0.05, "+", ha="center", va="center", fontsize=7.2, fontweight="bold", color="#DC2626", zorder=3.6)
+    ax.text(x, ym + 0.05, "−", ha="center", va="center", fontsize=7.2, fontweight="bold", color="#1E3A8A", zorder=3.6)
+    ax.text(x, yc, label, ha="center", va="center", fontsize=6.2, fontweight="bold", color="#0F172A", zorder=3.6)
+
+
+def ext_callout_v(ax, target_c, target_r, text_x, text_y, text, color="#0F172A", ec="#475569", fc="#F8FAFC"):
+    tx = float(ROW_LETTERS.index(target_r) + 1) if isinstance(target_r, str) else float(target_r)
+    ax.annotate(
+        text,
+        xy=(tx, float(target_c)),
+        xytext=(text_x, text_y),
+        ha="center", va="center",
+        fontsize=7.5, fontweight="bold", color=color,
+        bbox=dict(boxstyle="round,pad=0.28", fc=fc, ec=ec, lw=1.1),
+        arrowprops=dict(arrowstyle="->", color=ec, lw=1.15, shrinkA=2, shrinkB=3),
+        zorder=5,
+    )
+
+
 def gen_floor1_layout():
-    fig, ax = plt.subplots(figsize=(14.0, 8.8), dpi=300)
-    draw_fr4_base(ax)
+    fig, ax = plt.subplots(figsize=(11.5, 12.2), dpi=300)
+    draw_fr4_base_vert(ax)
 
-    ax.plot([2, 23], [-9, -9], color="#1D4ED8", lw=5.0, alpha=0.35, zorder=2.4)
-    ax.plot([2, 23], [-9, -9], color="#1E40AF", lw=1.8, ls="-", zorder=2.6)
+    # Vertical Star GND bus along column L (02L..23L)
+    x_gnd = float(ROW_LETTERS.index("L") + 1)
+    ax.plot([x_gnd, x_gnd], [2, 23], color="#1D4ED8", lw=5.0, alpha=0.35, zorder=2.4)
+    ax.plot([x_gnd, x_gnd], [2, 23], color="#1E40AF", lw=1.8, ls="-", zorder=2.6)
 
-    add_mod_box(ax, 2, "A", 4, "B", "XS1\nJ_CHG", fc="#FEF3C7", ec="#D97706", tc="#92400E", fs=7.2)
-    add_mod_box(ax, 6, "A", 8, "B", "J_BAT\n(ON)", fc="#FEE2E2", ec="#DC2626", tc="#991B1B", fs=7.2)
-    add_mod_box(ax, 10, "A", 15, "D", "U1: INA226\n(A0→VS: 0x41)", fc="#EDE9FE", ec="#6D28D9", tc="#4C1D95", fs=7.8)
-    add_mod_box(ax, 17, "A", 19, "B", "VD1+R1\n1N5819", fc="#FCE7F3", ec="#BE185D", tc="#831843", fs=7.0)
-    add_mod_box(ax, 21, "A", 23, "B", "XS2\nJ_WPT", fc="#DCFCE7", ec="#15803D", tc="#14532D", fs=7.2)
+    # Right long edge (M..R): battery switch/wires -> J_BAT -> INA226 -> XP1
+    add_mod_box_v(ax, 1, "P", 2, "R", "XS1\nJ_CHG", fc="#FEF3C7", ec="#D97706", tc="#92400E", fs=6.8)
+    add_mod_box_v(ax, 3, "P", 5, "R", "J_BAT\n(+3,6 В)", fc="#FEE2E2", ec="#DC2626", tc="#991B1B", fs=7.0)
+    add_mod_box_v(ax, 7, "N", 12, "Q", "U1: INA226\n(A0→VS: 0x41)\nШунт", fc="#EDE9FE", ec="#6D28D9", tc="#4C1D95", fs=7.4)
+    add_mod_box_v(ax, 14, "R", 23, "R", "XP1\nJ_STACK\n(1×10)", fc="#FEF9C3", ec="#CA8A04", tc="#713F12", fs=6.8)
+    add_mod_box_v(ax, 14, "N", 16, "P", "VD1+R1\n1N5819", fc="#FCE7F3", ec="#BE185D", tc="#831843", fs=6.6)
+    add_mod_box_v(ax, 18, "N", 20, "P", "XS2\nJ_WPT", fc="#DCFCE7", ec="#15803D", tc="#14532D", fs=6.8)
 
-    add_cap_el(ax, 3, "F", "G", "C1")
-    add_mod_box(ax, 6, "E", 12, "H", "U2: MX1508 #1\nТяга 260SC (3 А)", fc="#FFEDD5", ec="#C2410C", tc="#7C2D12", fs=7.8)
-    add_mod_box(ax, 2, "H", 4, "I", "M1+C2\n260SC", fc="#F1F5F9", ec="#475569", tc="#0F172A", fs=6.8)
+    # Rear axle center: Traction motor M1 + U2 MX1508 #1 + C1
+    add_mod_box_v(ax, 1, "G", 3, "I", "M1 (260SC)\nЗадній хід", fc="#F1F5F9", ec="#475569", tc="#0F172A", fs=6.6)
+    add_cap_el_v(ax, 2, 3, "K", "C1")
+    add_mod_box_v(ax, 4, "F", 9, "K", "U2: MX1508 #1\nТяга 260SC\n(2× канали, 3 А)", fc="#FFEDD5", ec="#C2410C", tc="#7C2D12", fs=7.2)
 
-    add_mod_box(ax, 15, "E", 20, "H", "U3: MX1508 #2\nКермо F130", fc="#FFEDD5", ec="#C2410C", tc="#7C2D12", fs=7.8)
-    add_mod_box(ax, 22, "F", 23, "H", "M2+C3\nF130", fc="#F1F5F9", ec="#475569", tc="#0F172A", fs=6.8)
+    # Middle of chassis (lengthwise & crosswise): Steering motor M2 + U3 MX1508 #2
+    add_mod_box_v(ax, 11, "H", 13, "J", "M2 (F130)\nКермо", fc="#F1F5F9", ec="#475569", tc="#0F172A", fs=6.8)
+    add_mod_box_v(ax, 15, "G", 20, "K", "U3: MX1508 #2\nКермо F130\n(1 канал)", fc="#FFEDD5", ec="#C2410C", tc="#7C2D12", fs=7.2)
 
-    add_cap_el(ax, 4, "K", "L", "C4")
-    add_mod_box(ax, 7, "K", 14, "M", "U4: MT3608 #1\n+5,00 В ЛОГІКА", fc="#DBEAFE", ec="#1D4ED8", tc="#1E3A8A", fs=7.8)
-    add_cap_el(ax, 17, "K", "L", "C5")
+    # Left long edge (A..E): MT3608 #1 (Logic 5V) and MT3608 #2 (Cam 5V) + caps + XS3
+    add_cap_el_v(ax, 4, 5, "A", "C4")
+    add_mod_box_v(ax, 6, "A", 11, "D", "U4: MT3608 #1\n+5,00 В\nЛОГІКА", fc="#DBEAFE", ec="#1D4ED8", tc="#1E3A8A", fs=7.2)
+    add_cap_el_v(ax, 12, 13, "A", "C5")
 
-    add_cap_el(ax, 4, "O", "P", "C6")
-    add_mod_box(ax, 7, "O", 14, "Q", "U5: MT3608 #2\n+5,00 В КАМЕРА", fc="#E0E7FF", ec="#4338CA", tc="#312E81", fs=7.8)
-    add_cap_el(ax, 17, "O", "P", "C7")
-    add_mod_box(ax, 21, "O", 23, "P", "XS3\nCAM 5V", fc="#FEE2E2", ec="#DC2626", tc="#991B1B", fs=7.0)
+    add_cap_el_v(ax, 14, 15, "A", "C6")
+    add_mod_box_v(ax, 16, "A", 20, "D", "U5: MT3608 #2\n+5,00 В\nКАМЕРА", fc="#E0E7FF", ec="#4338CA", tc="#312E81", fs=7.2)
+    add_cap_el_v(ax, 21, 22, "A", "C7")
+    add_mod_box_v(ax, 21, "F", 23, "I", "XS3\nCAM 5V", fc="#FEE2E2", ec="#DC2626", tc="#991B1B", fs=6.8)
 
-    add_mod_box(ax, 9, "R", 18, "R", "XP1: J_STACK (1×10 pin: 09R..18R)", fc="#FEF9C3", ec="#CA8A04", tc="#713F12", fs=7.4)
+    # External callouts
+    ext_callout_v(ax, 4, "R", 25.0, 4.0, "J_BAT (03P–05R):\nввід дротів батареї\nі тумблера з правого краю", ec="#DC2626", fc="#FEF2F2")
+    ext_callout_v(ax, 9.5, "Q", 25.2, 9.5, "U1 INA226 (07N–12Q):\nна правому довгому краю;\nзапаяти A0→VS (0x41)", ec="#6D28D9", fc="#F5F3FF")
+    ext_callout_v(ax, 18.5, "R", 25.0, 18.5, "XP1 J_STACK (14R–23R):\nміжповерховий роз'єм 1×10\nна Плату № 2", ec="#CA8A04", fc="#FEFCE8")
+    ext_callout_v(ax, 2, "H", 9.5, -3.5, "M1 (01G–03I): вихід дротів заднього\nдвигуна 260SC по центру біля задньої осі", ec="#475569", fc="#F8FAFC")
+    ext_callout_v(ax, 12, "I", -6.2, 12.5, "M2 (11H–13J): вихід пари дротів\nповоротного двигуна F130\nпосередині шасі (вздовж і поперек)", ec="#475569", fc="#F8FAFC")
+    ext_callout_v(ax, 8.5, "A", -6.2, 5.5, "U4 MT3608 #1 (+5,00 В)\n+ буфери C4, C5 (470 мкФ)", ec="#1D4ED8", fc="#EFF6FF")
+    ext_callout_v(ax, 18, "A", -6.2, 18.5, "U5 MT3608 #2 (+5,00 В)\n+ XS3 CAM 5V", ec="#4338CA", fc="#EEF2FF")
+    ext_callout_v(ax, 23, "L", 16.5, 28.4, "Шина Star GND (02L–23L): суцільна мідна жила 22 AWG", ec="#1E40AF", fc="#EFF6FF")
 
-    ext_callout(ax, 3, "A", 2.5, 2.7, "XS1 (02A–04B): клема OFF тумблера\nдля штатного USB-заряду 3,6 В", ec="#D97706", fc="#FFFBEB")
-    ext_callout(ax, 12.5, "A", 12.5, 2.7, "U1 INA226 (10A–15D): запаяти A0→VS (0x41);\nшунт R100 вимірює розряд і заряд", ec="#6D28D9", fc="#F5F3FF")
-    ext_callout(ax, 21.5, "A", 22.8, 2.7, "XS2 J_WPT (21A–23B) + VD1 1N5819 + R1 3,33 Ом:\nвхід бездротової індуктивної док-станції 5 В", ec="#15803D", fc="#F0FDF4")
-    ext_callout(ax, 23, "J", 30.2, -4.2, "Рядок J (02J–23J):\nсуцільна мідна шина\nStar GND (22 AWG)", ec="#1E40AF", fc="#EFF6FF")
-    ext_callout(ax, 13.5, "R", 13.5, -20.3, "XP1 J_STACK (09R–18R): міжповерхова гребінка 1×10 pin\n(GND, +5V_LOGIC, +3V3, SDA, SCL, ALERT, ШІМ моторів)", ec="#CA8A04", fc="#FEFCE8")
-    ext_callout(ax, 23.35, -14.5, 30.4, -13.5, "XS3 J_CAM_PWR (21O–23P):\nокреме живлення 5,00 В\nдля ESP32-CAM", ec="#DC2626", fc="#FEF2F2")
-
-    ax.set_xlim(-6.5, 34.5)
-    ax.set_ylim(-21.8, 4.2)
+    ax.set_xlim(-11.2, 30.8)
+    ax.set_ylim(-5.2, 29.5)
     ax.set_aspect("equal")
     ax.axis("off")
     fig.tight_layout(pad=0.4)
