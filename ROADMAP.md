@@ -1,7 +1,7 @@
 # Дорожня карта проєкту CaDA Rover
 
-> **Власник проєкту:** Микола Федчик
-> **Основа планування:** кодифіковані вимоги [`STK / SYS / SW / HW`](docs/requirements/README.md), атомарні рішення [`ADR-001..ADR-009`](docs/adr/README.md) та [`System Architecture Specification`](docs/system-architecture-spec.md).
+> **Власник проєкту:** Микола Федчик  
+> **Основа планування:** кодифіковані вимоги [`STK / SYS / SW / HW`](docs/requirements/README.md), атомарні рішення [`ADR-001..ADR-009`](docs/adr/README.md) та [`System Architecture Specification`](docs/system-architecture-spec.md).  
 > **Межа обсягу:** у цьому плані зафіксовані лише підтверджені реальні етапи. Перспективні ідеї (камера, далекоміри, варта, індуктивна док-станція, графічна панель C2, замовна PCB) зберігаються в [`VISION.md`](VISION.md) (розділ Stakeholder Ideas) і потрапляють у Roadmap лише після окремого рішення власника.
 
 ---

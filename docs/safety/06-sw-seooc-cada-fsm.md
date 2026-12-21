@@ -1,6 +1,6 @@
 # 06. SW-SEooC — Software Safety Element out of Context (ISO 26262-10, Clause 9)
 
-> **Призначення Work Product (ISO 26262-10, Clause 9):**
+> **Призначення Work Product (ISO 26262-10, Clause 9):**  
 > **SEooC (Safety Element out of Context)** — це елемент безпеки (у нашому випадку програмний — **SW-SEooC / SWEooC**), який розробляється **незалежно від конкретного контролера чи ОС** на основі явно задокументованих **припущень використання (Assumptions of Use, AoU)**. Інтегратор, що переносить такий модуль на нову платформу (наприклад, із FreeRTOS/ESP32 на Zephyr RTOS або STM32), повинен лише довести виконання всіх AoU у своїй системі.
 
 ---

@@ -1,6 +1,6 @@
 # 02. TARA — Threat Analysis and Risk Assessment (ISO/SAE 21434 Clause 15)
 
-> **Призначення Work Product у ISO/SAE 21434:**
+> **Призначення Work Product у ISO/SAE 21434:**  
 > **TARA** — центральний аналітичний документ стандарту (аналог HARA у ISO 26262, але для навмисних атак). Він проходить 6 обов'язкових кроків:
 > 1. **Damage Scenarios (WP-15-02):** яка реальна шкода може настати (Safety, Financial, Operational, Privacy).
 > 2. **Impact Rating (WP-15-03):** оцінка впливу (*Negligible / Moderate / Major / Severe*).

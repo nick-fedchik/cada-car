@@ -1,6 +1,6 @@
 # 04. CAR — Cybersecurity Assessment Report (ISO/SAE 21434, Clause 6.4.8)
 
-> **Призначення Work Product (ISO/SAE 21434, Clause 6.4.8 / WP-06-04):**
+> **Призначення Work Product (ISO/SAE 21434, Clause 6.4.8 / WP-06-04):**  
 > **CAR (Cybersecurity Assessment Report)** — аналог SAR із ISO 26262, але для кібербезпеки. Він містить підсумковий незалежний висновок, чи дотримано Cybersecurity Plan, чи закрито ризики TARA на рівні **CAL 1**, і чи можна допустити прошивку до експлуатації (вердикти: **Accepted / Conditional / Rejected**).
 
 ---
