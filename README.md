@@ -99,7 +99,10 @@ cd android
 * [`docs/stock-chassis.md`](docs/stock-chassis.md) — інженерне обстеження штатної плати приймача SY-C51001R-DL (2,4 ГГц), розводки тумблера живлення SPDT і пускових струмів двигунів 260SC та F130.
 * [`docs/hardware.md`](docs/hardware.md) — апаратна специфікація донорського шасі, двостекової механічної надбудови на стійках M2,5 і шлейфах IDC та розподілу адрес двопровідної послідовної шини обміну даними (англ. *Inter-Integrated Circuit*, I²C).
 * [`docs/wiring-and-layout-poc.md`](docs/wiring-and-layout-poc.md) — перші настільні безпайкові випробування Proof of Concept (стенд PoC-1: перевірка керування двигунами 260SC і F130 командами по Wi-Fi UDP із контролем струму через INA226).
-* [`docs/wiring-and-layout.md`](docs/wiring-and-layout.md) — принципові електричні схеми обох стеків, двосторонні монтажні схеми плат FR4 70 × 50 мм та 60 × 40 мм, таблиці координат отворів, повний розподіл усіх 30 виводів контролера ESP32 та методика передпускової перевірки мультиметром UNI-T UT136B+.
+* [`docs/wiring-and-layout.md`](docs/wiring-and-layout.md) — принципові та двосторонні монтажні схеми плат FR4 70 × 50 мм і 60 × 40 мм, окремі таблиці розпіновки шлейфів XP1/XP2/XF1 та всіх 30 виводів ESP32.
+* [`docs/board-assembly-and-unit-testing.md`](docs/board-assembly-and-unit-testing.md) — інструкції по збірці та автономному поплатному тестуванню кожної плати окремо (ASPICE HWE.4).
+* [`docs/pre-power-multimeter-checklist.md`](docs/pre-power-multimeter-checklist.md) — методика передпускової інструментальної перевірки мультиметром UNI-T UT136B+ (КЗ, підтяжки I²C, калібрування MT3608 5,00 В).
+* [`docs/system-integration-and-testing.md`](docs/system-integration-and-testing.md) — збірка перевірених плат на шасі, інтеграційне тестування (ASPICE SYS.4) та системні приймальні випробування (ASPICE SYS.5).
 * [`docs/esp32-cam-flashing-guideline.md`](docs/esp32-cam-flashing-guideline.md) — окрема інструкція первинного прошивання камери ESP32-CAM через FT232RL, підняття Wi-Fi мережі та оновлення OTA.
 * [`docs/wireless-docking.md`](docs/wireless-docking.md) — проєктування безконтактної індуктивної док-станції, розрахунок баластного опору для збірки 3S Ni-MH і алгоритм паркування за струмом шунта INA226.
 * [`docs/glossary.md`](docs/glossary.md) — словник технічних скорочень, англомовних абревіатур та літерних позиційних позначень на електричних схемах.
