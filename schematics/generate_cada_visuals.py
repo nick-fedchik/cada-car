@@ -179,6 +179,14 @@ def build_cadacar_lib():
             ("2", "2 (-)", "passive", "L", -2.54),
         ],
     ))
+    symbols.append(make_box_symbol(
+        "Conn_3Pin_Bat", "J", 17.78, 12.70,
+        [
+            ("1", "1 (+BAT)", "passive", "R", 2.54),
+            ("2", "2 (GND1)", "passive", "R", 0.00),
+            ("3", "3 (GND2)", "passive", "R", -2.54),
+        ],
+    ))
 
     # 7. ESP32 30-Pin Host Controller (CH340 Type-C)
     symbols.append(make_box_symbol(
@@ -620,9 +628,21 @@ def gen_floor1_schematic():
     sch.add_wire(69.85, 137.16, 69.85, 144.78)
     sch.add_power("GND", 69.85, 144.78)
 
+    sch.add_symbol("CadaCar:Conn_3Pin_Bat", "J_BAT", "DG301-5.0-3P12", 50.80, 111.76, angle=0,
+                   ref_offset=(0, -8.89, 0), val_offset=(0, 8.89, 0), justify="center")
+    sch.add_wire(62.23, 109.22, 66.04, 109.22)
+    sch.add_label("+BAT", 66.04, 109.22, angle=0)
+    sch.add_wire(62.23, 111.76, 64.77, 111.76)
+    sch.add_wire(62.23, 114.30, 64.77, 114.30)
+    sch.add_wire(64.77, 111.76, 64.77, 114.30)
+    sch.add_junction(64.77, 114.30)
+    sch.add_wire(64.77, 114.30, 64.77, 121.92)
+    sch.add_power("GND", 64.77, 121.92)
+
     sch.add_symbol("CadaCar:INA226_0x41", "U1", "INA226 (0x41)", 99.06, 96.52, angle=0,
                    ref_offset=(0, -13.97, 0), val_offset=(0, 13.97, 0), justify="center")
     sch.add_wire(60.96, 88.90, 78.74, 88.90)
+    sch.add_label("+BAT", 73.66, 88.90, angle=0)
     sch.add_junction(78.74, 88.90)
     sch.add_wire(78.74, 88.90, 83.82, 88.90)
     sch.add_wire(78.74, 88.90, 78.74, 93.98)
@@ -1395,10 +1415,22 @@ def gen_poc_autonomous_schematic():
     sch.add_wire(71.12, 127.00, 71.12, 134.62)
     sch.add_power("GND", 71.12, 134.62)
 
+    sch.add_symbol("CadaCar:Conn_3Pin_Bat", "J_BAT", "DG301-5.0-3P12", 52.07, 101.60, angle=0,
+                   ref_offset=(0, -8.89, 0), val_offset=(0, 8.89, 0), justify="center")
+    sch.add_wire(63.50, 99.06, 67.31, 99.06)
+    sch.add_label("+BAT", 67.31, 99.06, angle=0)
+    sch.add_wire(63.50, 101.60, 66.04, 101.60)
+    sch.add_wire(63.50, 104.14, 66.04, 104.14)
+    sch.add_wire(66.04, 101.60, 66.04, 104.14)
+    sch.add_junction(66.04, 104.14)
+    sch.add_wire(66.04, 104.14, 66.04, 111.76)
+    sch.add_power("GND", 66.04, 111.76)
+
     # 2. U1: INA226 (0x41, A0->VS) at (104.14, 83.82): L at 88.90, R at 119.38
     sch.add_symbol("CadaCar:INA226_0x41", "U1", "INA226 (0x41, A0→VS)", 104.14, 83.82, angle=0,
                    ref_offset=(0, -13.97, 0), val_offset=(0, 13.97, 0), justify="center")
     sch.add_wire(63.50, 76.20, 88.90, 76.20)
+    sch.add_label("+BAT", 69.85, 76.20, angle=0)
     sch.add_junction(81.28, 76.20)
     sch.add_pwr_flag(81.28, 76.20)
     sch.add_wire(81.28, 76.20, 81.28, 81.28)
@@ -1760,18 +1792,18 @@ def ext_callout_v(ax, target_row, target_col, text_x, text_y, text, color="#0F17
 def gen_floor1_layout():
     """Generate two-sided (Top component + mirrored Bottom solder/XP2) Floor 1 layout for full 2-floor system."""
     fig, (ax_top, ax_bot) = plt.subplots(
-        1, 2, figsize=(21.6, 12.8), dpi=300, gridspec_kw={"wspace": 0.03}
+        1, 2, figsize=(21.8, 12.8), dpi=300, gridspec_kw={"wspace": 0.03}
     )
 
     def render_side(ax, mirror: bool):
         title_top = (
-            "Б. ВИГЛЯД ЗНИЗУ — БІК ПАЯННЯ ТА XP2 (ДЗЕРКАЛЬНО: R → A)\n▲  УПЕРЕД: нижня розетка XP2 (ZL231-14KG, 01J..02P)  ▲"
+            "Б. НИЖНІЙ ЯРУС (ПЛАТА № 1) ЗНИЗУ — ПАЯННЯ ТА XP2 (ДЗЕРКАЛЬНО: R → A)\n▲  УПЕРЕД: нижня розетка XP2 (ZL231-14KG, 01J..02P)  ▲"
             if mirror else
-            "А. ВИГЛЯД ЗВЕРХУ — БІК КОМПОНЕНТІВ (КОЛОНКИ A → R)\n▲  УПЕРЕД (до переднього стека 60×40 мм, ряд 01)  ▲"
+            "А. НИЖНІЙ ЯРУС (ПЛАТА № 1) ЗВЕРХУ — КОМПОНЕНТИ (КОЛОНКИ A → R)\n▲  УПЕРЕД (до переднього стека 60×40 мм, ряд 01)  ▲"
         )
         draw_perfboard_grid_v(
             ax, 18, 24, title_top,
-            "▼  ЗАДНЯ ВІСЬ (вихід дротів тягового двигуна M1: 260SC, ряд 24)  ▼",
+            "▼  ЗАДНІЙ КРАЙ: M1 (24E, 24G), XS1 CHG (24I, 24J), XS2 WPT (24M, 24O)  ▼",
             mirror=mirror, top_lbl_dy=5.25, bot_lbl_dy=-2.85,
         )
 
@@ -1779,107 +1811,131 @@ def gen_floor1_layout():
         draw_idc_ra_header(ax, "right", 3, "Q", 10, "R", "top", "XP1: ZL231-16KG (2×8)", (3, "Q"), mirror=mirror)
         draw_idc_ra_header(ax, "front", 1, "J", 2, "P", "bottom", "XP2: ZL231-14KG (2×7)", (2, "P"), mirror=mirror)
 
-        # Screw terminals (solid on Top, dotted ghost on Bottom)
-        draw_blue_screw_terminal_2p_h(ax, 24, 23, "G", "H", "I", mouth_dir="down", mirror=mirror)
-        draw_blue_screw_terminal_2p_h(ax, 12, 13, "H", "I", "J", mouth_dir="up", mirror=mirror)
-        draw_screw_terminal_2p_v(ax, 21, 22, 23, "Q", "R", fc="#2563EB", ec="#1E3A8A",
-                                 label="" if mirror else "J_BAT", mirror=mirror)
+        # ALL screw terminals strictly on OUTER PERIMETER with wire mouths facing outward!
+        # Rear edge (row 24, down): M1 (260SC) in 23E..24G & XS2 (J_WPT 5V) in 23M..24O
+        draw_blue_screw_terminal_2p_h(ax, 24, 23, "E", "F", "G", mouth_dir="down", mirror=mirror)
+        draw_blue_screw_terminal_2p_h(ax, 24, 23, "M", "N", "O", mouth_dir="down",
+                                      fc="#16A34A", ec="#14532D", mirror=mirror)
+        # Left edge (col A..B, middle, mouth left): M2 (front steering F130) in 11A..13B
+        draw_screw_terminal_2p_v(ax, 11, 12, 13, col_in="B", col_edge="A", mouth_dir="left",
+                                 fc="#2563EB", ec="#1E3A8A", label="" if mirror else "M2\nF130", mirror=mirror)
+        # Right edge (col Q..R, mouth right): 3-pin J_BAT (DG301-5.0-3P12) in 19Q..23R
+        draw_screw_terminal_3p_v(ax, 19, 21, 23, col_in="Q", col_edge="R", mouth_dir="right",
+                                 fc="#2563EB", ec="#1E3A8A", label="", mirror=mirror)
 
         # Capacitors (solid circle on Top, dotted ghost + +/- pads on Bottom)
-        add_cap_el_2s(ax, 23, 22, "K", "C1", mirror=mirror)
-        add_cap_el_2s(ax, 22, 21, "A", "C4", mirror=mirror)
-        add_cap_el_2s(ax, 13, 12, "A", "C5", mirror=mirror)
-        add_cap_el_2s(ax, 11, 10, "A", "C6", mirror=mirror)
-        add_cap_el_2s(ax, 4, 3, "A", "C7", mirror=mirror)
+        add_cap_el_2s(ax, 22, 21, "K", "C1", mirror=mirror)
+        add_cap_el_2s(ax, 23, 22, "A", "C4", mirror=mirror)
+        add_cap_el_2s(ax, 14, 15, "D", "C5", mirror=mirror)
+        add_cap_el_2s(ax, 9, 10, "D", "C6", mirror=mirror)
+        add_cap_el_2s(ax, 3, 2, "A", "C7", mirror=mirror)
 
-        # Top-side module bodies (solid on Top, subtle dotted ghost on Bottom so copper buses remain 100% clear)
+        # Top-side module bodies (solid on Top, subtle dotted ghost on Bottom)
         g_fc = lambda fc: "none" if mirror else fc
         g_ls = ":" if mirror else "-"
         g_al = 0.42 if mirror else 0.88
         t_if = lambda s: "" if mirror else s
 
-        draw_mod_outline(ax, 23, "N", 24, "O", t_if("XS1\nCHG"), fc=g_fc("#FEF3C7"), ec="#D97706", tc="#92400E",
-                         ls=g_ls, alpha=g_al, fs=5.8, mirror=mirror)
-        draw_mod_outline(ax, 14, "N", 19, "Q", t_if("U1: INA226\n(0x41, A0→VS)\nШунт R100"), fc=g_fc("#EDE9FE"), ec="#6D28D9", tc="#4C1D95",
-                         ls=g_ls, alpha=g_al, fs=6.4, mirror=mirror)
-        draw_mod_outline(ax, 10, "N", 12, "P", t_if("VD1+R1\n1N5819"), fc=g_fc("#FCE7F3"), ec="#BE185D", tc="#831843",
-                         ls=g_ls, alpha=g_al, fs=5.9, mirror=mirror)
-        draw_mod_outline(ax, 6, "N", 8, "P", t_if("XS2\nJ_WPT"), fc=g_fc("#DCFCE7"), ec="#15803D", tc="#14532D",
-                         ls=g_ls, alpha=g_al, fs=6.0, mirror=mirror)
-
-        draw_mod_outline(ax, 16, "F", 21, "K", t_if("U2: MX1508 № 1\nТяга 260SC\n(2× канали, 3 А)"), fc=g_fc("#FFEDD5"), ec="#C2410C", tc="#7C2D12",
-                         ls=g_ls, alpha=g_al, fs=6.5, mirror=mirror)
-        draw_mod_outline(ax, 5, "G", 10, "K", t_if("U3: MX1508 № 2\nКермо F130\n(1 канал)"), fc=g_fc("#FFEDD5"), ec="#C2410C", tc="#7C2D12",
-                         ls=g_ls, alpha=g_al, fs=6.4, mirror=mirror)
-
-        draw_mod_outline(ax, 14, "A", 19, "D", t_if("U4: MT3608 № 1\n+5,00 В\nЛОГІКА"), fc=g_fc("#DBEAFE"), ec="#1D4ED8", tc="#1E3A8A",
-                         ls=g_ls, alpha=g_al, fs=6.4, mirror=mirror)
-        draw_mod_outline(ax, 5, "A", 9, "D", t_if("U5: MT3608 № 2\n+5,00 В\nКАМЕРА"), fc=g_fc("#E0E7FF"), ec="#4338CA", tc="#312E81",
-                         ls=g_ls, alpha=g_al, fs=6.4, mirror=mirror)
-        draw_mod_outline(ax, 1, "B", 2, "C", t_if("TP3"), fc=g_fc("#FEE2E2"), ec="#DC2626", tc="#991B1B",
+        draw_mod_outline(ax, 23, "I", 24, "J", t_if("XS1\nCHG"), fc=g_fc("#FEF3C7"), ec="#D97706", tc="#92400E",
                          ls=g_ls, alpha=g_al, fs=5.6, mirror=mirror)
+        draw_mod_outline(ax, 12, "N", 17, "Q", t_if("U1: INA226\n(0x41, A0→VS)\nгніздо ZL262"), fc=g_fc("#EDE9FE"), ec="#6D28D9", tc="#4C1D95",
+                         ls=g_ls, alpha=g_al, fs=6.0, mirror=mirror)
+        draw_mod_outline(ax, 19, "M", 21, "O", t_if("VD1+R1\n1N5819\n3,33 Ом"), fc=g_fc("#FCE7F3"), ec="#BE185D", tc="#831843",
+                         ls=g_ls, alpha=g_al, fs=5.4, mirror=mirror)
+
+        draw_mod_outline(ax, 15, "F", 20, "K", t_if("U2: MX1508 № 1\nТяга 260SC\n(2× канали, 3 А)"), fc=g_fc("#FFEDD5"), ec="#C2410C", tc="#7C2D12",
+                         ls=g_ls, alpha=g_al, fs=6.4, mirror=mirror)
+        draw_mod_outline(ax, 5, "G", 10, "K", t_if("U3: MX1508 № 2\nКермо F130\n(1 канал)"), fc=g_fc("#FFEDD5"), ec="#C2410C", tc="#7C2D12",
+                         ls=g_ls, alpha=g_al, fs=6.3, mirror=mirror)
+
+        draw_mod_outline(ax, 16, "A", 21, "D", t_if("U4: MT3608 № 1\n+5,00 В\nЛОГІКА"), fc=g_fc("#DBEAFE"), ec="#1D4ED8", tc="#1E3A8A",
+                         ls=g_ls, alpha=g_al, fs=6.3, mirror=mirror)
+        draw_mod_outline(ax, 4, "A", 8, "D", t_if("U5: MT3608 № 2\n+5,00 В\nКАМЕРА"), fc=g_fc("#E0E7FF"), ec="#4338CA", tc="#312E81",
+                         ls=g_ls, alpha=g_al, fs=6.3, mirror=mirror)
+        draw_mod_outline(ax, 1, "C", 2, "D", t_if("TP3"), fc=g_fc("#FEE2E2"), ec="#DC2626", tc="#991B1B",
+                         ls=g_ls, alpha=g_al, fs=5.5, mirror=mirror)
 
         if not mirror:
-            # Subtle Star GND indicator on Top view + component labels
-            draw_bus_trace(ax, [(23, "L"), (2, "L")], "#1D4ED8", lw=3.6, alpha=0.22, z=1.9, mirror=False)
-            ax.text(pcol_x("H", mirror=False), prow_y(23.5) + 0.85, "M1 (DT-166 / ВП301)", ha="center", va="bottom",
-                    fontsize=5.0, fontweight="bold", color="#1E3A8A",
+            # Subtle Star GND indicator on Top view (03L..23L, stops clear of XP2 02L=+3V3!)
+            draw_bus_trace(ax, [(23, "L"), (3, "L")], "#1D4ED8", lw=3.6, alpha=0.22, z=1.9, mirror=False)
+            ax.text(pcol_x("F", mirror=False), prow_y(23.5) + 0.85, "M1 (260SC)", ha="center", va="bottom",
+                    fontsize=4.9, fontweight="bold", color="#1E3A8A",
                     bbox=dict(boxstyle="round,pad=0.06", fc="#EFF6FF", ec="#93C5FD", lw=0.6), zorder=4.8)
-            ax.text(pcol_x("I", mirror=False), prow_y(12.5) - 0.85, "M2 (DT-166 / ВП301)", ha="center", va="top",
-                    fontsize=5.0, fontweight="bold", color="#1E3A8A",
-                    bbox=dict(boxstyle="round,pad=0.06", fc="#EFF6FF", ec="#93C5FD", lw=0.6), zorder=4.8)
+            ax.text(pcol_x("N", mirror=False), prow_y(23.5) + 0.85, "XS2 (J_WPT)", ha="center", va="bottom",
+                    fontsize=4.9, fontweight="bold", color="#14532D",
+                    bbox=dict(boxstyle="round,pad=0.06", fc="#F0FDF4", ec="#86EFAC", lw=0.6), zorder=4.8)
             for rx, qlbl in [(3, "1▲GND"), (5, "5:RX"), (7, "9:STR3"), (9, "13:SCL"), (10, "15:3V3")]:
-                draw_pin_pad(ax, rx, "Q", qlbl, side="L", fc="#EDE9FE", fs=4.6, dist=0.34, mirror=False)
-            for rx, rlbl in [(3, "2:HL1"), (5, "6:TX"), (8, "12:ALE"), (10, "16:+5V")]:
+                draw_pin_pad(ax, rx, "Q", qlbl, side="L", fc="#EDE9FE", fs=4.5, dist=0.34, mirror=False)
+            for rx in (3, 5, 8, 10):
                 draw_pin_pad(ax, rx, "R", "", fc="#DDD6FE", mirror=False)
-            draw_pin_pad(ax, 21, "R", "+BAT", side="L", fc="#FCA5A5", fs=4.8, dist=0.72, mirror=False)
-            draw_pin_pad(ax, 23, "R", "BAT−", side="L", fc="#CBD5E1", fs=4.8, dist=0.72, mirror=False)
 
-            callout_xy(ax, pcol_x("A", mirror=False) - 0.35, prow_y(7.0), -6.4, prow_y(4.5),
-                       "U5 MT3608 № 2 (+5V_CAM)\n+ C6, C7 (470 мкФ) → живить\nЖ12+Ж13 шлейфа XP2 і TP3",
-                       ec="#4338CA", fc="#EEF2FF", fs=6.4)
-            callout_xy(ax, pcol_x("A", mirror=False) - 0.35, prow_y(16.5), -6.4, prow_y(11.5),
-                       "U4 MT3608 № 1 (+5V_LOGIC)\n+ C4, C5 (470 мкФ): виставити\nрівно 5,00 В до монтажу МК!",
-                       ec="#1D4ED8", fc="#EFF6FF", fs=6.4)
-            callout_xy(ax, pcol_x("H", mirror=False), prow_y(12.5), -6.4, prow_y(17.5),
-                       "U3 MX1508 № 2 + клемник M2\n(DT-166 / ВП301 у 12H, 12J):\nпереднє кермо F130 посередині",
-                       ec="#C2410C", fc="#FFF7ED", fs=6.4)
-            callout_xy(ax, pcol_x("G", mirror=False), prow_y(23.8), -6.4, prow_y(22.8),
-                       "U2 MX1508 № 1 (2× паралельно)\n+ клемник M1 (24G, 24I): задня\nтяга 260SC до 3,0 А + буфер C1",
-                       ec="#475569", fc="#F8FAFC", fs=6.4)
-            ax.set_xlim(-12.2, 22.3)
+            # 3-pin J_BAT pads (19R=+BAT, 21R=GND1, 23R=GND2) — clear of row numbers 19/21/23
+            draw_pin_pad(ax, 19, "R", "+BAT", side="R", fc="#FCA5A5", fs=4.6, dist=1.42, mirror=False)
+            draw_pin_pad(ax, 21, "R", "GND1", side="R", fc="#CBD5E1", fs=4.6, dist=1.42, mirror=False)
+            draw_pin_pad(ax, 23, "R", "GND2", side="R", fc="#CBD5E1", fs=4.6, dist=1.42, mirror=False)
+            ax.text(pcol_x("R", mirror=False) + 2.45, prow_y(20.0), "J_BAT\n3P", ha="center", va="center",
+                    fontsize=4.6, fontweight="bold", color="#1E3A8A",
+                    bbox=dict(boxstyle="round,pad=0.07", fc="#EFF6FF", ec="#1E3A8A", lw=0.7), zorder=4.8)
+
+            # M2 left-edge pads (11A=MR, 13A=ML) — clear of terminal screws
+            draw_pin_pad(ax, 11, "A", "MR", side="R", fc="#FEF08A", fs=4.5, dist=1.46, mirror=False)
+            draw_pin_pad(ax, 13, "A", "ML", side="R", fc="#BAE6FD", fs=4.5, dist=1.46, mirror=False)
+
+            callout_xy(ax, pcol_x("A", mirror=False) - 0.35, prow_y(6.0), -6.5, prow_y(4.2),
+                       "U5 MT3608 № 2 (04A..08D, +5V_CAM)\n+ C6, C7 (470 мкФ) → живить\nЖ12+Ж13 шлейфа XP2 і TP3",
+                       ec="#4338CA", fc="#EEF2FF", fs=6.3)
+            callout_xy(ax, pcol_x("A", mirror=False) - 0.35, prow_y(12.0), -6.5, prow_y(11.4),
+                       "Клемник M2 (11A..13B, вікна ліворуч):\nпереднє кермо F130 посередині лівого\nборту (11A=MR, 13A=ML, 12A×)",
+                       ec="#C2410C", fc="#FFF7ED", fs=6.3)
+            callout_xy(ax, pcol_x("A", mirror=False) - 0.35, prow_y(18.5), -6.5, prow_y(17.8),
+                       "U4 MT3608 № 1 (16A..21D, +5V_LOGIC)\n+ C4, C5 (470 мкФ): виставити\nрівно 5,00 В до монтажу МК!",
+                       ec="#1D4ED8", fc="#EFF6FF", fs=6.3)
+            callout_xy(ax, pcol_x("E", mirror=False), prow_y(24.0), -6.5, prow_y(23.2),
+                       "Задній край (ряд 24, вікна назад):\nM1 260SC (24E, 24G), XS1 CHG (24I, 24J)\nта XS2 J_WPT 5 В (24M, 24O)",
+                       ec="#475569", fc="#F8FAFC", fs=6.3)
+            ax.set_xlim(-12.4, 22.8)
         else:
-            # --- BOTTOM SOLDER SIDE: Star GND (02L..23L) + Power/Signal Buses + Solid XP2 ---
-            draw_bus_trace(ax, [(23, "L"), (2, "L")], "#1E3A8A", lw=5.2, alpha=0.34, z=2.1, mirror=True)
-            draw_bus_trace(ax, [(23, "L"), (2, "L")], "#1D4ED8", lw=2.1, alpha=0.95, z=2.3, mirror=True)
-            for rg in (23, 22, 20, 17, 14, 10, 7, 3, 2):
+            # --- BOTTOM SOLDER SIDE: Star GND (03L..23L, clear of XP2 02L=+3V3!) + J_BAT 3-pin bridge + Buses + Solid XP2 ---
+            draw_bus_trace(ax, [(23, "L"), (3, "L")], "#1E3A8A", lw=5.2, alpha=0.34, z=2.1, mirror=True)
+            draw_bus_trace(ax, [(23, "L"), (3, "L")], "#1D4ED8", lw=2.1, alpha=0.95, z=2.3, mirror=True)
+            for rg in (23, 22, 21, 18, 15, 11, 8, 3):
                 draw_pin_pad(ax, rg, "L", "", fc="#93C5FD", ec="#1E3A8A", z=3.2, mirror=True)
 
-            # GND ties to Star GND (col L)
-            draw_bus_trace(ax, [(23, "R"), (23, "L")], "#1D4ED8", lw=1.9, mirror=True)
-            draw_bus_trace(ax, [(3, "Q"), (3, "L")], "#1D4ED8", lw=1.8, mirror=True)
-            draw_bus_trace(ax, [(2, "P"), (2, "L")], "#1D4ED8", lw=1.8, mirror=True)
-            draw_bus_trace(ax, [(1, "J"), (2, "J"), (2, "L")], "#1D4ED8", lw=1.7, mirror=True)
-            for r_gl in [(21, "A"), (19, "D"), (14, "D"), (12, "A"), (10, "A"), (9, "D"), (5, "D"), (3, "A")]:
+            # 3-pin J_BAT (19R=+BAT, 21R=GND1, 23R=GND2): explicit solder bridge 21R <-> 23R -> Star GND (23L)
+            draw_bus_trace(ax, [(21, "R"), (23, "R")], "#1E3A8A", lw=3.8, alpha=0.95, z=3.5, mirror=True)
+            draw_bus_trace(ax, [(23, "R"), (23, "L")], "#1D4ED8", lw=2.3, mirror=True)
+            draw_pin_pad(ax, 19, "R", "+BAT", side="R", auto_flip=False, fc="#FCA5A5", fs=4.5, dist=0.45, mirror=True)
+            draw_pin_pad(ax, 21, "R", "GND1", side="R", auto_flip=False, fc="#93C5FD", fs=4.5, dist=0.45, mirror=True)
+            draw_pin_pad(ax, 23, "R", "GND2", side="R", auto_flip=False, fc="#93C5FD", fs=4.5, dist=0.45, mirror=True)
+
+            # Other GND ties to Star GND (col L, 03L..23L) — routing cleanly around XP2 pads (01J..02P)!
+            draw_bus_trace(ax, [(24, "M"), (23, "M"), (23, "L")], "#1D4ED8", lw=1.8, mirror=True)
+            draw_bus_trace(ax, [(24, "J"), (23, "J"), (23, "L")], "#1D4ED8", lw=1.7, ls="--", mirror=True)
+            draw_bus_trace(ax, [(3, "Q"), (3, "P"), (3, "L")], "#1D4ED8", lw=1.9, mirror=True)
+            draw_bus_trace(ax, [(2, "P"), (3, "P")], "#1D4ED8", lw=1.9, mirror=True)
+            draw_bus_trace(ax, [(1, "J"), (1, "I"), (3, "I"), (3, "L")], "#1D4ED8", lw=1.8, mirror=True)
+            for r_gl in [(22, "A"), (21, "D"), (16, "D"), (15, "D"), (10, "D"), (8, "D"), (4, "D")]:
                 draw_bus_trace(ax, [r_gl, (r_gl[0], "L")], "#1D4ED8", lw=1.5, ls="--", alpha=0.80, mirror=True)
+            draw_bus_trace(ax, [(2, "A"), (3, "A"), (3, "L")], "#1D4ED8", lw=1.5, ls="--", alpha=0.80, mirror=True)
 
-            # V_SYS (Red 22 AWG): 21R -> U1 IN+ (19N) -> IN- (18N) -> U2 (20K), U3 (09K), U4 (19A), U5 (09A)
-            draw_bus_trace(ax, [(21, "R"), (21, "N"), (19, "N")], "#DC2626", lw=2.3, mirror=True)
-            draw_bus_trace(ax, [(18, "N"), (20, "K"), (23, "K")], "#DC2626", lw=2.2, mirror=True)
-            draw_bus_trace(ax, [(18, "N"), (18, 11.4), (9, 11.4), (9, "K")], "#DC2626", lw=2.0, mirror=True)
-            draw_bus_trace(ax, [(20, "K"), (20.6, "K"), (20.6, "B"), (19, "B"), (22, "A")], "#DC2626", lw=2.0, ls="--", mirror=True)
-            draw_bus_trace(ax, [(19, "B"), (9, "B"), (11, "A")], "#DC2626", lw=1.8, ls="--", mirror=True)
+            # V_SYS (Red 22 AWG): 19R (+BAT) -> U1 IN+ (17N) -> IN- (16N) -> U2 (19K), U3 (09K), U4 (21B), U5 (08B)
+            draw_bus_trace(ax, [(19, "R"), (19, "P"), (17, "P"), (17, "N")], "#DC2626", lw=2.3, mirror=True)
+            draw_bus_trace(ax, [(16, "N"), (19, "K"), (22, "K")], "#DC2626", lw=2.2, mirror=True)
+            draw_bus_trace(ax, [(16, "N"), (16, 11.4), (9, 11.4), (9, "K")], "#DC2626", lw=2.0, mirror=True)
+            draw_bus_trace(ax, [(19, "K"), (21.5, "K"), (21.5, "B"), (21, "B"), (23, "A")], "#DC2626", lw=2.0, ls="--", mirror=True)
+            draw_bus_trace(ax, [(21, "B"), (21, "C"), (8, "C"), (8, "B"), (9, "D")], "#DC2626", lw=1.8, ls="--", mirror=True)
+            # WPT 5V charging path: XS2 24O -> VD1+R1 (21O..19M) -> V_SYS (16N)
+            draw_bus_trace(ax, [(24, "O"), (21, "O"), (19, "M"), (16, "N")], "#15803D", lw=1.9, mirror=True)
 
-            # +5V_LOGIC (Orange): U4 VOUT+ (14B -> 13A) -> XP1:16 (10R) -> XP2:11 (02K)
-            draw_bus_trace(ax, [(14, "B"), (13, "A"), (13, 15.6), (10, 15.6), (10, "R")], "#EA580C", lw=2.0, mirror=True)
+            # +5V_LOGIC (Orange): U4 VOUT+ (16B -> 14D) -> XP1:16 (10R) -> XP2:11 (02K)
+            draw_bus_trace(ax, [(16, "B"), (14, "D"), (13.4, "D"), (13.4, 15.6), (10, 15.6), (10, "R")], "#EA580C", lw=2.0, mirror=True)
             draw_bus_trace(ax, [(10, 15.6), (2.55, 15.6), (2.55, "K"), (2, "K")], "#EA580C", lw=1.8, mirror=True)
 
-            # +5V_CAM (Crimson): U5 VOUT+ (05B -> 04A -> 01B TP3) -> parallel XP2:12 (01K) + XP2:13 (02J)
-            draw_bus_trace(ax, [(5, "B"), (4, "A"), (1, "B"), (1, "K")], "#BE123C", lw=2.1, mirror=True)
-            draw_bus_trace(ax, [(1, "J"), (1, "J")], "#1D4ED8", lw=1.0, mirror=True)
+            # +5V_CAM (Crimson): U5 VOUT+ (04B -> 03A -> 01C TP3) -> parallel XP2:12 (01K) + XP2:13 (02J)
+            draw_bus_trace(ax, [(4, "B"), (3, "A"), (1, "C"), (1, "K")], "#BE123C", lw=2.1, mirror=True)
             draw_bus_trace(ax, [(1, "K"), (2, "J")], "#BE123C", lw=2.0, mirror=True)
 
-            # Pass-through jumpers XP1 (03Q..09R) <-> XP2 (01L..01P) & PWM -> U2/U3
+            # Pass-through jumpers XP1 (03Q..09R) <-> XP2 (01L..01P)
             for (r_s, c_s), (r_d, c_d), col_w in [
                 ((3, "R"), (2, "N"), "#CA8A04"),
                 ((4, "Q"), (1, "L"), "#0D9488"),
@@ -1893,33 +1949,33 @@ def gen_floor1_layout():
             ]:
                 draw_bus_trace(ax, [(r_s, c_s), (r_d, c_d)], col_w, lw=1.45, alpha=0.88, mirror=True)
 
-            # Motor outputs to J_M1 (24G, 24I) & J_M2 (12H, 12J)
-            draw_bus_trace(ax, [(20, "F"), (24, "G")], "#78350F", lw=2.2, mirror=True)
-            draw_bus_trace(ax, [(19, "F"), (19, "I"), (24, "I")], "#334155", lw=2.1, mirror=True)
-            draw_bus_trace(ax, [(6, "G"), (12, "H")], "#CA8A04", lw=2.0, mirror=True)
-            draw_bus_trace(ax, [(7, "G"), (7, "J"), (12, "J")], "#0284C7", lw=2.0, mirror=True)
+            # Motor outputs: U2 -> M1 (24E, 24G) & U3 -> M2 (11A, 13A on left edge!)
+            draw_bus_trace(ax, [(19, "F"), (19, "E"), (24, "E")], "#78350F", lw=2.2, mirror=True)
+            draw_bus_trace(ax, [(18, "F"), (18, "G"), (24, "G")], "#334155", lw=2.1, mirror=True)
+            draw_bus_trace(ax, [(6, "G"), (11, "G"), (11, "A")], "#CA8A04", lw=2.1, mirror=True)
+            draw_bus_trace(ax, [(7, "G"), (7, "F"), (13, "F"), (13, "A")], "#0284C7", lw=2.1, mirror=True)
 
-            # Key pad markers on Bottom
-            draw_pin_pad(ax, 2, "P", "1▲GND", side="B", fc="#CBD5E1", fs=4.6, dist=0.35, mirror=True)
-            draw_pin_pad(ax, 1, "J", "14:GND", side="B", fc="#CBD5E1", fs=4.5, dist=1.25, mirror=True)
-            draw_pin_pad(ax, 2, "J", "13:+5V_C", side="B", fc="#FCA5A5", fs=4.5, dist=0.35, mirror=True)
-            draw_pin_pad(ax, 1, "K", "12:+5V_C", side="B", fc="#FCA5A5", fs=4.5, dist=1.25, mirror=True)
+            # Key pad markers on Bottom (rotated cleanly so labels never overlap)
+            draw_pin_pad(ax, 2, "P", "1▲GND", side="B", fc="#CBD5E1", fs=4.4, dist=0.38, rot=45, mirror=True)
+            draw_pin_pad(ax, 1, "J", "14:GND", side="B", fc="#CBD5E1", fs=4.4, dist=1.35, rot=45, mirror=True)
+            draw_pin_pad(ax, 2, "J", "13:+5V_C", side="B", fc="#FCA5A5", fs=4.4, dist=0.38, rot=45, mirror=True)
+            draw_pin_pad(ax, 1, "K", "12:+5V_C", side="B", fc="#FCA5A5", fs=4.4, dist=1.35, rot=45, mirror=True)
             draw_pin_pad(ax, 3, "Q", "1▲", side="R", fc="#CBD5E1", fs=4.7, dist=0.32, mirror=True)
             draw_pin_pad(ax, 10, "R", "16:+5V", side="L", fc="#FED7AA", fs=4.6, dist=0.32, mirror=True)
 
             callout_xy(ax, pcol_x("M", mirror=True), 26.2, 25.4, prow_y(3.5),
                        "Нижня розетка XP2 (ZL231-14KG):\nпаяється ЗНИЗУ плати в 01J..02P\n(02P = 1▲ GND черв., 01K+02J = +5V_CAM)",
-                       ec="#DC2626", fc="#FEF2F2", tc="#991B1B", fs=6.4)
-            callout_xy(ax, pcol_x("A", mirror=True), prow_y(5.0), 25.4, prow_y(9.8),
-                       "Двожильна лінія +5V_CAM (Ж12+Ж13):\nвід U5 (05B→04A) на контакти 12 і 13\nрозетки XP2 (до 2 А без осідання)",
-                       ec="#BE123C", fc="#FFF1F2", fs=6.4)
-            callout_xy(ax, pcol_x("L", mirror=True), prow_y(15.0), 25.4, prow_y(16.0),
-                       "Шина Star GND (02L..23L знизу):\nсуцільна оголена луджена жила 22 AWG;\nперемички V_SYS — проводом 22 AWG",
-                       ec="#1E3A8A", fc="#EFF6FF", fs=6.4)
+                       ec="#DC2626", fc="#FEF2F2", tc="#991B1B", fs=6.3)
+            callout_xy(ax, pcol_x("A", mirror=True), prow_y(11.0), 25.4, prow_y(10.0),
+                       "Лівий край M2 (11A=MR, 13A=ML):\nдві силові перемички 22 AWG від\nU3 (06G, 07G) до зовнішнього клемника",
+                       ec="#CA8A04", fc="#FEFCE8", fs=6.3)
+            callout_xy(ax, pcol_x("L", mirror=True), prow_y(15.5), 25.4, prow_y(16.0),
+                       "Шина Star GND (03L..23L знизу):\nсуцільна луджена жила 22 AWG;\nна J_BAT перемичка 21R↔23R → 23L!",
+                       ec="#1E3A8A", fc="#EFF6FF", fs=6.3)
             callout_xy(ax, 19.22, 0.18, 25.4, prow_y(22.2),
                        "Кутові втулки M2.5×4×3.5 знизу:\nрифлені латунні барила + пластикові\nшайби на шпильках M2.5×40 у Lego",
-                       ec="#A16207", fc="#FEFCE8", fs=6.4)
-            ax.set_xlim(-3.3, 31.2)
+                       ec="#A16207", fc="#FEFCE8", fs=6.3)
+            ax.set_xlim(-3.8, 31.2)
 
         ax.set_ylim(-3.8, 30.8)
         ax.set_aspect("equal")
@@ -1941,9 +1997,9 @@ def gen_floor2_layout():
 
     def render_side(ax, mirror: bool):
         title_top = (
-            "Б. ВИГЛЯД ЗНИЗУ — БІК ПАЯННЯ ПЕРЕМЧОК (ДЗЕРКАЛЬНО: R → A)\n▲  УПЕРЕД: розведення шин +3V3, I²C, ШІМ та датчиків  ▲"
+            "Б. ВЕРХНІЙ ЯРУС (ПЛАТА № 2) ЗНИЗУ — ПАЯННЯ ПЕРЕМИЧОК (ДЗЕРКАЛЬНО: R → A)\n▲  УПЕРЕД: розведення шин +3V3, I²C, ШІМ та датчиків  ▲"
             if mirror else
-            "А. ВИГЛЯД ЗВЕРХУ — БІК КОМПОНЕНТІВ (КОЛОНКИ A → R)\n▲  УПЕРЕД: сенсорна палуба та міжповерхова XP1 (03Q..10R)  ▲"
+            "А. ВЕРХНІЙ ЯРУС (ПЛАТА № 2) ЗВЕРХУ — КОМПОНЕНТИ (КОЛОНКИ A → R)\n▲  УПЕРЕД: сенсорна палуба, XP1 (03Q..10R), без силових клемників  ▲"
         )
         draw_perfboard_grid_v(
             ax, 18, 24, title_top,
@@ -2068,12 +2124,13 @@ def gen_floor2_layout():
             # Bottom bus traces (GND, +3V3, +5V->JP1->VIN, I2C, PWM, Nose signals -> XP1 03Q..10R)
             draw_bus_trace(ax, [(3, "Q"), (3, 15.6), (13, 15.6), (13, "D"), (23, "D"), (24, "B")], "#1D4ED8", lw=2.0, mirror=True)
             draw_bus_trace(ax, [(23, "C"), (23, "B")], "#9333EA", lw=2.0, mirror=True)
-            draw_bus_trace(ax, [(23, "C"), (22.2, "C"), (22.2, "P"), (9, "P"), (10, "Q")], "#9333EA", lw=1.9, mirror=True)
+            # +3V3 routed cleanly in free corridor col 16.5 (between P and Q) — clear of 23P (SCL) and 13P (VP)!
+            draw_bus_trace(ax, [(23, "C"), (22.2, "C"), (22.2, 16.5), (10.6, 16.5), (10, "Q")], "#9333EA", lw=1.9, mirror=True)
             draw_bus_trace(ax, [(10, "R"), (10, "L"), (8, "K")], "#EA580C", lw=1.9, mirror=True)
             draw_bus_trace(ax, [(9, "K"), (12.2, "K"), (12.2, "C"), (13, "C")], "#DC2626", lw=2.0, mirror=True)
 
-            # I2C trunk (SCL=23P->09Q, SDA=23M->09R + up to row 02..11 sensors)
-            draw_bus_trace(ax, [(23, "P"), (19.5, "P"), (12.5, "P"), (9, "Q"), (2, "N"), (2, "C")], "#0284C7", lw=1.7, mirror=True)
+            # I2C trunk (SCL=23P->09Q routed around 13P/VP via col 15.6; SDA=23M->09R + up to row 02..11 sensors)
+            draw_bus_trace(ax, [(23, "P"), (14.2, "P"), (14.2, 15.6), (9, 15.6), (9, "Q"), (2, "N"), (2, "C")], "#0284C7", lw=1.7, mirror=True)
             draw_bus_trace(ax, [(23, "M"), (19.0, "M"), (12.7, "M"), (9, "R")], "#16A34A", lw=1.7, mirror=True)
             draw_bus_trace(ax, [(12.7, "M"), (2.4, "M"), (2.4, "D")], "#16A34A", lw=1.5, ls="--", mirror=True)
 
@@ -2367,167 +2424,6 @@ def gen_poc_bench_wiring():
     fig.tight_layout(pad=0.35)
     out = IMG_DIR / "cada-poc-bench-wiring.png"
     fig.savefig(out, dpi=300, facecolor="#FFFFFF")
-    plt.close(fig)
-    print(f"[OK] Saved {out}")
-
-
-def gen_poc_autonomous_layout():
-    """Generate two-sided (Top component + mirrored Bottom solder) FR4 50x70 mm layout for untethered Stage PoC-2."""
-    fig, (ax_top, ax_bot) = plt.subplots(
-        1, 2, figsize=(21.6, 12.8), dpi=300, gridspec_kw={"wspace": 0.03}
-    )
-
-    def render_side(ax, mirror: bool):
-        title_top = (
-            "Б. ВИГЛЯД ЗНИЗУ — БІК ПАЯННЯ ШИН (ДЗЕРКАЛЬНО: R → A)\n▲  УПЕРЕД: шина Star GND (02M..23M) та розведення МГТФ  ▲"
-            if mirror else
-            "А. ВИГЛЯД ЗВЕРХУ — БІК КОМПОНЕНТІВ (КОЛОНКИ A → R)\n▲  УПЕРЕД: одноплатний автономний макет PoC-2 (70 × 50 мм)  ▲"
-        )
-        draw_perfboard_grid_v(
-            ax, 18, 24, title_top,
-            "▼  ЗАДНЯ ВІСЬ (клемник M1 тягового двигуна 260SC, ряд 24)  ▼",
-            mirror=mirror, top_lbl_dy=5.15, bot_lbl_dy=-2.85,
-        )
-
-        # Screw terminals (DT-166-5,0-2P / ВП301-5.0-02P) & electrolytic capacitors
-        draw_blue_screw_terminal_2p_h(ax, 24, 23, "F", "G", "H", mouth_dir="down", mirror=mirror)
-        draw_blue_screw_terminal_2p_h(ax, 18, 19, "B", "C", "D", mouth_dir="up", mirror=mirror)
-        draw_screw_terminal_2p_v(ax, 20, 21, 22, "Q", "R", fc="#2563EB", ec="#1E3A8A",
-                                 label="" if mirror else "J_BAT", mirror=mirror)
-        add_cap_el_2s(ax, 21, 20, "K", "C3", mirror=mirror)
-        add_cap_el_2s(ax, 13, 12, "Q", "C1", mirror=mirror)
-        add_cap_el_2s(ax, 6, 5, "P", "C2", mirror=mirror)
-
-        g_fc = lambda fc: "none" if mirror else fc
-        g_ls = ":" if mirror else "-"
-        g_al = 0.42 if mirror else 0.90
-        t_if = lambda s: "" if mirror else s
-
-        # U2: ESP32 vertical at 01B..15B and 01L..15L
-        xb = pcol_x("B", mirror=mirror)
-        xl = pcol_x("L", mirror=mirror)
-        x_esp0, x_esp1 = min(xb, xl) - 0.50, max(xb, xl) + 0.50
-        esp_body = patches.FancyBboxPatch(
-            (x_esp0, prow_y(15) - 0.50), x_esp1 - x_esp0, 15.00,
-            boxstyle="round,pad=0.05,rounding_size=0.25",
-            facecolor="none" if mirror else "#1E293B", edgecolor="#0F172A",
-            lw=1.2 if mirror else 1.8, ls=":" if mirror else "-",
-            alpha=0.45 if mirror else 0.90, zorder=2.6 if mirror else 3.0,
-        )
-        ax.add_patch(esp_body)
-        ant_box = patches.FancyBboxPatch(
-            ((x_esp0 + x_esp1) / 2.0 - 3.35, 25.48), 6.70, 1.32,
-            boxstyle="round,pad=0.03,rounding_size=0.15",
-            facecolor="#FFFBEB" if mirror else "#334155", edgecolor="#F59E0B",
-            lw=1.25 if mirror else 1.5, ls="--" if mirror else "-", zorder=3.4,
-        )
-        ax.add_patch(ant_box)
-        ax.text((x_esp0 + x_esp1) / 2.0, 26.14, "PCB ANT 2,4 ГГц (назовні)",
-                ha="center", va="center", fontsize=5.8, fontweight="bold",
-                color="#B45309" if mirror else "#FDE68A", zorder=3.7)
-
-        draw_mod_outline(ax, 16, "B", 17, "C", t_if("JP1\nVIN"), fc=g_fc("#FEF08A"), ec="#CA8A04", tc="#713F12",
-                         ls=g_ls, alpha=g_al, fs=6.0, mirror=mirror)
-        draw_mod_outline(ax, 16, "K", 17, "L", t_if("C4+C5\n3V3"), fc=g_fc("#DBEAFE"), ec="#1E40AF", tc="#1E3A8A",
-                         ls=g_ls, alpha=g_al, fs=5.6, mirror=mirror)
-        draw_mod_outline(ax, 18, "E", 22, "I", t_if("U3: MX1508\nТяга (A) + Кермо (B)"), fc=g_fc("#FFEDD5"), ec="#C2410C", tc="#7C2D12",
-                         ls=g_ls, alpha=g_al, fs=6.5, mirror=mirror)
-        draw_mod_outline(ax, 23, "O", 24, "P", t_if("XS1\nCHG"), fc=g_fc("#FEF3C7"), ec="#D97706", tc="#92400E",
-                         ls=g_ls, alpha=g_al, fs=5.8, mirror=mirror)
-        draw_mod_outline(ax, 14, "N", 18, "Q", t_if("U1: INA226\n(0x41, A0→VS)"), fc=g_fc("#EDE9FE"), ec="#6D28D9", tc="#4C1D95",
-                         ls=g_ls, alpha=g_al, fs=6.3, mirror=mirror)
-        draw_mod_outline(ax, 13, "N", 13, "O", t_if("R1 10к"), fc=g_fc("#FCE7F3"), ec="#BE185D", tc="#831843",
-                         ls=g_ls, alpha=g_al, fs=5.4, mirror=mirror)
-        draw_mod_outline(ax, 7, "N", 11, "Q", t_if("U4: MT3608\n3,6→5,00 В"), fc=g_fc("#DBEAFE"), ec="#1D4ED8", tc="#1E3A8A",
-                         ls=g_ls, alpha=g_al, fs=6.4, mirror=mirror)
-        draw_mod_outline(ax, 1, "N", 4, "Q", t_if("J_OLED\n0,96\" (0x3C)"), fc=g_fc("#DCFCE7"), ec="#15803D", tc="#14532D",
-                         ls=g_ls, alpha=g_al, fs=6.2, mirror=mirror)
-
-        if not mirror:
-            draw_bus_trace(ax, [(23, "M"), (2, "M")], "#1D4ED8", lw=3.6, alpha=0.22, z=1.9, mirror=False)
-            usbc = patches.Rectangle((5.40, 8.65), 3.20, 1.00, facecolor="#CBD5E1", edgecolor="#475569", lw=1.2, zorder=3.3)
-            ax.add_patch(usbc)
-            ax.text(7.00, 9.15, "USB-C", ha="center", va="center", fontsize=5.6, fontweight="bold", color="#0F172A", zorder=3.6)
-            draw_mod_outline(ax, 1, "B", 15, "B", "", fc="#FEE2E2", ec="#DC2626", pad_xy=0.34, z=3.3, mirror=False)
-            draw_mod_outline(ax, 1, "L", 15, "L", "", fc="#DBEAFE", ec="#1D4ED8", pad_xy=0.34, z=3.3, mirror=False)
-            ax.text(7.00, 17.0,
-                    "U2: ESP32-DOWD-V3 (ZL262 2×15)\n15B=VIN, 14B=GND, 15L=3V3\n07B..10B=ШІМ моторів, 04B=ALE\n05L=SDA, 02L=SCL (SoftAP Wi-Fi)",
-                    ha="center", va="center", fontsize=6.4, fontweight="bold", color="#F8FAFC", zorder=3.6)
-
-            callout_xy(ax, pcol_x("B", mirror=False), prow_y(8.0), -6.4, prow_y(6.0),
-                       "Сокети ESP32 (01B..15B, 01L..15L):\nкрок 25,4 мм з планок ZL262-20SG;\nантена 2,4 ГГц за переднім краєм 01",
-                       ec="#0F172A", fc="#F8FAFC", fs=6.4)
-            callout_xy(ax, pcol_x("B", mirror=False), prow_y(16.5), -6.4, prow_y(13.0),
-                       "Джампер JP1 (16B–17C):\nобов'язково знімати перед\nпідключенням кабелю USB-C!",
-                       ec="#CA8A04", fc="#FEFCE8", fs=6.4)
-            callout_xy(ax, pcol_x("B", mirror=False), prow_y(18.5), -6.4, prow_y(18.5),
-                       "Клемник M2 (DT-166 у 18B, 18D)\nта драйвер U3 MX1508 + буфер C3:\nкермо F130 та тяга 260SC",
-                       ec="#C2410C", fc="#FFF7ED", fs=6.4)
-            callout_xy(ax, pcol_x("F", mirror=False), prow_y(24.0), -6.4, prow_y(23.2),
-                       "Клемник M1 (DT-166 у 24F, 24H):\nвихід пари дротів 22 AWG\nдо заднього двигуна 260SC",
-                       ec="#1D4ED8", fc="#EFF6FF", fs=6.4)
-            ax.set_xlim(-12.2, 21.2)
-        else:
-            # --- BOTTOM SOLDER SIDE: Star GND (02M..23M) + V_SYS + +5V_LOGIC + I2C + PWM ---
-            draw_bus_trace(ax, [(23, "M"), (2, "M")], "#1E3A8A", lw=5.0, alpha=0.34, z=2.1, mirror=True)
-            draw_bus_trace(ax, [(23, "M"), (2, "M")], "#1D4ED8", lw=2.1, alpha=0.95, z=2.3, mirror=True)
-            for rg in (22, 20, 17, 14, 11, 7, 5, 2):
-                draw_pin_pad(ax, rg, "M", "", fc="#93C5FD", ec="#1E3A8A", z=3.2, mirror=True)
-
-            # ESP32 soldered socket pads
-            for r_b, blbl in [(15, "VIN"), (14, "GND"), (10, "D27"), (9, "D26"), (8, "D25"), (7, "D33"), (4, "D34")]:
-                draw_pin_pad(ax, r_b, "B", blbl, side="R", fc="#FEE2E2", fs=4.5, dist=0.32, mirror=True)
-            for r_l, llbl in [(15, "3V3"), (14, "GND"), (5, "SDA"), (2, "SCL")]:
-                draw_pin_pad(ax, r_l, "L", llbl, side="L", fc="#DBEAFE", fs=4.5, dist=0.32, mirror=True)
-
-            # GND ties to Star GND col M
-            draw_bus_trace(ax, [(22, "R"), (22, "M")], "#1D4ED8", lw=1.9, mirror=True)
-            draw_bus_trace(ax, [(14, "L"), (14, "M")], "#1D4ED8", lw=1.8, mirror=True)
-            draw_bus_trace(ax, [(14, "B"), (14, "L")], "#1D4ED8", lw=1.6, ls="--", mirror=True)
-            draw_bus_trace(ax, [(20, "K"), (20, "M")], "#1D4ED8", lw=1.8, mirror=True)
-            draw_bus_trace(ax, [(12, "Q"), (12, "M")], "#1D4ED8", lw=1.7, mirror=True)
-            draw_bus_trace(ax, [(5, "P"), (5, "M")], "#1D4ED8", lw=1.7, mirror=True)
-            draw_bus_trace(ax, [(2, "N"), (2, "M")], "#1D4ED8", lw=1.7, mirror=True)
-
-            # V_SYS (Red 22 AWG): J_BAT +BAT (20R) -> INA226 (18Q->17Q) -> U3 (21I, C3+ 21K) & U4 VIN+ (11N, C1+ 13Q)
-            draw_bus_trace(ax, [(20, "R"), (18, "Q")], "#DC2626", lw=2.3, mirror=True)
-            draw_bus_trace(ax, [(17, "Q"), (17, "K"), (21, "K"), (21, "I")], "#DC2626", lw=2.2, mirror=True)
-            draw_bus_trace(ax, [(17, "Q"), (13, "Q"), (11, "N")], "#DC2626", lw=2.1, mirror=True)
-
-            # +5V_LOGIC (Orange): U4 VOUT+ (07N -> C2+ 06P) -> JP1 (16C->16B) -> ESP32 VIN (15B)
-            draw_bus_trace(ax, [(7, "N"), (6, "P"), (6, 12.5), (16, 12.5), (16, "C")], "#EA580C", lw=2.0, mirror=True)
-            draw_bus_trace(ax, [(16, "B"), (15, "B")], "#DC2626", lw=2.0, mirror=True)
-
-            # +3V3 & I2C & PWM
-            draw_bus_trace(ax, [(15, "L"), (16, "L"), (16, "N"), (13, "O"), (3, "N")], "#9333EA", lw=1.7, mirror=True)
-            draw_bus_trace(ax, [(2, "L"), (2, "P")], "#0284C7", lw=1.6, mirror=True)
-            draw_bus_trace(ax, [(2, "P"), (15, "P")], "#0284C7", lw=1.5, ls="--", mirror=True)
-            draw_bus_trace(ax, [(5, "L"), (4, "P"), (14, "P")], "#16A34A", lw=1.6, mirror=True)
-            for (rb, ri, cw) in [(8, 19, "#7C3AED"), (9, 20, "#D97706"), (10, 21, "#475569"), (7, 18, "#0D9488")]:
-                draw_bus_trace(ax, [(rb, "B"), (rb, 3.6), (ri, 3.6), (ri, "E")], cw, lw=1.45, mirror=True)
-
-            callout_xy(ax, pcol_x("Q", mirror=True), prow_y(9.0), 25.4, prow_y(5.5),
-                       "Траса +5V_LOGIC знизу плати:\nвід U4 MT3608 (07N→06P) до JP1 (16C)\nі входу VIN (15B) контролера ESP32",
-                       ec="#EA580C", fc="#FFF7ED", fs=6.4)
-            callout_xy(ax, pcol_x("M", mirror=True), prow_y(13.0), 25.4, prow_y(11.8),
-                       "Шина Star GND (02M..23M знизу):\nоголена луджена жила 22 AWG розділяє\nсилову смугу N..R та логіку B..L",
-                       ec="#1E3A8A", fc="#EFF6FF", fs=6.4)
-            callout_xy(ax, pcol_x("K", mirror=True), prow_y(19.0), 25.4, prow_y(17.8),
-                       "Силова шина V_SYS (22 AWG черв.):\nвід J_BAT (20R) через шунт INA226\nна U3 MX1508 + C3 та U4 MT3608 + C1",
-                       ec="#DC2626", fc="#FEF2F2", fs=6.4)
-            callout_xy(ax, 19.22, 0.18, 25.4, prow_y(23.0),
-                       "Кріплення до шасі Лего знизу:\nшпильки M2.5×40 потай + рифлені\nлатунні втулки M2.5×4×3.5",
-                       ec="#A16207", fc="#FEFCE8", fs=6.4)
-            ax.set_xlim(-2.2, 31.2)
-
-        ax.set_ylim(-3.8, 30.8)
-        ax.set_aspect("equal")
-        ax.axis("off")
-
-    render_side(ax_top, mirror=False)
-    render_side(ax_bot, mirror=True)
-    out = IMG_DIR / "cada-poc-autonomous-layout.png"
-    fig.savefig(out, dpi=300, bbox_inches="tight", pad_inches=0.18, facecolor="#FFFFFF")
     plt.close(fig)
     print(f"[OK] Saved {out}")
 
@@ -2876,12 +2772,12 @@ def draw_blue_screw_terminal_2p_h(ax, edge_row, inner_row, col_l="G", col_mid="H
 
 
 def draw_screw_terminal_2p_v(ax, r_top, r_mid, r_bot, col_in="Q", col_edge="R",
-                             fc="#2563EB", ec="#1E3A8A", label="",
+                             mouth_dir="right", fc="#2563EB", ec="#1E3A8A", label="",
                              nrows=24, ncols=18, x_off=0.0, mirror=False):
-    """Draw 2-chamber 5.0 mm screw terminal (DT-166 / ВП301) on vertical edge (ghosted if mirror=True)."""
+    """Draw 2-chamber 5.0 mm screw terminal (DT-166 / ВП301) on vertical edge (mouth_dir: 'right' or 'left')."""
     x_in = pcol_x(col_in, ncols=ncols, x_off=x_off, mirror=mirror)
     x_ed = pcol_x(col_edge, ncols=ncols, x_off=x_off, mirror=mirror)
-    xl, xr = min(x_in, x_ed) - 0.35, max(x_in, x_ed) + 0.38
+    xl, xr = min(x_in, x_ed) - 0.36, max(x_in, x_ed) + 0.36
     y1, ym, y2 = prow_y(r_top, nrows), prow_y(r_mid, nrows), prow_y(r_bot, nrows)
     yb, yt = min(y1, y2) - 0.44, max(y1, y2) + 0.44
 
@@ -2903,9 +2799,10 @@ def draw_screw_terminal_2p_v(ax, r_top, r_mid, r_bot, col_in="Q", col_edge="R",
     ax.add_patch(body)
     ax.plot([xl + 0.03, xr - 0.03], [ym, ym], color=ec, lw=1.5, zorder=3.9)
 
-    sx = xl + 0.54
+    mx = xr - 0.18 if mouth_dir == "right" else xl + 0.02
+    sx = xl + 0.54 if mouth_dir == "right" else xr - 0.54
     for cy in (ym - 0.82, ym + 0.82):
-        mouth = patches.Rectangle((xr - 0.18, cy - 0.35), 0.16, 0.70, facecolor="#0F172A", edgecolor="#1E293B", lw=0.55, zorder=3.95)
+        mouth = patches.Rectangle((mx, cy - 0.35), 0.16, 0.70, facecolor="#0F172A", edgecolor="#1E293B", lw=0.55, zorder=3.95)
         ax.add_patch(mouth)
         screw = patches.Circle((sx, cy), radius=0.31, facecolor="#E2E8F0", edgecolor="#334155", lw=1.0, zorder=4.15)
         ax.add_patch(screw)
@@ -2915,8 +2812,69 @@ def draw_screw_terminal_2p_v(ax, r_top, r_mid, r_bot, col_in="Q", col_edge="R",
     ax.add_patch(skip_bg)
     ax.text(x_ed, ym, "×", ha="center", va="center", fontsize=5.1, fontweight="bold", color=ec, zorder=4.45)
     if label:
-        ax.text(xl - 0.18, ym + 0.38, label, ha="right", va="center", fontsize=5.0, fontweight="bold", color=ec,
-                bbox=dict(boxstyle="round,pad=0.08", fc="#EFF6FF", ec=ec, lw=0.7), zorder=4.5)
+        if mouth_dir == "right":
+            ax.text(xl - 0.18, ym + 0.38, label, ha="right", va="center", fontsize=5.0, fontweight="bold", color=ec,
+                    bbox=dict(boxstyle="round,pad=0.08", fc="#EFF6FF", ec=ec, lw=0.7), zorder=4.5)
+        else:
+            ax.text(xr + 0.18, ym, label, ha="left", va="center", fontsize=5.0, fontweight="bold", color=ec,
+                    bbox=dict(boxstyle="round,pad=0.08", fc="#EFF6FF", ec=ec, lw=0.7), zorder=4.5)
+
+
+def draw_screw_terminal_3p_v(ax, r1, r2, r3, col_in="Q", col_edge="R",
+                             mouth_dir="right", fc="#2563EB", ec="#1E3A8A", label="",
+                             nrows=24, ncols=18, x_off=0.0, mirror=False):
+    """Draw 3-chamber 5.0 mm screw terminal (DG301-5.0-3P12) on vertical edge (pins at r1, r2=r1+2, r3=r1+4)."""
+    r_skip1 = r1 + 1
+    r_skip2 = r2 + 1
+    x_in = pcol_x(col_in, ncols=ncols, x_off=x_off, mirror=mirror)
+    x_ed = pcol_x(col_edge, ncols=ncols, x_off=x_off, mirror=mirror)
+    xl, xr = min(x_in, x_ed) - 0.36, max(x_in, x_ed) + 0.38
+    y1, ys1, y2, ys2, y3 = (
+        prow_y(r1, nrows), prow_y(r_skip1, nrows), prow_y(r2, nrows), prow_y(r_skip2, nrows), prow_y(r3, nrows)
+    )
+    yb, yt = min(y1, y3) - 0.44, max(y1, y3) + 0.44
+
+    if mirror:
+        ghost = patches.FancyBboxPatch(
+            (xl, yb), xr - xl, yt - yb,
+            boxstyle="round,pad=0.02,rounding_size=0.12",
+            facecolor="none", edgecolor=ec, lw=1.1, ls=":", alpha=0.55, zorder=2.5,
+        )
+        ax.add_patch(ghost)
+        for ysk in (ys1, ys2):
+            ax.text(x_ed, ysk, "×", ha="center", va="center", fontsize=5.0, fontweight="bold", color=ec, zorder=4.4)
+        return
+
+    body = patches.FancyBboxPatch(
+        (xl, yb), xr - xl, yt - yb,
+        boxstyle="round,pad=0.02,rounding_size=0.12",
+        facecolor=fc, edgecolor=ec, lw=1.6, alpha=0.97, zorder=3.75,
+    )
+    ax.add_patch(body)
+    for ydiv in (ys1, ys2):
+        ax.plot([xl + 0.03, xr - 0.03], [ydiv, ydiv], color=ec, lw=1.5, zorder=3.9)
+
+    mx = xr - 0.18 if mouth_dir == "right" else xl + 0.02
+    sx = xl + 0.54 if mouth_dir == "right" else xr - 0.54
+    for cy in (y1, y2, y3):
+        mouth = patches.Rectangle((mx, cy - 0.34), 0.16, 0.68, facecolor="#0F172A", edgecolor="#1E293B", lw=0.55, zorder=3.95)
+        ax.add_patch(mouth)
+        screw = patches.Circle((sx, cy), radius=0.30, facecolor="#E2E8F0", edgecolor="#334155", lw=1.0, zorder=4.15)
+        ax.add_patch(screw)
+        ax.plot([sx - 0.18, sx + 0.18], [cy - 0.18, cy + 0.18], color="#334155", lw=1.25, zorder=4.25)
+
+    for ysk in (ys1, ys2):
+        skip_bg = patches.Circle((x_ed, ysk), radius=0.17, facecolor="#DBEAFE", edgecolor=ec, lw=0.85, zorder=4.35)
+        ax.add_patch(skip_bg)
+        ax.text(x_ed, ysk, "×", ha="center", va="center", fontsize=5.0, fontweight="bold", color=ec, zorder=4.45)
+
+    if label:
+        if mouth_dir == "right":
+            ax.text(xl - 0.22, y2, label, ha="right", va="center", fontsize=4.8, fontweight="bold", color=ec,
+                    bbox=dict(boxstyle="round,pad=0.08", fc="#EFF6FF", ec=ec, lw=0.7), zorder=4.5)
+        else:
+            ax.text(xr + 0.22, y2, label, ha="left", va="center", fontsize=4.8, fontweight="bold", color=ec,
+                    bbox=dict(boxstyle="round,pad=0.08", fc="#EFF6FF", ec=ec, lw=0.7), zorder=4.5)
 
 
 def callout_xy(ax, tx, ty, bx, by, text, ec="#334155", fc="#F8FAFC", tc="#0F172A", fs=7.0, rad=0.0):
@@ -2963,10 +2921,10 @@ def gen_poc_chassis_stacks_overview():
     for lx, lw_p in [(18, 70), (103, 60)]:
         lego = patches.Rectangle((lx, 14.8), lw_p, 2.4, facecolor="#CBD5E1", edgecolor="#334155", lw=1.2, zorder=2.6)
         ax_side.add_patch(lego)
-    ax_side.text(53, 16.0, "Донорська пластина Lego (потайні гвинти M2.5×40 врівень знизу)",
-                 ha="center", va="center", fontsize=5.8, fontweight="bold", color="#0F172A", zorder=3.2)
-    ax_side.text(133, 16.0, "Донорська пластина Lego (M2.5×40 знизу)",
-                 ha="center", va="center", fontsize=5.8, fontweight="bold", color="#0F172A", zorder=3.2)
+    ax_side.text(53, 16.0, "Донорська пластина Lego (гвинти M2.5×40 врівень)",
+                 ha="center", va="center", fontsize=5.3, fontweight="bold", color="#0F172A", zorder=3.2)
+    ax_side.text(133, 16.0, "Донорська пластина Lego (M2.5×40)",
+                 ha="center", va="center", fontsize=5.3, fontweight="bold", color="#0F172A", zorder=3.2)
 
     # Wheels
     for wx, wlbl in [(25, "Заднє колесо\n(M1: 260SC)"), (151, "Переднє колесо\n(M2: F130)")]:
@@ -3003,79 +2961,95 @@ def gen_poc_chassis_stacks_overview():
     ax_side.text(53, 26.6, "Плата M1 (70×50 мм, Ярус 1): INA226 + 2×MT3608 + MX1508",
                  ha="center", va="center", fontsize=5.8, fontweight="bold", color="#FFFFFF", zorder=5)
 
-    # Side C-loop IDC 2x8 XP1 (ZL231-16KG + AWP-16) on right edge of M1 & M2
+    # Vertical side IDC 2x8 XP1 (ZL231-16KG + AWP-16) on RIGHT (+X) edge of M1 & M2 (rows 03..10 -> x=61..79, facing viewer!)
     for hy in (27.7, 46.2):
-        hdr = patches.Rectangle((79.5, hy), 6.2, 3.2, facecolor="#1E293B", edgecolor="#0F172A", lw=1.1, zorder=4.5)
+        hdr = patches.Rectangle((61.0, hy), 18.0, 3.4, facecolor="#1E293B", edgecolor="#0F172A", lw=1.2, zorder=4.6)
+        key_n = patches.Rectangle((68.2, hy + 2.7), 3.6, 0.7, facecolor="#FDE047", edgecolor="#CA8A04", lw=0.6, zorder=4.8)
         ax_side.add_patch(hdr)
-    ax_side.plot([85.7, 89.6, 89.6, 85.7], [29.3, 29.3, 47.8, 47.8], color="#7C3AED", lw=3.0, zorder=4.6)
-    ax_side.text(78.6, 36.2, "XP1: ZL231-16KG\n+ шлейф AWP-16\n(IDC 2×8, збоку)", ha="right", va="center",
-                 fontsize=5.9, fontweight="bold", color="#4C1D95",
-                 bbox=dict(boxstyle="round,pad=0.14", fc="#F5F3FF", ec="#8B5CF6", lw=0.8), zorder=4.6)
+        ax_side.add_patch(key_n)
+    ribbon_xp1 = patches.Rectangle((62.2, 31.1), 15.6, 12.9, facecolor="#DDD6FE", edgecolor="#7C3AED", lw=1.5, alpha=0.88, zorder=3.6)
+    ax_side.add_patch(ribbon_xp1)
+    ax_side.plot([77.1, 77.1], [31.1, 44.0], color="#DC2626", lw=2.0, zorder=3.7)  # Red stripe Ж1 on front side
+    ax_side.text(44.5, 36.6, "XP1 (2×8) на правому борту:\nвікна вправо назовні, прямий\nвертикальний шлейф AWP-16", ha="center", va="center",
+                 fontsize=5.5, fontweight="bold", color="#4C1D95",
+                 bbox=dict(boxstyle="round,pad=0.14", fc="#F5F3FF", ec="#8B5CF6", lw=0.8), zorder=4.9)
+    ax_side.annotate("", xy=(61.8, 37.5), xytext=(56.5, 36.8),
+                     arrowprops=dict(arrowstyle="->", color="#7C3AED", lw=1.1), zorder=4.9)
 
-    b_m2 = patches.Rectangle((18, 44.0), 70, 2.2, facecolor="#059669", edgecolor="#064E3B", lw=1.5, zorder=4)
+    b_m2 = patches.Rectangle((18, 44.0), 70, 2.2, facecolor="#059669", edgecolor="#064E3B", lw=1.5, zorder=4.2)
     ax_side.add_patch(b_m2)
-    ax_side.text(53, 45.1, "Плата M2 (70×50 мм, Ярус 2): ESP32 + OLED 0,96\"",
-                 ha="center", va="center", fontsize=5.8, fontweight="bold", color="#FFFFFF", zorder=5)
+    ax_side.text(53, 45.1, "Плата M2 (70×50 мм, Верхній ярус): ESP32 + OLED 0,96\"",
+                 ha="center", va="center", fontsize=5.8, fontweight="bold", color="#FFFFFF", zorder=5.2)
 
-    esp_s = patches.Rectangle((24, 46.2), 27, 4.0, facecolor="#1E293B", edgecolor="#0F172A", lw=1.2, zorder=4.5)
+    esp_s = patches.Rectangle((22, 46.2), 25, 4.0, facecolor="#1E293B", edgecolor="#0F172A", lw=1.2, zorder=4.5)
     ax_side.add_patch(esp_s)
-    ax_side.text(37.5, 48.2, "U2: ESP32", ha="center", va="center", fontsize=6.0, fontweight="bold", color="#F8FAFC", zorder=5)
+    ax_side.text(34.5, 48.2, "U2: ESP32", ha="center", va="center", fontsize=5.9, fontweight="bold", color="#F8FAFC", zorder=5)
 
-    oled_s = patches.Rectangle((55, 47.6), 22, 2.4, facecolor="#DCFCE7", edgecolor="#15803D", lw=1.2, zorder=4.5)
+    oled_s = patches.Rectangle((48.5, 47.4), 11.5, 2.6, facecolor="#DCFCE7", edgecolor="#15803D", lw=1.2, zorder=4.5)
     ax_side.add_patch(oled_s)
-    ax_side.text(66, 48.8, "OLED 0,96\"", ha="center", va="center", fontsize=5.8, fontweight="bold", color="#14532D", zorder=5)
+    ax_side.text(54.25, 48.7, "OLED", ha="center", va="center", fontsize=5.6, fontweight="bold", color="#14532D", zorder=5)
 
     # Optional 3rd board M3 (dashed)
-    b_m3 = patches.Rectangle((18, 59.5), 70, 2.0, facecolor="#ECFDF5", edgecolor="#047857", lw=1.3, ls="--", zorder=4)
+    b_m3 = patches.Rectangle((18, 59.5), 70, 2.6, facecolor="#ECFDF5", edgecolor="#047857", lw=1.3, ls="--", zorder=4)
     ax_side.add_patch(b_m3)
-    ax_side.text(53, 60.5, "Плата M3 (70×50 мм, Ярус 3 — резерв SDR / компаса HW-127 / IMU)",
-                 ha="center", va="center", fontsize=6.1, fontweight="bold", color="#065F46", zorder=5)
+    ax_side.text(53, 60.8, "Плата M3 (70×50 мм, резерв SDR / компаса / IMU)",
+                 ha="center", va="center", fontsize=5.6, fontweight="bold", color="#065F46", zorder=5)
 
     # Front Stack 60x40 mm (x: 103..163)
     draw_studs_and_barrels(106, 160, 17.2, 25.5, 43.0)
-    b_f1 = patches.Rectangle((103, 25.5), 60, 2.2, facecolor="#0284C7", edgecolor="#075985", lw=1.5, zorder=4)
+    b_f1 = patches.Rectangle((103, 25.5), 60, 2.2, facecolor="#0284C7", edgecolor="#075985", lw=1.5, zorder=4.2)
     ax_side.add_patch(b_f1)
-    ax_side.text(133, 26.6, "Плата F1 (FR4 60×40 мм, Ярус 1): VL53L0X + SR-505 + HL1",
-                 ha="center", va="center", fontsize=6.1, fontweight="bold", color="#FFFFFF", zorder=5)
+    ax_side.text(133, 26.6, "Плата F1 (60×40 мм, Нижній ярус): VL53L0X + SR-505 + HL1",
+                 ha="center", va="center", fontsize=5.6, fontweight="bold", color="#FFFFFF", zorder=5.2)
 
+    # Vertical side IDC 2x5 XF1 (ZL231-10KG + AWP-10) on RIGHT (+X) edge of F1 & F2 (rows 10..14 -> x=123..136, facing viewer!)
     for hy in (27.7, 45.2):
-        hdr_f = patches.Rectangle((152.5, hy), 5.6, 3.0, facecolor="#1E293B", edgecolor="#0F172A", lw=1.1, zorder=4.5)
+        hdr_f = patches.Rectangle((123.0, hy), 13.0, 3.2, facecolor="#1E293B", edgecolor="#0F172A", lw=1.2, zorder=4.6)
+        key_f = patches.Rectangle((128.0, hy + 2.5), 3.0, 0.7, facecolor="#FDE047", edgecolor="#CA8A04", lw=0.6, zorder=4.8)
         ax_side.add_patch(hdr_f)
-    ax_side.plot([158.1, 165.2, 165.2, 158.1], [29.2, 29.2, 46.7, 46.7], color="#0284C7", lw=2.8, zorder=4.6)
-    ax_side.text(151.6, 36.0, "XF1: ZL231-10KG\n+ AWP-10 (2×5)", ha="right", va="center",
-                 fontsize=5.8, fontweight="bold", color="#0C4A6E",
-                 bbox=dict(boxstyle="round,pad=0.12", fc="#F0F9FF", ec="#0284C7", lw=0.8), zorder=4.6)
+        ax_side.add_patch(key_f)
+    ribbon_xf1 = patches.Rectangle((124.0, 30.9), 11.0, 12.1, facecolor="#BAE6FD", edgecolor="#0284C7", lw=1.4, alpha=0.88, zorder=3.6)
+    ax_side.add_patch(ribbon_xf1)
+    ax_side.plot([134.3, 134.3], [30.9, 43.0], color="#DC2626", lw=1.8, zorder=3.7)
+    ax_side.text(149.2, 36.2, "XF1 (2×5) справа:\nвікна вправо назовні,\nпрямий шлейф AWP-10", ha="center", va="center",
+                 fontsize=5.4, fontweight="bold", color="#0C4A6E",
+                 bbox=dict(boxstyle="round,pad=0.12", fc="#F0F9FF", ec="#0284C7", lw=0.8), zorder=4.9)
+    ax_side.annotate("", xy=(135.4, 36.5), xytext=(139.2, 36.2),
+                     arrowprops=dict(arrowstyle="->", color="#0284C7", lw=1.1), zorder=4.9)
 
-    b_f2 = patches.Rectangle((103, 43.0), 60, 2.2, facecolor="#E0F2FE", edgecolor="#0284C7", lw=1.4, ls="-", zorder=4)
+    b_f2 = patches.Rectangle((103, 43.0), 60, 2.2, facecolor="#E0F2FE", edgecolor="#0284C7", lw=1.4, ls="-", zorder=4.2)
     ax_side.add_patch(b_f2)
-    ax_side.text(133, 44.1, "Плата F2 (FR4 60×40 мм, Ярус 2): ESP32-CAM + SG-90",
-                 ha="center", va="center", fontsize=6.1, fontweight="bold", color="#0C4A6E", zorder=5)
+    ax_side.text(133, 44.1, "Плата F2 (60×40 мм, Верхній ярус): ESP32-CAM + SG90",
+                 ha="center", va="center", fontsize=5.6, fontweight="bold", color="#0C4A6E", zorder=5.2)
 
-    # UNDER-BOARD RIGHT-ANGLE IDC 2x7 BRIDGE XP2 (ZL231-14KG + AWP-14) underneath M1 (front) and F1 (rear)!
+    # UNDER-BOARD RIGHT-ANGLE IDC 2x7 BRIDGE XP2 (facing FWD →) <-> XP2_IN (facing REAR ←) underneath M1 & F1!
     xp2_m1 = patches.Rectangle((82.0, 21.1), 8.2, 4.4, facecolor="#1E293B", edgecolor="#0F172A", lw=1.2, zorder=4.6)
     xp2_f1 = patches.Rectangle((100.8, 21.1), 8.2, 4.4, facecolor="#1E293B", edgecolor="#0F172A", lw=1.2, zorder=4.6)
     ax_side.add_patch(xp2_m1)
     ax_side.add_patch(xp2_f1)
+    # Bottom key slots on both under-board headers
+    ax_side.add_patch(patches.Rectangle((88.4, 21.1), 1.8, 0.7, facecolor="#FDE047", edgecolor="#CA8A04", lw=0.5, zorder=4.8))
+    ax_side.add_patch(patches.Rectangle((100.8, 21.1), 1.8, 0.7, facecolor="#FDE047", edgecolor="#CA8A04", lw=0.5, zorder=4.8))
     ax_side.plot([90.2, 100.8], [23.2, 23.2], color="#DC2626", lw=3.6, zorder=4.8)
     ax_side.annotate(
-        "XP2 знизу M1 ↔ F1:\n2× ZL231-14KG + AWP-14\n(IDC 2×7 горизонтально)",
-        xy=(95.5, 23.2), xytext=(111.5, 35.8),
-        ha="center", va="center", fontsize=5.6, fontweight="bold", color="#991B1B",
+        "XP2 (→ вперед) ↔ XP2_IN (← назад):\n2× ZL231-14KG знизу + AWP-14\n(ключі вниз, прямий шлейф 2×7)",
+        xy=(95.5, 23.2), xytext=(100.5, 36.2),
+        ha="center", va="center", fontsize=5.4, fontweight="bold", color="#991B1B",
         bbox=dict(boxstyle="round,pad=0.16", fc="#FEF2F2", ec="#DC2626", lw=1.0),
-        arrowprops=dict(arrowstyle="->", color="#DC2626", lw=1.2, connectionstyle="arc3,rad=-0.16"),
+        arrowprops=dict(arrowstyle="->", color="#DC2626", lw=1.2, connectionstyle="arc3,rad=0.12"),
         zorder=5.5,
     )
 
     # --- BOTTOM SUBPLOT: Top Plan View (Footprint on Chassis) ---
     ax_top.set_xlim(0, 178)
-    ax_top.set_ylim(-5.5, 65.5)
+    ax_top.set_ylim(-6.0, 68.5)
     ax_top.set_aspect("equal")
     ax_top.axis("off")
 
     ax_top.text(
-        89.0, 62.5,
-        "Б. План розміщення зверху: бічні петлі шлейфів XP1 (2×8) і XF1 (2×5) справа та нижній плоский міст XP2 (2×7)",
-        ha="center", va="center", fontsize=8.8, fontweight="bold", color="#0F172A",
+        89.0, 65.5,
+        "Б. План розміщення зверху: вікна XP1 (2×8) і XF1 (2×5) вправо назовні, міст XP2 → ← XP2_IN (2×7) між стеками",
+        ha="center", va="center", fontsize=8.6, fontweight="bold", color="#0F172A",
     )
 
     wide_shell = patches.FancyBboxPatch(
@@ -3101,28 +3075,30 @@ def gen_poc_chassis_stacks_overview():
     ax_top.add_patch(main_pcb)
     for sx, sy in [(21, 7), (85, 7), (21, 51), (85, 51)]:
         ax_top.add_patch(patches.Circle((sx, sy), radius=1.9, facecolor="#FDE047", edgecolor="#A16207", lw=1.1, zorder=4))
-    ax_top.text(51, 33.5, "ОСНОВНИЙ СТЕК: плати FR4 70 × 50 мм\n(24 × 18 отворів 01..24, 4 шпильки M2.5×40)\nЯрус 1 (M1): живлення + мотори + нижній XP2\nЯрус 2 (M2): ESP32 + OLED 0,96\"",
-                ha="center", va="center", fontsize=6.6, fontweight="bold", color="#064E3B", zorder=4.5)
+    ax_top.text(51, 31.5, "ОСНОВНИЙ СТЕК: FR4 70 × 50 мм\n(24 × 18 отворів, 4 × M2.5×40)\nВерхній (M2): ESP32 + OLED 0,96\"\nНижній (M1): живлення + мотори + XP2",
+                ha="center", va="center", fontsize=6.2, fontweight="bold", color="#064E3B", zorder=4.5)
 
-    # Right-side XP1 box header overhanging starboard edge (y=4 downward -> y=1.2..4.5, x=60..82)
-    xp1_top = patches.Rectangle((60, 1.2), 21, 4.2, facecolor="#1E293B", edgecolor="#0F172A", lw=1.1, zorder=4.6)
+    # Right-side XP1 box header overhanging starboard edge (mouth facing outward right/down in plan view)
+    xp1_top = patches.Rectangle((60, 1.0), 21, 4.4, facecolor="#1E293B", edgecolor="#0F172A", lw=1.1, zorder=4.6)
     ax_top.add_patch(xp1_top)
-    ax_top.text(70.5, 3.3, "XP1 (2×8)", ha="center", va="center", fontsize=5.5, fontweight="bold", color="#FDE047", zorder=4.8)
+    ax_top.text(70.5, 3.2, "XP1 (2×8) ↓", ha="center", va="center", fontsize=5.4, fontweight="bold", color="#FDE047", zorder=4.8)
 
-    # Under-board XP2 14-wire flat ribbon bridge (y=11..28 on starboard/center, straight untwisted!)
+    # Under-board XP2 (→ fwd) <-> XP2_IN (← rear) 14-wire flat ribbon bridge
     xp2_band = patches.Rectangle((86, 14.5), 19, 15.0, facecolor="#FECACA", edgecolor="#DC2626", lw=1.4, ls="--", alpha=0.88, zorder=3.6)
     ax_top.add_patch(xp2_band)
-    ax_top.plot([86, 105], [15.3, 15.3], color="#DC2626", lw=2.2, zorder=3.9)  # Red stripe Ж1 on starboard (+X, bottom of plan view)
-    ax_top.text(95.5, 22.0, "XP2 знизу\nAWP-14\n(2×7 без перекруту)", ha="center", va="center",
-                fontsize=5.6, fontweight="bold", color="#991B1B", zorder=4.8)
-    ax_top.text(95.5, 35.5, "Вихід M2\n(F130)", ha="center", va="center", fontsize=6.1, fontweight="bold", color="#9A3412",
-                bbox=dict(boxstyle="round,pad=0.10", fc="#FFFFFF", ec="#FDBA74", lw=0.7), zorder=4.8)
+    ax_top.plot([86, 105], [15.3, 15.3], color="#DC2626", lw=2.2, zorder=3.9)  # Red stripe Ж1 on starboard (+X)
+    ax_top.text(95.5, 22.0, "XP2 → ← XP2_IN\nAWP-14 (2×7)\nпрямий знизу", ha="center", va="center",
+                fontsize=5.2, fontweight="bold", color="#991B1B", zorder=4.8)
+    ax_top.text(53.0, 51.4, "M2 (F130): 11A..13B ↑", ha="center", va="center", fontsize=5.6, fontweight="bold", color="#9A3412",
+                bbox=dict(boxstyle="round,pad=0.10", fc="#FFF7ED", ec="#F97316", lw=0.8), zorder=4.8)
+    ax_top.text(39.0, 6.4, "J_BAT 3P (19Q..23R) ↓", ha="center", va="center", fontsize=5.4, fontweight="bold", color="#1E3A8A",
+                bbox=dict(boxstyle="round,pad=0.10", fc="#EFF6FF", ec="#2563EB", lw=0.8), zorder=4.8)
 
-    ax_top.text(11.6, 29.0, "Вихід M1\n(260SC)\nпозаду", ha="right", va="center", fontsize=6.5, fontweight="bold", color="#334155")
-    ax_top.text(53.0, -3.4, "ПРАВИЙ БОРТ (+X): тумблер SA1, батарея GB1, бічні шлейфи XP1 (2×8) та XF1 (2×5)",
-                ha="center", va="center", fontsize=6.6, fontweight="bold", color="#991B1B")
-    ax_top.text(89.0, 56.8, "ЛІВИЙ БОРТ (−X): вільний доступ до кабелю USB Type-C (Плата M2)",
-                ha="center", va="center", fontsize=6.6, fontweight="bold", color="#1D4ED8")
+    ax_top.text(11.6, 29.0, "← Вихід M1\n(260SC)\nпозаду", ha="right", va="center", fontsize=6.3, fontweight="bold", color="#334155")
+    ax_top.text(58.0, -3.6, "ПРАВИЙ БОРТ (+X): J_BAT 3P (DG301-5.0-3P12), тумблер SA1, бічні шлейфи XP1 (2×8) та XF1 (2×5)",
+                ha="center", va="center", fontsize=6.3, fontweight="bold", color="#991B1B")
+    ax_top.text(89.0, 61.2, "ЛІВИЙ БОРТ (−X): клемник керма M2 (11A..13B) посередині M1 та вільний USB Type-C (M2)",
+                ha="center", va="center", fontsize=6.3, fontweight="bold", color="#1D4ED8")
 
     # Front 60x40 mm board (x: 103..163, y: 9..49)
     front_pcb = patches.FancyBboxPatch(
@@ -3132,12 +3108,12 @@ def gen_poc_chassis_stacks_overview():
     ax_top.add_patch(front_pcb)
     for sx, sy in [(106, 12), (160, 12), (106, 46), (160, 46)]:
         ax_top.add_patch(patches.Circle((sx, sy), radius=1.9, facecolor="#FDE047", edgecolor="#A16207", lw=1.1, zorder=4))
-    ax_top.text(133, 30.5, "ПЕРЕДНІЙ СТЕК: 2 плати FR4 60 × 40 мм\n(20 × 14 отворів 01..20, 4 шпильки M2.5×40)\nF1: нижній XP2_IN + VL53L0X + SR-505 + фари\nF2: ESP32-CAM + SG-90",
-                ha="center", va="center", fontsize=6.5, fontweight="bold", color="#0C4A6E", zorder=4.5)
+    ax_top.text(133, 30.5, "ПЕРЕДНІЙ СТЕК: FR4 60 × 40 мм\n(20 × 14 отворів, 4 × M2.5×40)\nВерхній (F2): ESP32-CAM + SG90\nНижній (F1): XP2_IN + ToF + SR-505 + HL1",
+                ha="center", va="center", fontsize=5.8, fontweight="bold", color="#0C4A6E", zorder=4.5)
 
-    xf1_top = patches.Rectangle((126, 6.2), 16, 4.0, facecolor="#1E293B", edgecolor="#0F172A", lw=1.1, zorder=4.6)
+    xf1_top = patches.Rectangle((126, 6.0), 17, 4.2, facecolor="#1E293B", edgecolor="#0F172A", lw=1.1, zorder=4.6)
     ax_top.add_patch(xf1_top)
-    ax_top.text(134.0, 8.2, "XF1 (2×5)", ha="center", va="center", fontsize=5.3, fontweight="bold", color="#FDE047", zorder=4.8)
+    ax_top.text(134.5, 8.1, "XF1 (2×5) ↓", ha="center", va="center", fontsize=5.2, fontweight="bold", color="#FDE047", zorder=4.8)
 
     out = IMG_DIR / "cada-poc-chassis-stacks-overview.png"
     fig.savefig(out, dpi=300, bbox_inches="tight", pad_inches=0.18, facecolor="#FFFFFF")
@@ -3148,18 +3124,18 @@ def gen_poc_chassis_stacks_overview():
 def gen_poc_main_floor1_pinout():
     """Generate two-sided (Top component + mirrored Bottom solder/XP2) pinout for Main Stack M1 (70x50 mm, Floor 1)."""
     fig, (ax_top, ax_bot) = plt.subplots(
-        1, 2, figsize=(22.0, 13.0), dpi=300, gridspec_kw={"wspace": 0.03}
+        1, 2, figsize=(22.2, 13.0), dpi=300, gridspec_kw={"wspace": 0.03}
     )
 
     def render_side(ax, mirror: bool):
         title_top = (
-            "Б. ПЛАТА M1 ЗНИЗУ — БІК ПАЯННЯ І XP2 (ДЗЕРКАЛЬНО: R → A)\n▲  УПЕРЕД: впаяна знизу розетка XP2 (ZL231-14KG, 01J..02P)  ▲"
+            "Б. НИЖНІЙ ЯРУС (ПЛАТА M1) ЗНИЗУ — ПАЯННЯ І XP2 (ДЗЕРКАЛЬНО: R → A)\n▲  УПЕРЕД: впаяна знизу розетка XP2 (ZL231-14KG, 01J..02P)  ▲"
             if mirror else
-            "А. ПЛАТА M1 ЗВЕРХУ — БІК КОМПОНЕНТІВ (КОЛОНКИ A → R)\n▲  УПЕРЕД (до межі широкої частини шасі та стека 60×40 мм)  ▲"
+            "А. НИЖНІЙ ЯРУС (ПЛАТА M1) ЗВЕРХУ — КОМПОНЕНТИ (КОЛОНКИ A → R)\n▲  УПЕРЕД (до межі широкої частини шасі та стека 60×40 мм)  ▲"
         )
         draw_perfboard_grid_v(
             ax, 18, 24, title_top,
-            "▼  ЗАДНЯ ВІСЬ (клемник J_M1 тягового двигуна 260SC, ряд 24)  ▼",
+            "▼  ЗАДНІЙ КРАЙ: J_M1 260SC (24G, 24I) та XS1 заряд OFF (24M, 24N)  ▼",
             mirror=mirror, top_lbl_dy=5.25, bot_lbl_dy=-2.85,
         )
 
@@ -3167,141 +3143,158 @@ def gen_poc_main_floor1_pinout():
         draw_idc_ra_header(ax, "right", 3, "Q", 10, "R", "top", "XP1: ZL231-16KG (2×8)", (3, "Q"), mirror=mirror)
         draw_idc_ra_header(ax, "front", 1, "J", 2, "P", "bottom", "XP2: ZL231-14KG (2×7)", (2, "P"), mirror=mirror)
 
-        # Screw terminals (DT-166-5,0-2P / ВП301-5.0-02P) & INA226 onboard screw terminal
+        # ALL PCB screw terminals strictly on OUTER PERIMETER with wire mouths facing outward!
+        # Rear edge (row 24, mouth down): J_M1 (rear traction 260SC) in 23G..24I
         draw_blue_screw_terminal_2p_h(ax, 24, 23, "G", "H", "I", mouth_dir="down", mirror=mirror)
-        draw_blue_screw_terminal_2p_h(ax, 1, 2, "G", "H", "I", mouth_dir="up", mirror=mirror)
-        draw_screw_terminal_2p_v(ax, 21, 22, 23, "Q", "R", fc="#2563EB", ec="#1E3A8A",
-                                 label="" if mirror else "J_BAT\n5,0 мм", mirror=mirror)
-        draw_screw_terminal_2p_v(ax, 15, 16, 17, "Q", "R", fc="#2563EB", ec="#1E3A8A", mirror=mirror)
+        # Left edge (col A..B, middle, mouth left): J_M2 (front steering F130) in 11A..13B
+        draw_screw_terminal_2p_v(ax, 11, 12, 13, col_in="B", col_edge="A", mouth_dir="left",
+                                 fc="#2563EB", ec="#1E3A8A", label="" if mirror else "J_M2\nF130", mirror=mirror)
+        # Right edge (col Q..R, mouth right): 3-pin J_BAT (DG301-5.0-3P12) in 19Q..23R
+        draw_screw_terminal_3p_v(ax, 19, 21, 23, col_in="Q", col_edge="R", mouth_dir="right",
+                                 fc="#2563EB", ec="#1E3A8A", label="" if mirror else "J_BAT\nDG301-3P", mirror=mirror)
+        # Factory onboard screw terminal of INA226 (CJMCU-226) module inside 11K..18R
+        draw_screw_terminal_2p_v(ax, 13, 14, 15, col_in="Q", col_edge="R", mouth_dir="right",
+                                 fc="#2563EB", ec="#1E3A8A", mirror=mirror)
 
         # Electrolytic capacitors
         add_cap_el_2s(ax, 15, 14, "I", "C3", mirror=mirror)
-        add_cap_el_2s(ax, 22, 21, "B", "C1", mirror=mirror)
-        add_cap_el_2s(ax, 14, 13, "B", "C2", mirror=mirror)
-        add_cap_el_2s(ax, 12, 11, "B", "C6", mirror=mirror)
-        add_cap_el_2s(ax, 4, 3, "B", "C7", mirror=mirror)
+        add_cap_el_2s(ax, 23, 22, "B", "C1", mirror=mirror)
+        add_cap_el_2s(ax, 14, 15, "D", "C2", mirror=mirror)
+        add_cap_el_2s(ax, 9, 10, "D", "C6", mirror=mirror)
+        add_cap_el_2s(ax, 2, 1, "B", "C7", mirror=mirror)
 
         g_fc = lambda fc: "none" if mirror else fc
         g_ls = ":" if mirror else "-"
         g_al = 0.40 if mirror else 0.88
         t_if = lambda s: "" if mirror else s
 
-        draw_mod_outline(ax, 23, "M", 24, "N", t_if("XS1"), fc=g_fc("#FEF3C7"), ec="#D97706", tc="#92400E",
-                         ls=g_ls, alpha=g_al, fs=5.8, mirror=mirror)
-        draw_mod_outline(ax, 13, "K", 20, "R", t_if("U1: INA226\n(8×8, 0x41)"), fc=g_fc("#EDE9FE"), ec="#6D28D9", tc="#4C1D95",
-                         ls=g_ls, alpha=g_al, fs=5.9, pad_xy=0.40, title_dy=1.95, mirror=mirror)
-        draw_mod_outline(ax, 4, "G", 11, "O", t_if("U3: MX1508\nдрайвер двигунів\n(04G..11O)"), fc=g_fc("#FFEDD5"), ec="#C2410C", tc="#7C2D12",
-                         ls=g_ls, alpha=g_al, fs=6.1, pad_xy=0.40, mirror=mirror)
-        draw_mod_outline(ax, 15, "A", 20, "E", t_if("U4: MT3608 № 1\n3,6 → 5,00 В\n(+5V_LOGIC)"), fc=g_fc("#DBEAFE"), ec="#1D4ED8", tc="#1E3A8A",
-                         ls=g_ls, alpha=g_al, fs=6.3, mirror=mirror)
-        draw_mod_outline(ax, 5, "A", 10, "E", t_if("U5: MT3608 № 2\n3,6 → 5,00 В\n(+5V_CAM)"), fc=g_fc("#E0F2FE"), ec="#0284C7", tc="#0369A1",
+        draw_mod_outline(ax, 23, "M", 24, "N", t_if("XS1\nCHG"), fc=g_fc("#FEF3C7"), ec="#D97706", tc="#92400E",
+                         ls=g_ls, alpha=g_al, fs=5.6, mirror=mirror)
+        draw_mod_outline(ax, 11, "K", 18, "R", t_if("U1: INA226\n(8×8, 0x41,\nгніздо ZL262)"), fc=g_fc("#EDE9FE"), ec="#6D28D9", tc="#4C1D95",
+                         ls=g_ls, alpha=g_al, fs=5.6, pad_xy=0.32, title_dy=2.05, mirror=mirror)
+        draw_mod_outline(ax, 3, "G", 10, "O", t_if("U3: MX1508\nдрайвер двигунів\n(03G..10O)"), fc=g_fc("#FFEDD5"), ec="#C2410C", tc="#7C2D12",
+                         ls=g_ls, alpha=g_al, fs=6.1, pad_xy=0.34, mirror=mirror)
+        draw_mod_outline(ax, 16, "A", 21, "E", t_if("U4: MT3608 № 1\n3,6 → 5,00 В\n(+5V_LOGIC)"), fc=g_fc("#DBEAFE"), ec="#1D4ED8", tc="#1E3A8A",
+                         ls=g_ls, alpha=g_al, fs=6.2, mirror=mirror)
+        draw_mod_outline(ax, 3, "A", 8, "E", t_if("U5: MT3608 № 2\n3,6 → 5,00 В\n(+5V_CAM)"), fc=g_fc("#E0F2FE"), ec="#0284C7", tc="#0369A1",
                          ls=":" if mirror else "--", alpha=0.40 if mirror else 0.78, fs=6.2, mirror=mirror)
-        draw_mod_outline(ax, 1, "B", 1, "C", "", fc=g_fc("#FEE2E2"), ec="#DC2626", ls=":" if mirror else "--", pad_xy=0.30, mirror=mirror)
+        draw_mod_outline(ax, 1, "D", 1, "E", "", fc=g_fc("#FEE2E2"), ec="#DC2626", ls=":" if mirror else "--", pad_xy=0.30, mirror=mirror)
 
         if not mirror:
             # --- TOP SIDE: Module pin labels & clean component callouts ---
             draw_bus_trace(ax, [(23, "F"), (1, "F")], "#1D4ED8", lw=3.6, alpha=0.20, z=1.8, mirror=False)
-            for (irow, ildy) in [(20, 0.46), (13, -0.46)]:
+            for (irow, ildy) in [(18, 0.46), (11, -0.46)]:
                 ix, iy = pxy(irow, "R", mirror=False)
-                ax.add_patch(patches.RegularPolygon((ix, iy), numVertices=6, radius=0.38, orientation=0.52,
+                ax.add_patch(patches.RegularPolygon((ix, iy), numVertices=6, radius=0.36, orientation=0.52,
                                                     facecolor="#FEF08A", edgecolor="#B45309", lw=1.0, zorder=4.2))
-                ax.add_patch(patches.Circle((ix, iy), radius=0.18, facecolor="#FFFFFF", edgecolor="#334155", lw=0.85, zorder=4.3))
+                ax.add_patch(patches.Circle((ix, iy), radius=0.17, facecolor="#FFFFFF", edgecolor="#334155", lw=0.85, zorder=4.3))
                 ax.text(ix - 0.56, iy + ildy, "Ø2,5", ha="center", va="center", fontsize=4.2, fontweight="bold", color="#92400E", zorder=4.5)
 
             for r_ina, lbl_ina, col_ina in [
-                (20, "IN+", "#FCA5A5"), (19, "IN−", "#FECACA"), (18, "VS", "#DDD6FE"), (17, "GND", "#CBD5E1"),
-                (16, "ALE", "#FBCFE8"), (15, "SCL", "#BAE6FD"), (14, "SDA", "#BBF7D0"), (13, "VBUS", "#FCA5A5"),
+                (18, "IN+", "#FCA5A5"), (17, "IN−", "#FECACA"), (16, "VS", "#DDD6FE"), (15, "GND", "#CBD5E1"),
+                (14, "ALE", "#FBCFE8"), (13, "SCL", "#BAE6FD"), (12, "SDA", "#BBF7D0"), (11, "VBUS", "#FCA5A5"),
             ]:
-                draw_pin_pad(ax, r_ina, "K", lbl_ina, side="R", fc=col_ina, fs=4.7, dist=0.32, mirror=False)
+                draw_pin_pad(ax, r_ina, "K", lbl_ina, side="R", fc=col_ina, fs=4.6, dist=0.32, mirror=False)
 
-            for r_u3, lbl_g, fc_g in [(10, "A1+", "#FCA5A5"), (9, "A2−", "#CBD5E1"), (6, "B2", "#F8FAFC"), (5, "B1", "#FEF08A")]:
+            for r_u3, lbl_g, fc_g in [(9, "A1+", "#FCA5A5"), (8, "A2−", "#CBD5E1"), (5, "B2", "#F8FAFC"), (4, "B1", "#FEF08A")]:
                 draw_pin_pad(ax, r_u3, "G", lbl_g, side="R", fc=fc_g, fs=4.7, dist=0.32, mirror=False)
             for r_u3, lbl_o, fc_o in [
-                (10, "+V", "#FCA5A5"), (9, "GND", "#CBD5E1"), (8, "IN1", "#DDD6FE"),
-                (7, "IN2", "#FED7AA"), (6, "IN3", "#E2E8F0"), (5, "IN4", "#CCFBF1"),
+                (9, "+V", "#FCA5A5"), (8, "GND", "#CBD5E1"), (7, "IN1", "#DDD6FE"),
+                (6, "IN2", "#FED7AA"), (5, "IN3", "#E2E8F0"), (4, "IN4", "#CCFBF1"),
             ]:
                 draw_pin_pad(ax, r_u3, "O", lbl_o, side="L", fc=fc_o, fs=4.7, dist=0.32, mirror=False)
 
-            for r_m, c_m, mlbl in [(20, "B", "VIN+"), (20, "E", "VIN−"), (15, "B", "OUT+"), (15, "E", "OUT−"),
-                                   (10, "B", "VIN+"), (10, "E", "VIN−"), (5, "B", "OUT+"), (5, "E", "OUT−")]:
-                draw_pin_pad(ax, r_m, c_m, mlbl, side="R" if c_m == "B" else "L", fc="#E0F2FE", fs=4.4, dist=0.30, mirror=False)
+            for r_m, c_m, mlbl in [(21, "B", "VIN+"), (21, "E", "VIN−"), (16, "B", "OUT+"), (16, "E", "OUT−"),
+                                   (8, "B", "VIN+"), (8, "E", "VIN−"), (3, "B", "OUT+"), (3, "E", "OUT−")]:
+                draw_pin_pad(ax, r_m, c_m, mlbl, side="R" if c_m == "B" else "L", fc="#E0F2FE", fs=4.3, dist=0.30, mirror=False)
 
-            for rx, qlbl, rlbl in [
-                (3, "1▲GND", "2:HL1"), (4, "3:SR505", "4:SRV"), (5, "5:RX", "6:TX"), (6, "7:XSH", "8:STR4"),
-                (7, "9:STR3", "10:DRV2"), (8, "11:DRV1", "12:ALE"), (9, "13:SCL", "14:SDA"), (10, "15:3V3", "16:+5V"),
+            for rx, qlbl in [
+                (3, "1▲GND"), (4, "3:SR505"), (5, "5:RX"), (6, "7:XSH"),
+                (7, "9:STR3"), (8, "11:DRV1"), (9, "13:SCL"), (10, "15:3V3"),
             ]:
-                draw_pin_pad(ax, rx, "Q", qlbl, side="L", fc="#EDE9FE", fs=4.2, dist=0.32, mirror=False)
+                draw_pin_pad(ax, rx, "Q", qlbl, side="L", fc="#EDE9FE", fs=4.1, dist=0.32, mirror=False)
                 draw_pin_pad(ax, rx, "R", "", fc="#DDD6FE", mirror=False)
 
+            # Edge terminal pin labels (clear of screws and row numbers)
             draw_pin_pad(ax, 24, "G", "M1+", side="T", fc="#FCA5A5", fs=4.5, dist=1.22, mirror=False)
             draw_pin_pad(ax, 24, "I", "M1−", side="T", fc="#CBD5E1", fs=4.5, dist=1.22, mirror=False)
-            draw_pin_pad(ax, 1, "G", "MR", side="B", fc="#FEF08A", fs=4.5, dist=1.22, mirror=False)
-            draw_pin_pad(ax, 1, "I", "ML", side="B", fc="#BAE6FD", fs=4.5, dist=1.22, mirror=False)
-            draw_pin_pad(ax, 1, "B", "TP3", side="B", fc="#FCA5A5", fs=4.4, dist=0.38, mirror=False)
-            draw_pin_pad(ax, 1, "C", "GND", side="B", fc="#CBD5E1", fs=4.4, dist=0.38, mirror=False)
+            draw_pin_pad(ax, 11, "A", "MR", side="R", fc="#FEF08A", fs=4.5, dist=1.46, mirror=False)
+            draw_pin_pad(ax, 13, "A", "ML", side="R", fc="#BAE6FD", fs=4.5, dist=1.46, mirror=False)
+            draw_pin_pad(ax, 19, "R", "+BAT", side="R", fc="#FCA5A5", fs=4.6, dist=1.42, mirror=False)
+            draw_pin_pad(ax, 21, "R", "GND1", side="R", fc="#CBD5E1", fs=4.6, dist=1.42, mirror=False)
+            draw_pin_pad(ax, 23, "R", "GND2", side="R", fc="#CBD5E1", fs=4.6, dist=1.42, mirror=False)
+            draw_pin_pad(ax, 1, "D", "TP3", side="B", fc="#FCA5A5", fs=4.3, dist=0.38, mirror=False)
+            draw_pin_pad(ax, 1, "E", "GND", side="B", fc="#CBD5E1", fs=4.3, dist=0.38, mirror=False)
 
-            callout_xy(ax, pcol_x("G", mirror=False), prow_y(1.2), -6.6, prow_y(3.5),
-                       "Синій клемник J_M2 (DT-166 / ВП301):\n01G=MR (жовт), 01I=ML (біл),\n01H пустий (переднє кермо F130)",
-                       ec="#1D4ED8", fc="#EFF6FF", fs=6.4)
-            callout_xy(ax, pcol_x("A", mirror=False) - 0.35, prow_y(7.5), -6.6, prow_y(9.8),
-                       "U5 MT3608 № 2 (05A..10E) + C6, C7:\nокрема шина +5V_CAM (5,00 В) іде\nна Ж12+Ж13 нижньої розетки XP2",
-                       ec="#0284C7", fc="#F0F9FF", fs=6.4)
-            callout_xy(ax, pcol_x("A", mirror=False) - 0.35, prow_y(17.5), -6.6, prow_y(16.2),
-                       "U4 MT3608 № 1 (15A..20E) + C1, C2:\nвиставити 5,00 В ± 0,05 В до\nстикування шлейфа XP1 з M2!",
-                       ec="#1D4ED8", fc="#EFF6FF", fs=6.4)
-            callout_xy(ax, pcol_x("G", mirror=False), prow_y(23.8), -6.6, prow_y(22.5),
-                       "Синій клемник J_M1 (DT-166 / ВП301):\n24G=M1+ (черв), 24I=M1− (чорн),\n24H пустий (задня тяга 260SC)",
-                       ec="#1D4ED8", fc="#EFF6FF", fs=6.4)
-            ax.set_xlim(-12.4, 22.3)
+            callout_xy(ax, pcol_x("A", mirror=False) - 0.35, prow_y(5.5), -6.6, prow_y(4.2),
+                       "U5 MT3608 № 2 (03A..08E) + C6, C7:\nокрема шина +5V_CAM (5,00 В) іде\nна Ж12+Ж13 нижньої розетки XP2",
+                       ec="#0284C7", fc="#F0F9FF", fs=6.3)
+            callout_xy(ax, pcol_x("A", mirror=False) - 0.35, prow_y(12.0), -6.6, prow_y(11.4),
+                       "Синій клемник J_M2 (11A..13B, вікна ліворуч):\n11A=MR (жовт), 13A=ML (біл), 12A пустий;\nвихід переднього керма F130 посередині",
+                       ec="#1D4ED8", fc="#EFF6FF", fs=6.3)
+            callout_xy(ax, pcol_x("A", mirror=False) - 0.35, prow_y(18.5), -6.6, prow_y(17.8),
+                       "U4 MT3608 № 1 (16A..21E) + C1, C2:\nвиставити 5,00 В ± 0,05 В до\nстикування шлейфа XP1 з M2!",
+                       ec="#1D4ED8", fc="#EFF6FF", fs=6.3)
+            callout_xy(ax, pcol_x("G", mirror=False), prow_y(23.8), -6.6, prow_y(23.0),
+                       "Задній край: J_M1 (24G=M1+, 24I=M1−)\nтяга 260SC + XS1 CHG (24M, 24N);\nправоруч — 3-конт. J_BAT (19Q..23R)",
+                       ec="#1D4ED8", fc="#EFF6FF", fs=6.3)
+            ax.set_xlim(-12.6, 22.8)
         else:
-            # --- BOTTOM SOLDER SIDE: Star GND (01F..23F), Solid XP2 (01J..02P), Power & Signal Jumpers ---
+            # --- BOTTOM SOLDER SIDE: Star GND (01F..23F), J_BAT 3P bridge, Solid XP2 (01J..02P), Power & Signal Jumpers ---
             draw_bus_trace(ax, [(23, "F"), (1, "F")], "#1E3A8A", lw=5.2, alpha=0.34, z=2.1, mirror=True)
             draw_bus_trace(ax, [(23, "F"), (1, "F")], "#1D4ED8", lw=2.1, alpha=0.95, z=2.3, mirror=True)
-            for rg in (22, 21, 20, 17, 15, 14, 13, 11, 10, 5, 3, 1):
+            for rg in (23, 22, 21, 16, 15, 14, 10, 8, 3, 1):
                 draw_pin_pad(ax, rg, "F", "", fc="#93C5FD", ec="#1E3A8A", z=3.2, mirror=True)
 
-            # GND ties to Star GND col F
-            draw_bus_trace(ax, [(22, "F"), (22, "M"), (24, "M")], "#1D4ED8", lw=1.7, ls="--", mirror=True)
-            draw_bus_trace(ax, [(22, "M"), (23, "O"), (23, "R")], "#1D4ED8", lw=1.9, mirror=True)
-            for r_tie, c_tie in [(21, "B"), (20, "E"), (15, "E"), (13, "B"), (11, "B"), (10, "E"), (5, "E"), (3, "B"),
-                                 (1, "C"), (17, "K"), (14, "I")]:
-                draw_bus_trace(ax, [(r_tie, c_tie), (r_tie, "F")], "#1D4ED8", lw=1.7, mirror=True)
-            draw_bus_trace(ax, [(9, "O"), (9, 15.6), (3, 15.6), (3, "Q")], "#1D4ED8", lw=1.8, mirror=True)
-            draw_bus_trace(ax, [(3, "Q"), (2, "P")], "#1D4ED8", lw=1.8, mirror=True)
+            # 3-pin J_BAT (19R=+BAT, 21R=GND1, 23R=GND2): explicit solder bridge 21R <-> 23R -> Star GND (23F)
+            draw_bus_trace(ax, [(21, "R"), (23, "R")], "#1E3A8A", lw=3.8, alpha=0.95, z=3.5, mirror=True)
+            draw_bus_trace(ax, [(23, "R"), (23, "M"), (23, "F")], "#1D4ED8", lw=2.2, mirror=True)
+            draw_bus_trace(ax, [(24, "M"), (23, "M")], "#1D4ED8", lw=1.7, ls="--", mirror=True)
+            draw_pin_pad(ax, 19, "R", "+BAT", side="R", auto_flip=False, fc="#FCA5A5", fs=4.5, dist=0.45, mirror=True)
+            draw_pin_pad(ax, 21, "R", "GND1", side="R", auto_flip=False, fc="#93C5FD", fs=4.5, dist=0.45, mirror=True)
+            draw_pin_pad(ax, 23, "R", "GND2", side="R", auto_flip=False, fc="#93C5FD", fs=4.5, dist=0.45, mirror=True)
+
+            # Other GND ties to Star GND col F (ensure U3 08O, XP1:1 03Q & XP2:1 02P all tie directly to Star GND!)
+            for r_tie, c_tie in [(22, "B"), (21, "E"), (16, "E"), (15, "D"), (10, "D"), (8, "E"), (3, "E"), (1, "B"),
+                                 (1, "E"), (15, "K"), (14, "I")]:
+                draw_bus_trace(ax, [(r_tie, c_tie), (r_tie, "F")], "#1D4ED8", lw=1.65, mirror=True)
+            draw_bus_trace(ax, [(8, "O"), (8, 15.6), (3, 15.6), (3, "Q")], "#1D4ED8", lw=1.8, mirror=True)
+            draw_bus_trace(ax, [(3, "Q"), (3, "P"), (3, "F")], "#1D4ED8", lw=1.9, mirror=True)
+            draw_bus_trace(ax, [(2, "P"), (3, "P")], "#1D4ED8", lw=1.9, mirror=True)
             draw_bus_trace(ax, [(1, "J"), (1, "F")], "#1D4ED8", lw=1.9, mirror=True)
 
-            # V_SYS (Red 22 AWG): 21R (+BAT) -> 20K (IN+) + 13K (VBUS); 19K (IN-) -> 15I (C3+), 10O (U3+), 20B (U4), 10B (U5)
-            draw_bus_trace(ax, [(21, "R"), (21, "K"), (20, "K")], "#DC2626", lw=2.3, mirror=True)
-            draw_bus_trace(ax, [(21, "K"), (21, 9.5), (13, 9.5), (13, "K")], "#DC2626", lw=1.5, ls="--", mirror=True)
-            draw_bus_trace(ax, [(19, "K"), (19, "I"), (15, "I")], "#DC2626", lw=2.3, mirror=True)
-            draw_bus_trace(ax, [(19, "K"), (12.4, "K"), (12.4, "O"), (10, "O")], "#DC2626", lw=2.2, mirror=True)
-            draw_bus_trace(ax, [(19, "I"), (20.6, "I"), (20.6, "B"), (20, "B"), (22, "B")], "#DC2626", lw=2.1, mirror=True)
-            draw_bus_trace(ax, [(20, "B"), (20, "A"), (10, "A"), (10, "B"), (12, "B")], "#DC2626", lw=1.9, ls="--", mirror=True)
+            # V_SYS (Red 22 AWG): 19R (+BAT) -> 18K (IN+) + 11K (VBUS); 17K (IN-) -> 15I (C3+), 09O (U3+), 21B (U4), 08B (U5)
+            draw_bus_trace(ax, [(19, "R"), (19, "K"), (18, "K")], "#DC2626", lw=2.3, mirror=True)
+            draw_bus_trace(ax, [(19, "K"), (19, 9.6), (11, 9.6), (11, "K")], "#DC2626", lw=1.5, ls="--", mirror=True)
+            draw_bus_trace(ax, [(17, "K"), (17, "I"), (15, "I")], "#DC2626", lw=2.3, mirror=True)
+            draw_bus_trace(ax, [(17, "K"), (10.5, "K"), (10.5, "O"), (9, "O")], "#DC2626", lw=2.2, mirror=True)
+            draw_bus_trace(ax, [(17, "I"), (21.5, "I"), (21.5, "B"), (21, "B"), (23, "B")], "#DC2626", lw=2.1, mirror=True)
+            draw_bus_trace(ax, [(21, "B"), (21, "C"), (8, "C"), (8, "B"), (9, "D")], "#DC2626", lw=1.9, ls="--", mirror=True)
 
-            # +5V_LOGIC (Orange): U4 OUT+ (15B -> 14B) -> XP1:16 (10R) -> XP2:11 (02K)
-            draw_bus_trace(ax, [(15, "B"), (14, "B"), (12.1, "B"), (12.1, 16.2), (10, 16.2), (10, "R")], "#EA580C", lw=2.0, mirror=True)
+            # +5V_LOGIC (Orange): U4 OUT+ (16B -> 14D) -> XP1:16 (10R) -> XP2:11 (02K)
+            draw_bus_trace(ax, [(16, "B"), (14, "D"), (12.2, "D"), (12.2, 16.2), (10, 16.2), (10, "R")], "#EA580C", lw=2.0, mirror=True)
             draw_bus_trace(ax, [(10, 16.2), (2.55, 16.2), (2.55, "K"), (2, "K")], "#EA580C", lw=1.8, mirror=True)
 
-            # +5V_CAM (Crimson): U5 OUT+ (05B -> 04B -> 01B TP3) -> parallel XP2:12 (01K) + XP2:13 (02J)
-            draw_bus_trace(ax, [(5, "B"), (4, "B"), (1, "B"), (1, "K")], "#BE123C", lw=2.1, mirror=True)
+            # +5V_CAM (Crimson): U5 OUT+ (03B -> 02B -> 01D TP3) -> parallel XP2:12 (01K) + XP2:13 (02J)
+            draw_bus_trace(ax, [(3, "B"), (2, "B"), (1, "D"), (1, "K")], "#BE123C", lw=2.1, mirror=True)
             draw_bus_trace(ax, [(1, "K"), (2, "J")], "#BE123C", lw=2.0, mirror=True)
 
-            # 4x PWM (XP1 08Q..06R -> U3 08O..05O)
+            # 4x PWM (XP1 08Q..06R -> U3 07O..04O)
             for (rx, cx), (ru, cu), cw in [
-                ((8, "Q"), (8, "O"), "#7C3AED"),
-                ((7, "R"), (7, "O"), "#D97706"),
-                ((7, "Q"), (6, "O"), "#475569"),
-                ((6, "R"), (5, "O"), "#0D9488"),
+                ((8, "Q"), (7, "O"), "#7C3AED"),
+                ((7, "R"), (6, "O"), "#D97706"),
+                ((7, "Q"), (5, "O"), "#475569"),
+                ((6, "R"), (4, "O"), "#0D9488"),
             ]:
                 draw_bus_trace(ax, [(rx, cx), (ru, cu)], cw, lw=1.6, mirror=True)
 
-            # I2C + ALE + +3V3 (INA226 18K..14K <-> XP1 10Q..08R <-> XP2 02L..01M)
-            draw_bus_trace(ax, [(18, "K"), (11.7, "K"), (11.7, "Q"), (10, "Q"), (2, "L")], "#9333EA", lw=1.6, ls="--", mirror=True)
-            draw_bus_trace(ax, [(16, "K"), (11.9, "K"), (11.9, "R"), (8, "R")], "#DB2777", lw=1.5, mirror=True)
-            draw_bus_trace(ax, [(15, "K"), (12.2, "K"), (12.2, 16.7), (9, "Q"), (1, "M")], "#0284C7", lw=1.6, mirror=True)
-            draw_bus_trace(ax, [(14, "K"), (12.5, "K"), (12.5, 17.3), (9, "R"), (2, "M")], "#16A34A", lw=1.6, mirror=True)
+            # I2C + ALE + +3V3 (INA226 16K..12K <-> XP1 10Q..08R <-> XP2 02L..01M)
+            draw_bus_trace(ax, [(16, "K"), (10.7, "K"), (10.7, "Q"), (10, "Q"), (2, "L")], "#9333EA", lw=1.6, ls="--", mirror=True)
+            draw_bus_trace(ax, [(14, "K"), (10.9, "K"), (10.9, "R"), (8, "R")], "#DB2777", lw=1.5, mirror=True)
+            draw_bus_trace(ax, [(13, "K"), (11.2, "K"), (11.2, 16.7), (9, "Q"), (1, "M")], "#0284C7", lw=1.6, mirror=True)
+            draw_bus_trace(ax, [(12, "K"), (11.5, "K"), (11.5, 17.3), (9, "R"), (2, "M")], "#16A34A", lw=1.6, mirror=True)
 
-            # Nose pass-through jumpers in top-left corner of Bottom view (XP1 rows 03..06 <-> XP2 01L..01P)
+            # Nose pass-through jumpers (XP1 rows 03..06 <-> XP2 01L..01P)
             for (r_s, c_s), (r_d, c_d), cw in [
                 ((3, "R"), (2, "N"), "#CA8A04"),
                 ((4, "Q"), (1, "L"), "#0D9488"),
@@ -3312,11 +3305,11 @@ def gen_poc_main_floor1_pinout():
             ]:
                 draw_bus_trace(ax, [(r_s, c_s), (r_d, c_d)], cw, lw=1.45, mirror=True)
 
-            # Motor outputs (col G -> J_M1 / J_M2)
-            draw_bus_trace(ax, [(10, "G"), (24, "G")], "#78350F", lw=2.2, mirror=True)
-            draw_bus_trace(ax, [(9, "G"), (9, "H"), (18, "H"), (18, "I"), (24, "I")], "#334155", lw=2.1, mirror=True)
-            draw_bus_trace(ax, [(5, "G"), (1, "G")], "#CA8A04", lw=2.1, mirror=True)
-            draw_bus_trace(ax, [(6, "G"), (6, "H"), (2.8, "H"), (2.8, "I"), (1, "I")], "#0284C7", lw=2.0, mirror=True)
+            # Motor outputs: U3 A1+/A2- (09G, 08G) -> J_M1 (24G, 24I) & U3 B1/B2 (04G, 05G) -> J_M2 (11A, 13A) without col F/G overlap!
+            draw_bus_trace(ax, [(9, "G"), (24, "G")], "#78350F", lw=2.2, mirror=True)
+            draw_bus_trace(ax, [(8, "G"), (8, "H"), (18, "H"), (18, "I"), (24, "I")], "#334155", lw=2.1, mirror=True)
+            draw_bus_trace(ax, [(4, "G"), (4, 6.55), (11, 6.55), (11, "A")], "#CA8A04", lw=2.1, mirror=True)
+            draw_bus_trace(ax, [(5, "G"), (5, 5.45), (13, 5.45), (13, "A")], "#0284C7", lw=2.1, mirror=True)
 
             # Key pad labels on XP2 & XP1 bottom
             for (rp, cp, plb, pfc, dy_d) in [
@@ -3332,17 +3325,17 @@ def gen_poc_main_floor1_pinout():
 
             callout_xy(ax, pcol_x("M", mirror=True), 26.2, 25.4, prow_y(3.6),
                        "XP2 (ZL231-14KG, кутова IDC 2×7):\nпаяється ЗНИЗУ плати M1 в 01J..02P;\nЖ1 черв. = 02P (1▲ GND), Ж14 = 01J (GND)",
-                       ec="#DC2626", fc="#FEF2F2", tc="#991B1B", fs=6.4)
-            callout_xy(ax, pcol_x("N", mirror=True), prow_y(4.5), 25.4, prow_y(9.8),
-                       "Транзит XP1 ↔ XP2 (правий передній кут):\nкороткі перемички AWG28 передають\nUART2, серво, фари, XSHUT та I²C у ніс",
-                       ec="#5B21B6", fc="#F5F3FF", fs=6.4)
-            callout_xy(ax, pcol_x("F", mirror=True), prow_y(14.5), 25.4, prow_y(16.0),
-                       "Шина Star GND (01F..23F знизу):\nсуцільна луджена жила 22 AWG між\nперетворювачами 5 В (A..E) та силовими G..R",
-                       ec="#1E3A8A", fc="#EFF6FF", fs=6.4)
+                       ec="#DC2626", fc="#FEF2F2", tc="#991B1B", fs=6.3)
+            callout_xy(ax, pcol_x("A", mirror=True), prow_y(11.0), 25.4, prow_y(10.0),
+                       "Лівий край J_M2 (11A=MR, 13A=ML):\nдві силові перемички 22 AWG від\nвиходів B1/B2 (04G, 05G) драйвера U3",
+                       ec="#CA8A04", fc="#FEFCE8", fs=6.3)
+            callout_xy(ax, pcol_x("F", mirror=True), prow_y(15.5), 25.4, prow_y(16.0),
+                       "Шина Star GND (01F..23F знизу):\nсуцільна луджена жила 22 AWG;\nна J_BAT перемичка 21R↔23R → 23F!",
+                       ec="#1E3A8A", fc="#EFF6FF", fs=6.3)
             callout_xy(ax, 19.22, 0.18, 25.4, prow_y(22.2),
                        "Кріплення знизу (кліренс ≥ 9 мм для XP2):\n4 × шпильки M2.5×40 потай у Lego +\nрифлені барила M2.5×4×3.5 і M2.5×3×3.5",
-                       ec="#A16207", fc="#FEFCE8", fs=6.4)
-            ax.set_xlim(-3.3, 31.4)
+                       ec="#A16207", fc="#FEFCE8", fs=6.3)
+            ax.set_xlim(-3.8, 31.4)
 
         ax.set_ylim(-3.8, 30.8)
         ax.set_aspect("equal")
@@ -3364,9 +3357,9 @@ def gen_poc_main_floor2_pinout():
 
     def render_side(ax, mirror: bool):
         title_top = (
-            "Б. ПЛАТА M2 ЗНИЗУ — БІК ПАЯННЯ ПЕРЕМЧОК (ДЗЕРКАЛЬНО: R → A)\n▲  УПЕРЕД: розведення ESP32 ↔ XP1 (03Q..10R) та OLED  ▲"
+            "Б. ВЕРХНІЙ ЯРУС (ПЛАТА M2) ЗНИЗУ — ПАЯННЯ ПЕРЕМИЧОК (ДЗЕРКАЛЬНО: R → A)\n▲  УПЕРЕД: розведення ESP32 ↔ XP1 (03Q..10R) та OLED  ▲"
             if mirror else
-            "А. ПЛАТА M2 ЗВЕРХУ — БІК КОМПОНЕНТІВ (КОЛОНКИ A → R)\n▲  УПЕРЕД: дисплей OLED 0,96\" (01A..11I) та колодка XP1  ▲"
+            "А. ВЕРХНІЙ ЯРУС (ПЛАТА M2) ЗВЕРХУ — КОМПОНЕНТИ (КОЛОНКИ A → R)\n▲  УПЕРЕД: OLED 0,96\" (01A..11I), XP1, без силових клемників  ▲"
         )
         draw_perfboard_grid_v(
             ax, 18, 24, title_top,
@@ -3558,17 +3551,17 @@ def gen_poc_main_floor2_pinout():
 
 
 def gen_poc_front_60x40_pinout():
-    """Generate two-sided 2x2 book-fold pinout for Front 60x40 mm Stack (Row 1: F1 Top/Bottom, Row 2: F2 Top/Bottom)."""
-    fig, ((ax_f1_top, ax_f1_bot), (ax_f2_top, ax_f2_bot)) = plt.subplots(
+    """Generate two-sided 2x2 book-fold pinout for Front 60x40 mm Stack (Row 1: Upper F2 Top/Bottom, Row 2: Lower F1 Top/Bottom)."""
+    fig, ((ax_f2_top, ax_f2_bot), (ax_f1_top, ax_f1_bot)) = plt.subplots(
         2, 2, figsize=(21.2, 20.6), dpi=300, gridspec_kw={"wspace": 0.03, "hspace": 0.08}
     )
 
-    # --- ROW 1: FRONT BOARD F1 (60x40 mm, 20x14 holes A..N, 01..20) ---
+    # --- ROW 2: LOWER FRONT BOARD F1 (60x40 mm, 20x14 holes A..N, 01..20) ---
     def render_f1(ax, mirror: bool):
         title_top = (
-            "Б. ПЛАТА F1 ЗНИЗУ — ПАЯННЯ І XP2_IN (ДЗЕРКАЛЬНО: N → A)\n▲  ПЕРЕДНІЙ БАМПЕР (шина Star GND_F у 04C..19C)  ▲"
+            "Г. НИЖНІЙ ЯРУС (F1) ЗНИЗУ — ПАЯННЯ І XP2_IN (ДЗЕРКАЛЬНО: N → A)\n▲  ПЕРЕДНІЙ БАМПЕР (шина Star GND_F у 04C..19C)  ▲"
             if mirror else
-            "А. ПЛАТА F1 ЗВЕРХУ — БІК КОМПОНЕНТІВ (КОЛОНКИ A → N)\n▲  ПЕРЕДНІЙ БАМПЕР (Плата F1: 60×40 мм, Ярус 1 носа)  ▲"
+            "В. НИЖНІЙ ЯРУС (F1) ЗВЕРХУ — СЕНСОРИ (КОЛОНКИ A → N)\n▲  ПЕРЕДНІЙ БАМПЕР (Плата F1: 60×40 мм, нижній ярус носа)  ▲"
         )
         bot_txt = (
             "▼  ЗНИЗУ ВПАЯНА XP2_IN (ZL231-14KG, 19D..20J, 1▲ = 19D)  ▼"
@@ -3622,7 +3615,7 @@ def gen_poc_front_60x40_pinout():
                        "ІЧ-датчик руху J_SR505 (07A..09B)\nта буфер C_F1 (100 мкФ у 16A+, 15A−)\nна шині +5V_LOGIC носового вузла",
                        ec="#CA8A04", fc="#FEFCE8", fs=6.2)
             callout_xy(ax, pcol_x("D", 14, mirror=False), prow_y(19.5, 20), -6.2, prow_y(16.8, 20),
-                       "Пунктир XP2_IN (19D..20J знизу F1)\nта верхня розетка XF1 (ZL231-10KG\nу 10M..14N для С-петлі до F2)",
+                       "Пунктир XP2_IN (19D..20J знизу F1)\nта верхня розетка XF1 (ZL231-10KG\nу 10M..14N для прямого шлейфа до F2)",
                        ec="#0284C7", fc="#F0F9FF", fs=6.2)
             ax.set_xlim(-11.8, 18.4)
         else:
@@ -3631,6 +3624,8 @@ def gen_poc_front_60x40_pinout():
             draw_bus_trace(ax, [(19, "C"), (4, "C")], "#1D4ED8", lw=2.0, alpha=0.95, ncols=14, nrows=20, mirror=True)
             draw_bus_trace(ax, [(19, "D"), (19, "C")], "#1D4ED8", lw=2.0, ncols=14, nrows=20, mirror=True)
             draw_bus_trace(ax, [(20, "J"), (20, "M"), (14, "N"), (10, "M")], "#1D4ED8", lw=1.8, ncols=14, nrows=20, mirror=True)
+            # GND bridge from XF1:1 (10M) to Star GND_F (10C) routed via row 9.4 clear of SERVO!
+            draw_bus_trace(ax, [(10, "M"), (9.4, "M"), (9.4, "C"), (10, "C")], "#1D4ED8", lw=1.9, ncols=14, nrows=20, mirror=True)
             draw_bus_trace(ax, [(15, "A"), (15, "C")], "#1D4ED8", lw=1.7, ncols=14, nrows=20, mirror=True)
             draw_bus_trace(ax, [(7, "A"), (7, "C")], "#1D4ED8", lw=1.7, ncols=14, nrows=20, mirror=True)
             draw_bus_trace(ax, [(4, "C"), (4, "F"), (1, "F")], "#1D4ED8", lw=1.8, ncols=14, nrows=20, mirror=True)
@@ -3653,7 +3648,7 @@ def gen_poc_front_60x40_pinout():
             draw_bus_trace(ax, [(8, "A"), (8, "D"), (18.2, "D"), (19, "F")], "#0D9488", lw=1.4, ncols=14, nrows=20, mirror=True)
             draw_bus_trace(ax, [(20, "H"), (7, "K")], "#CA8A04", lw=1.5, ncols=14, nrows=20, mirror=True)
             draw_bus_trace(ax, [(5, "K"), (3, "L")], "#CA8A04", lw=1.5, ncols=14, nrows=20, mirror=True)
-            draw_bus_trace(ax, [(19, "I"), (10, "I"), (10, "N")], "#6366F1", lw=1.6, ncols=14, nrows=20, mirror=True)
+            draw_bus_trace(ax, [(19, "I"), (10.55, "I"), (10.55, "N"), (10, "N")], "#6366F1", lw=1.6, ncols=14, nrows=20, mirror=True)
             draw_bus_trace(ax, [(19, "J"), (13, "J"), (13, "M")], "#EA580C", lw=1.7, ncols=14, nrows=20, mirror=True)
             draw_bus_trace(ax, [(20, "I"), (13.4, "I"), (13.4, "N"), (13, "N")], "#F97316", lw=1.7, ncols=14, nrows=20, mirror=True)
 
@@ -3682,12 +3677,12 @@ def gen_poc_front_60x40_pinout():
         ax.set_aspect("equal")
         ax.axis("off")
 
-    # --- ROW 2: FRONT BOARD F2 (60x40 mm, 20x14 holes A..N, 01..20 — Optical Camera & Servo Deck) ---
+    # --- ROW 1: UPPER FRONT BOARD F2 (60x40 mm, 20x14 holes A..N, 01..20 — Optical Camera & Servo Deck) ---
     def render_f2(ax, mirror: bool):
         title_top = (
-            "Г. ПЛАТА F2 ЗНИЗУ — ПАЯННЯ СОКЕТІВ КАМЕРИ (ДЗЕРКАЛЬНО: N → A)\n▲  ПЕРЕДНІЙ БАМПЕР (шини +5V_CAM, GND та захист R5, R6)  ▲"
+            "Б. ВЕРХНІЙ ЯРУС (F2) ЗНИЗУ — ПАЯННЯ СОКЕТІВ КАМЕРИ (ДЗЕРКАЛЬНО: N → A)\n▲  ПЕРЕДНІЙ БАМПЕР (шини +5V_CAM, GND та захист R5, R6)  ▲"
             if mirror else
-            "В. ПЛАТА F2 ЗВЕРХУ — БІК ОПТИКИ (КОЛОНКИ A → N)\n▲  ПЕРЕДНІЙ БАМПЕР (Плата F2: ESP32-CAM та серво SG90)  ▲"
+            "А. ВЕРХНІЙ ЯРУС (F2) ЗВЕРХУ — ОПТИКА (КОЛОНКИ A → N)\n▲  ПЕРЕДНІЙ БАМПЕР (Плата F2: ESP32-CAM та серво SG90, без клемників)  ▲"
         )
         draw_perfboard_grid_v(
             ax, 14, 20, title_top,
@@ -3786,7 +3781,7 @@ def gen_poc_front_60x40_pinout():
             draw_bus_trace(ax, [(12, "N"), (18.0, "N"), (18.0, "F"), (20, "F")], "#16A34A", lw=1.5, ls=":", ncols=14, nrows=20, mirror=True)
 
             callout_xy(ax, pcol_x("M", 14, mirror=True), prow_y(12.0, 20), 21.2, prow_y(4.5, 20),
-                       "С-петля XF1 (ZL231-10KG + AWP-10):\nобидві розетки стоять зверху в 10M..14N,\nтому контакти 1..10 збігаються 1-в-1!",
+                       "Бічний шлейф XF1 (ZL231-10KG + AWP-10):\nобидві вилки зверху в 10M..14N вікнами\nвправо, контакти 1..10 збігаються 1-в-1!",
                        ec="#0284C7", fc="#F0F9FF", fs=6.2)
             callout_xy(ax, pcol_x("B", 14, mirror=True), prow_y(15.0, 20), 21.2, prow_y(11.0, 20),
                        "Живлення +5V_CAM (14M → 15B → 15A):\nширока паяна перемичка 22 AWG просто\nна вивід 5V камери й плюсову ніжку C_CAM",
@@ -3800,10 +3795,10 @@ def gen_poc_front_60x40_pinout():
         ax.set_aspect("equal")
         ax.axis("off")
 
-    render_f1(ax_f1_top, mirror=False)
-    render_f1(ax_f1_bot, mirror=True)
     render_f2(ax_f2_top, mirror=False)
     render_f2(ax_f2_bot, mirror=True)
+    render_f1(ax_f1_top, mirror=False)
+    render_f1(ax_f1_bot, mirror=True)
 
     out = IMG_DIR / "cada-poc-front-60x40-pinout.png"
     fig.savefig(out, dpi=300, bbox_inches="tight", pad_inches=0.18, facecolor="#FFFFFF")
@@ -3819,7 +3814,6 @@ if __name__ == "__main__":
     gen_poc_bench_schematic()
     gen_poc_autonomous_schematic()
     gen_poc_bench_wiring()
-    gen_poc_autonomous_layout()
     gen_poc_chassis_stacks_overview()
     gen_poc_main_floor1_pinout()
     gen_poc_main_floor2_pinout()

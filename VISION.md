@@ -74,7 +74,7 @@
 * [`docs/adr/README.md`](docs/adr/README.md) — реєстр архітектурних рішень (ADR-001..ADR-005) зі схемами та діаграмами.
 * [`docs/stock-chassis.md`](docs/stock-chassis.md) — інженерне обстеження штатної електроніки шасі SY-C51001R-DL та пускових струмів двигунів 260SC і F130.
 * [`docs/hardware.md`](docs/hardware.md) — апаратна специфікація шасі, двостекової надбудови M2,5 + IDC та розподіл адрес шини I²C.
-* [`docs/wiring-and-layout-poc.md`](docs/wiring-and-layout-poc.md) — схеми настільного стенда PoC-1, автономного макета PoC-2 та двостекової бортової розпіновки.
+* [`docs/wiring-and-layout-poc.md`](docs/wiring-and-layout-poc.md) — схеми настільного стенда PoC-1, автономного живлення та двостекової бортової розпіновки.
 * [`docs/wiring-and-layout.md`](docs/wiring-and-layout.md) — принципові електричні та двосторонні монтажні схеми обох стеків і передпусковий контроль мультиметром.
 * [`docs/wireless-docking.md`](docs/wireless-docking.md) — проєктування безконтактної індуктивної док-станції для збірки 3S Ni-MH.
 * [`docs/glossary.md`](docs/glossary.md) — словник скорочень, англомовних термінів і літерних позиційних позначень на схемах.
