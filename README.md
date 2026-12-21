@@ -95,6 +95,7 @@ cd android
 * [`docs/system-architecture-spec.md`](docs/system-architecture-spec.md) — System Architecture Specification (System, HW і SW Spec по прийнятих і перевірених рішеннях).
 * [`docs/adr/README.md`](docs/adr/README.md) — реєстр атомарних архітектурних рішень (`ADR-001..ADR-009`).
 * [`ROADMAP.md`](ROADMAP.md) — актуальний поетапний план робіт і чеклист приймальних випробувань.
+* [`docs/aspice-development-guide.md`](docs/aspice-development-guide.md) — прикладний гід із розробки за V-моделлю ASPICE на прикладі CaDA Rover (послідовність робіт, віхи M0..M5, плюси та мінуси).
 * [`docs/protocol-and-cada-ctl.md`](docs/protocol-and-cada-ctl.md) — побайтова специфікація протоколу Wi-Fi UDP та довідник консольного пульта `cada_ctl`.
 * [`docs/stock-chassis.md`](docs/stock-chassis.md) — інженерне обстеження штатної плати приймача SY-C51001R-DL (2,4 ГГц), розводки тумблера живлення SPDT і пускових струмів двигунів 260SC та F130.
 * [`docs/hardware.md`](docs/hardware.md) — апаратна специфікація донорського шасі, двостекової механічної надбудови на стійках M2,5 і шлейфах IDC та розподілу адрес двопровідної послідовної шини обміну даними (англ. *Inter-Integrated Circuit*, I²C).
