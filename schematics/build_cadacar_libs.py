@@ -398,20 +398,41 @@ def write_footprint(
     gap_mm: float = 0.0,
     color: tuple[float, float, float, float] = (0.15, 0.25, 0.45, 1.0),
     silk_extra: list[str] | None = None,
+    fab_extra: list[str] | None = None,
     ref_pos: tuple[float, float] | None = None,
     val_pos: tuple[float, float] | None = None,
+    ref_size: float | None = None,
+    val_size: float | None = None,
+    show_b_fab_text: bool = True,
     descr: str = "",
 ) -> None:
-    """Write a KiCad 11 .kicad_mod footprint with closed F.Fab outline and Extruded 3D Body.
+    """Write a KiCad 11 .kicad_mod footprint with detailed F.Fab & mirrored B.Fab outlines + Extruded 3D Body.
 
     pads tuple: (pad_num, x_mm, y_mm, shape['rect'|'circle'|'oval'], size_mm, drill_mm)
     Use pad_num="" for unnumbered mechanical socket holes (e.g. unused ESP32 pins).
     """
     x0, y0, x1, y1 = fab_rect
-    rx, ry = ref_pos if ref_pos else ((x0 + x1) / 2.0, y0 - 1.2)
-    vx, vy = val_pos if val_pos else ((x0 + x1) / 2.0, y1 + 1.2)
-    # Courtyard: snug inside pads/body (avoid false courtyard overlaps on dense 2.54 mm perfboard)
-    cx0, cy0, cx1, cy1 = (x0 + 0.05, y0 + 0.05, x1 - 0.05, y1 - 0.05) if (x1 - x0) > 1.0 else (x0, y0, x1, y1)
+    w_box = x1 - x0
+    h_box = y1 - y0
+    cx = (x0 + x1) / 2.0
+    cy = (y0 + y1) / 2.0
+    # Place Reference inside body for multi-hole modules (or just above for small passives)
+    if ref_pos:
+        rx, ry = ref_pos
+    elif w_box >= 5.0 and h_box >= 4.0:
+        rx, ry = cx, cy - min(1.2, h_box * 0.18)
+    else:
+        rx, ry = cx, y0 - 0.9
+    if val_pos:
+        vx, vy = val_pos
+    elif w_box >= 5.0 and h_box >= 4.0:
+        vx, vy = cx, cy + min(1.2, h_box * 0.18)
+    else:
+        vx, vy = cx, y1 + 0.9
+
+    ref_sz = ref_size if ref_size is not None else (1.15 if (w_box >= 8.0 and h_box >= 8.0) else 0.85)
+    val_sz = val_size if val_size is not None else (0.95 if (w_box >= 10.0 and h_box >= 8.0) else 0.72)
+    cx0, cy0, cx1, cy1 = (x0 + 0.05, y0 + 0.05, x1 - 0.05, y1 - 0.05) if w_box > 1.0 else (x0, y0, x1, y1)
 
     lines = [
         f'(footprint "{name}"',
@@ -420,13 +441,27 @@ def write_footprint(
         '  (generator_version "11.0")',
         '  (layer "F.Cu")',
         f'  (descr "{descr or name}")',
-        f'  (property "Reference" "{ref}" (at {rx:.3f} {ry:.3f} 0) (layer "F.Fab") (effects (font (size 0.9 0.9) (thickness 0.15))))',
-        f'  (property "Value" "{name}" (at {vx:.3f} {vy:.3f} 0) (layer "F.Fab") (effects (font (size 0.85 0.85) (thickness 0.15))))',
-        f'  (fp_rect (start {x0:.3f} {y0:.3f}) (end {x1:.3f} {y1:.3f}) (stroke (width 0.12) (type solid)) (fill none) (layer "F.Fab"))',
-        f'  (fp_rect (start {cx0:.3f} {cy0:.3f}) (end {cx1:.3f} {cy1:.3f}) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd"))',
+        f'  (property "Reference" "{ref}" (at {rx:.3f} {ry:.3f} 0) (layer "F.Fab") (effects (font (size {ref_sz:.2f} {ref_sz:.2f}) (thickness 0.16))))',
+        f'  (property "Value" "{name}" (at {vx:.3f} {vy:.3f} 0) (layer "F.Fab") (effects (font (size {val_sz:.2f} {val_sz:.2f}) (thickness 0.14))))',
+        # Front component outline (solid) + Back solder-side ghost outline (dashed on B.Fab so bottom-mirrored.svg shows every module!)
+        f'  (fp_rect (start {x0:.3f} {y0:.3f}) (end {x1:.3f} {y1:.3f}) (stroke (width 0.18) (type solid)) (fill none) (layer "F.Fab"))',
+        f'  (fp_rect (start {x0:.3f} {y0:.3f}) (end {x1:.3f} {y1:.3f}) (stroke (width 0.12) (type dash)) (fill none) (layer "B.Fab"))',
     ]
+    if show_b_fab_text:
+        # Mirrored Reference & Value on B.Fab so bottom-mirrored.svg (exported with --mirror) reads left-to-right cleanly!
+        lines.append(
+            f'  (fp_text user "${{REFERENCE}}" (at {rx:.3f} {ry:.3f} 0) (layer "B.Fab") (effects (font (size {ref_sz:.2f} {ref_sz:.2f}) (thickness 0.16)) (justify mirror)))'
+        )
+        lines.append(
+            f'  (fp_text user "${{VALUE}}" (at {vx:.3f} {vy:.3f} 0) (layer "B.Fab") (effects (font (size {val_sz:.2f} {val_sz:.2f}) (thickness 0.14)) (justify mirror)))'
+        )
+    lines.append(
+        f'  (fp_rect (start {cx0:.3f} {cy0:.3f}) (end {cx1:.3f} {cy1:.3f}) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd"))'
+    )
     if silk_extra:
         lines.extend(f"  {s}" for s in silk_extra)
+    if fab_extra:
+        lines.extend(f"  {s}" for s in fab_extra)
 
     for pnum, px, py, shape, sz, drill in pads:
         if pnum == "NP":
@@ -472,6 +507,14 @@ def build_footprint_library() -> None:
             ("3", 0.0, 4 * P, "circle", 1.8, 1.1),
         ],
         height_mm=10.2, gap_mm=0.0, color=(0.12, 0.36, 0.85, 1.0),
+        fab_extra=[
+            '(fp_line (start -3.2 2.54) (end 2.0 2.54) (stroke (width 0.14) (type solid)) (layer "F.Fab"))',
+            '(fp_line (start -3.2 7.62) (end 2.0 7.62) (stroke (width 0.14) (type solid)) (layer "F.Fab"))',
+            '(fp_line (start 1.8 -1.3) (end 1.8 11.46) (stroke (width 0.35) (type solid)) (layer "F.Fab"))',
+            '(fp_circle (center -1.8 0.0) (end -1.0 0.0) (stroke (width 0.12) (type solid)) (fill none) (layer "F.Fab"))',
+            '(fp_circle (center -1.8 5.08) (end -1.0 5.08) (stroke (width 0.12) (type solid)) (fill none) (layer "F.Fab"))',
+            '(fp_circle (center -1.8 10.16) (end -1.0 10.16) (stroke (width 0.12) (type solid)) (fill none) (layer "F.Fab"))',
+        ],
         descr="3-pin 5.0 mm blue PCB screw terminal DG301-5.0-3P12 (starboard edge, wire mouth +X)",
     )
 
@@ -484,6 +527,12 @@ def build_footprint_library() -> None:
             ("2", 0.0, 2 * P, "circle", 1.8, 1.1),
         ],
         height_mm=10.2, gap_mm=0.0, color=(0.12, 0.36, 0.85, 1.0),
+        fab_extra=[
+            '(fp_line (start -2.0 2.54) (end 3.2 2.54) (stroke (width 0.14) (type solid)) (layer "F.Fab"))',
+            '(fp_line (start -1.8 -2.0) (end -1.8 7.08) (stroke (width 0.35) (type solid)) (layer "F.Fab"))',
+            '(fp_circle (center 1.8 0.0) (end 2.6 0.0) (stroke (width 0.12) (type solid)) (fill none) (layer "F.Fab"))',
+            '(fp_circle (center 1.8 5.08) (end 2.6 5.08) (stroke (width 0.12) (type solid)) (fill none) (layer "F.Fab"))',
+        ],
         descr="2-pin 5.0 mm blue PCB screw terminal DT-166-5.0-2P (port edge, wire mouth -X)",
     )
 
@@ -496,6 +545,14 @@ def build_footprint_library() -> None:
             ("2", 2 * P, 0.0, "circle", 1.8, 1.1),
         ],
         height_mm=10.2, gap_mm=0.0, color=(0.12, 0.36, 0.85, 1.0),
+        ref_pos=(2.54, -4.1),
+        val_pos=(2.54, 3.1),
+        fab_extra=[
+            '(fp_line (start 2.54 -3.2) (end 2.54 2.0) (stroke (width 0.14) (type solid)) (layer "F.Fab"))',
+            '(fp_line (start -2.0 1.8) (end 7.08 1.8) (stroke (width 0.35) (type solid)) (layer "F.Fab"))',
+            '(fp_circle (center 0.0 -1.8) (end 0.8 -1.8) (stroke (width 0.12) (type solid)) (fill none) (layer "F.Fab"))',
+            '(fp_circle (center 5.08 -1.8) (end 5.88 -1.8) (stroke (width 0.12) (type solid)) (fill none) (layer "F.Fab"))',
+        ],
         descr="2-pin 5.0 mm blue PCB screw terminal DT-166-5.0-2P (rear edge, wire mouth +Y)",
     )
 
@@ -508,6 +565,14 @@ def build_footprint_library() -> None:
             ("1", 2 * P, 0.0, "rect", 1.8, 1.1),
         ],
         height_mm=10.2, gap_mm=0.0, color=(0.10, 0.58, 0.28, 1.0),
+        ref_pos=(2.54, -4.1),
+        val_pos=(2.54, 3.1),
+        fab_extra=[
+            '(fp_line (start 2.54 -3.2) (end 2.54 2.0) (stroke (width 0.14) (type solid)) (layer "F.Fab"))',
+            '(fp_line (start -2.0 1.8) (end 7.08 1.8) (stroke (width 0.35) (type solid)) (layer "F.Fab"))',
+            '(fp_circle (center 0.0 -1.8) (end 0.8 -1.8) (stroke (width 0.12) (type solid)) (fill none) (layer "F.Fab"))',
+            '(fp_circle (center 5.08 -1.8) (end 5.88 -1.8) (stroke (width 0.12) (type solid)) (fill none) (layer "F.Fab"))',
+        ],
         descr="2-pin 5.0 mm green PCB screw terminal XS2 J_WPT (rear edge, pin 2=GND left, pin 1=+ right)",
     )
 
@@ -545,6 +610,9 @@ def build_footprint_library() -> None:
         (-1.1, -1.3, 10.5, 7 * P + 1.3),
         xp1_pads,
         height_mm=9.0, gap_mm=0.0, color=(0.14, 0.16, 0.20, 1.0),
+        ref_pos=(1.27, -2.2),
+        val_pos=(1.27, 7 * P + 2.3),
+        val_size=0.75,
         descr="Right-angle shrouded IDC 2x8 box header ZL231-16KG (mouth +X, pin 1 at 03Q)",
     )
 
@@ -597,6 +665,9 @@ def build_footprint_library() -> None:
         (-1.2, -4.5, 11.2, 4 * P + 4.5),
         xf1_pads,
         height_mm=9.0, gap_mm=0.0, color=(0.14, 0.16, 0.20, 1.0),
+        ref_pos=(1.27, -5.4),
+        val_pos=(1.27, 4 * P + 5.5),
+        val_size=0.75,
         descr="Right-angle shrouded IDC 2x5 box header ZL231-10KG (mouth +X, pin 1 at 10M)",
     )
 
@@ -724,6 +795,12 @@ def build_footprint_library() -> None:
         (-1.1, -1.1, 14 * P + 4.5, 10 * P + 1.1),
         esp_pads,
         height_mm=13.5, gap_mm=8.5, color=(0.14, 0.16, 0.20, 1.0),
+        fab_extra=[
+            '(fp_rect (start -1.1 7.0) (end 4.5 18.4) (stroke (width 0.16) (type solid)) (fill none) (layer "F.Fab"))',
+            '(fp_text user "USB-C" (at 1.7 12.7 90) (layer "F.Fab") (effects (font (size 1.0 1.0) (thickness 0.15))))',
+            '(fp_rect (start 34.5 2.0) (end 40.0 23.4) (stroke (width 0.16) (type dash)) (fill none) (layer "F.Fab"))',
+            '(fp_text user "ANT 2.4G" (at 37.2 12.7 90) (layer "F.Fab") (effects (font (size 0.9 0.9) (thickness 0.14))))',
+        ],
         descr="ESP32-DOWD-V3 30-pin transverse socket (13C..23Q, 25.4 mm row spacing, USB-C left, antenna right)",
     )
 
@@ -754,6 +831,12 @@ def build_footprint_library() -> None:
             ("4", 3 * P, 0.0, "circle", 1.6, 0.95),
         ],
         height_mm=11.5, gap_mm=8.5, color=(0.08, 0.10, 0.14, 1.0),
+        fab_extra=[
+            '(fp_rect (start -4.5 3.5) (end 14.5 18.5) (stroke (width 0.16) (type solid)) (fill none) (layer "F.Fab"))',
+            '(fp_text user "OLED 128x64" (at 5.0 11.0 0) (layer "F.Fab") (effects (font (size 1.1 1.1) (thickness 0.16))))',
+        ],
+        ref_pos=(5.0, 7.5),
+        val_pos=(5.0, 14.5),
         descr="OLED 0.96 inch SSD1306 I2C V2 (GND-VCC-SCL-SDA at 02C..02F, body 01A..11I)",
     )
 
@@ -832,6 +915,7 @@ def build_footprint_library() -> None:
         (-1.15, -0.9, 1.15, 3.4),
         [("1", 0.0, 0.0, "rect", 1.6, 0.90), ("2", 0.0, P, "circle", 1.6, 0.90)],
         height_mm=12.5, gap_mm=0.0, color=(0.10, 0.14, 0.24, 1.0),
+        val_size=0.56,
         descr="Radial electrolytic capacitor on 2.54 mm pitch (pin 1 + at origin, pin 2 - one row down)",
     )
     write_footprint(
@@ -839,6 +923,8 @@ def build_footprint_library() -> None:
         (-1.10, -0.9, 1.10, 3.44),
         [("1", 0.0, 0.0, "circle", 1.5, 0.85), ("2", 0.0, P, "circle", 1.5, 0.85)],
         height_mm=5.0, gap_mm=0.0, color=(0.82, 0.62, 0.18, 1.0),
+        val_size=0.56,
+        val_pos=(0.45, 4.35),
         descr="Ceramic 100 nF capacitor on 2.54 mm pitch",
     )
     write_footprint(
@@ -888,6 +974,7 @@ def build_footprint_library() -> None:
         (-1.7, -1.7, 1.7, 1.7),
         [("NP", 0.0, 0.0, "circle", 2.7, 2.7)],
         height_mm=4.0, gap_mm=0.0, color=(0.82, 0.68, 0.18, 1.0),
+        show_b_fab_text=False,
         descr="Corner M2.5 mounting hole (2.7 mm drill + brass knurled sleeve visual)",
     )
 

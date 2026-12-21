@@ -488,7 +488,7 @@
       {
         "filename": "cada-poc-bench-schematic.kicad_sch",
         "name": "",
-        "uuid": "d62db8c4-1182-440f-a3e2-302f8a571a5c"
+        "uuid": "9fe40bc7-ca2c-4589-b131-0615d12bd609"
       }
     ],
     "used_designators": "",
@@ -496,7 +496,7 @@
   },
   "sheets": [
     [
-      "d62db8c4-1182-440f-a3e2-302f8a571a5c",
+      "9fe40bc7-ca2c-4589-b131-0615d12bd609",
       ""
     ]
   ],

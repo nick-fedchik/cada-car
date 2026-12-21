@@ -17,6 +17,7 @@ from typing import Iterable
 from kipy import KiCad, board_types
 from kipy.annotation import AnnotationMatchMode, ForwardAnnotationSettings
 from kipy.board_types import (
+    BoardCircle,
     BoardItem,
     BoardLayer,
     BoardRectangle,
@@ -357,27 +358,48 @@ class PerfboardBuilder:
         rect.attributes.stroke.width = from_mm(0.15)
         items.append(rect)
 
-        # Column letters A..R / A..N & row numbers 01..24 on F.Fab & B.Fab (mirrored on B.Fab)
-        # Exported cleanly by export_views.py with 0 silkscreen DRC warnings!
-        y_top_lbl = self.y_min + 1.55
-        y_bot_lbl = self.y_max - 1.55
+        # Column letters A..R / A..N & row numbers 01..24 placed cleanly OUTSIDE Edge.Cuts on F.Fab & B.Fab
+        # so edge-mounted terminal blocks (J1/J2/J3/XS1/XS2) and IDC headers (XP1/XP2) never obscure coordinates!
+        last_col = COL_LETTERS[self.ncols - 1]
+        y_top_lbl = self.y_min - 1.35
+        y_bot_lbl = self.y_max + 1.35
         for ci in range(self.ncols):
             ch = COL_LETTERS[ci]
             x = self.col_a_x + ci * P
-            items.append(self._make_text(ch, x, y_top_lbl, BoardLayer.BL_F_Fab, 0.85, mirrored=False))
-            items.append(self._make_text(ch, x, y_bot_lbl, BoardLayer.BL_F_Fab, 0.85, mirrored=False))
-            items.append(self._make_text(ch, x, y_top_lbl, BoardLayer.BL_B_Fab, 0.85, mirrored=True))
-            items.append(self._make_text(ch, x, y_bot_lbl, BoardLayer.BL_B_Fab, 0.85, mirrored=True))
+            items.append(self._make_text(ch, x, y_top_lbl, BoardLayer.BL_F_Fab, 1.05, mirrored=False))
+            items.append(self._make_text(ch, x, y_bot_lbl, BoardLayer.BL_F_Fab, 1.05, mirrored=False))
+            items.append(self._make_text(ch, x, y_top_lbl, BoardLayer.BL_B_Fab, 1.05, mirrored=True))
+            items.append(self._make_text(ch, x, y_bot_lbl, BoardLayer.BL_B_Fab, 1.05, mirrored=True))
 
-        x_l_lbl = self.x_min + 1.35
-        x_r_lbl = self.x_max - 1.35
+        x_l_lbl = self.x_min - 1.55
+        x_r_lbl = self.x_max + 1.55
         for r in range(1, self.nrows + 1):
             y = self.row_1_y + (r - 1) * P
             lbl = f"{r:02d}"
-            items.append(self._make_text(lbl, x_l_lbl, y, BoardLayer.BL_F_Fab, 0.82, mirrored=False))
-            items.append(self._make_text(lbl, x_r_lbl, y, BoardLayer.BL_F_Fab, 0.82, mirrored=False))
-            items.append(self._make_text(lbl, x_l_lbl, y, BoardLayer.BL_B_Fab, 0.82, mirrored=True))
-            items.append(self._make_text(lbl, x_r_lbl, y, BoardLayer.BL_B_Fab, 0.82, mirrored=True))
+            items.append(self._make_text(lbl, x_l_lbl, y, BoardLayer.BL_F_Fab, 1.00, mirrored=False))
+            items.append(self._make_text(lbl, x_r_lbl, y, BoardLayer.BL_F_Fab, 1.00, mirrored=False))
+            items.append(self._make_text(lbl, x_l_lbl, y, BoardLayer.BL_B_Fab, 1.00, mirrored=True))
+            items.append(self._make_text(lbl, x_r_lbl, y, BoardLayer.BL_B_Fab, 1.00, mirrored=True))
+
+        # Full 2.54 mm FR4 perfboard hole matrix on both F.Fab and B.Fab so every (row, col) hole is visually anchored
+        for ci in range(self.ncols):
+            hx = self.col_a_x + ci * P
+            for r in range(1, self.nrows + 1):
+                hy = self.row_1_y + (r - 1) * P
+                for lyr in (BoardLayer.BL_F_Fab, BoardLayer.BL_B_Fab):
+                    c = BoardCircle()
+                    c.center = Vector2.from_xy_mm(hx, hy)
+                    c.radius_point = Vector2.from_xy_mm(hx + 0.38, hy)
+                    c.layer = lyr
+                    c.attributes.stroke.width = from_mm(0.05)
+                    items.append(c)
+
+        # Clear side & front/rear orientation banners placed safely beyond XP2/XP2_IN shrouded header overhangs
+        xc = (self.x_min + self.x_max) / 2.0
+        items.append(self._make_text(f"TOP (A -> {last_col})  |  FRONT", xc, self.y_min - 5.8, BoardLayer.BL_F_Fab, 1.40, mirrored=False))
+        items.append(self._make_text(f"BOTTOM MIRRORED ({last_col} -> A)  |  FRONT", xc, self.y_min - 5.8, BoardLayer.BL_B_Fab, 1.35, mirrored=True))
+        items.append(self._make_text("REAR", xc, self.y_max + 5.8, BoardLayer.BL_F_Fab, 1.30, mirrored=False))
+        items.append(self._make_text("REAR", xc, self.y_max + 5.8, BoardLayer.BL_B_Fab, 1.30, mirrored=True))
 
         self.board.create_items(items)
 
@@ -1484,7 +1506,7 @@ def gen_front_f1_project(kicad: KiCad) -> None:
     sb.stub_label(r4, "1", "HL1_CTRL", dx_mm=-5.08)
     p_r4_2 = sb.pin(r4, "2")
     hl1 = sb.place("Device:LED", "HL1", "HL1-L", 154.94, 134.62, fp="CadaCar:LED_5mm_P2.54", ori=SSO.SSO_180)
-    hl2 = sb.place("Device:LED", "HL2", "HL1-R", 154.94, 149.86, fp="CadaCar:LED_5mm_P2.54", ori=SSO.SSO_180)
+    hl2 = sb.place("Device:LED", "HL2", "HL2-R", 154.94, 149.86, fp="CadaCar:LED_5mm_P2.54", ori=SSO.SSO_180)
     jx = p_r4_2.x + from_mm(5.08)
     sb.wire(p_r4_2, Vector2.from_xy(jx, p_r4_2.y))
     sb.junction(Vector2.from_xy(jx, p_r4_2.y))

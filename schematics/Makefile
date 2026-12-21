@@ -33,6 +33,13 @@ verify:
 	@set -e; \
 	for p in $(PROJECTS); do \
 		echo "=== [kicad-11] Verifying & exporting $$p ==="; \
+		$(KIPY_PYTHON) $(EXPORT_VIEWS) "$$p" --out-dir "$(OUT_DIR)/$$p" --cli "$(KICAD11_CLI)" --skip-3d; \
+	done
+
+verify-3d:
+	@set -e; \
+	for p in $(PROJECTS); do \
+		echo "=== [kicad-11] Verifying & exporting (with 3D) $$p ==="; \
 		$(KIPY_PYTHON) $(EXPORT_VIEWS) "$$p" --out-dir "$(OUT_DIR)/$$p" --cli "$(KICAD11_CLI)"; \
 	done
 

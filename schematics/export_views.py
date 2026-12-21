@@ -4,12 +4,58 @@
 from __future__ import annotations
 
 import argparse
+import re
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 DEFAULT_CLI = "/home/mfedchyk/.local/bin/kicad11-cli"
+
+
+def normalize_svg_for_web(svg_path: Path, target_width_px: int = 1000, pad_mm: float = 2.5) -> None:
+    """Make KiCad-exported SVG large, scalable, and crisp on both light and dark themes.
+
+    KiCad's --fit-page-to-board emits physical width='54mm' (~204 px in browsers) with a transparent
+    background. This keeps exact vector geometry while setting responsive pixel dimensions, adding
+    clean padding around the board, and inserting a white background rect.
+    """
+    if not svg_path.is_file():
+        return
+    txt = svg_path.read_text(encoding="utf-8")
+    m = re.search(
+        r'width="[^"]+"\s+height="[^"]+"\s+viewBox="([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)"',
+        txt,
+    )
+    if not m:
+        return
+    vx, vy, vw, vh = (float(m.group(i)) for i in range(1, 5))
+    nx = vx - pad_mm
+    ny = vy - pad_mm
+    nw = vw + 2.0 * pad_mm
+    nh = vh + 2.0 * pad_mm
+    target_height_px = max(200, int(round(target_width_px * (nh / nw))))
+    new_hdr = (
+        f'width="{target_width_px}" height="{target_height_px}" '
+        f'viewBox="{nx:.4f} {ny:.4f} {nw:.4f} {nh:.4f}"'
+    )
+    txt = txt[: m.start()] + new_hdr + txt[m.end() :]
+    bg_rect = (
+        f'\n<rect x="{nx:.4f}" y="{ny:.4f}" width="{nw:.4f}" height="{nh:.4f}" '
+        f'fill="#FFFFFF" stroke="none"/>\n'
+    )
+    # Insert white background right after </desc> (or opening <svg ...>)
+    desc_end = txt.find("</desc>")
+    if desc_end != -1:
+        ins = desc_end + len("</desc>")
+        txt = txt[:ins] + bg_rect + txt[ins:]
+    else:
+        svg_end = txt.find(">", txt.find("<svg"))
+        if svg_end != -1:
+            txt = txt[: svg_end + 1] + bg_rect + txt[svg_end + 1 :]
+    # Boost contrast of KiCad's pale grey F.Fab (#AFAFAF) to crisp slate (#334155) for top.svg readability
+    txt = txt.replace("#AFAFAF", "#334155").replace("#afafaf", "#334155")
+    svg_path.write_text(txt, encoding="utf-8")
 
 
 def resolve_cli(cli_arg: str) -> str:
@@ -108,6 +154,9 @@ def main() -> None:
         sch_svg_dir.mkdir(parents=True, exist_ok=True)
         if not run_step([cli, "sch", "export", "svg", "-o", str(sch_svg_dir), str(sch)], "Schematic SVG"):
             failures.append("Schematic SVG")
+        else:
+            for sfile in sch_svg_dir.glob("*.svg"):
+                normalize_svg_for_web(sfile, target_width_px=1200, pad_mm=0.0)
         if not run_step(
             [cli, "sch", "export", "pdf", "-o", str(out_dir / f"{stem}-schematic.pdf"), str(sch)],
             "Schematic PDF",
@@ -125,6 +174,7 @@ def main() -> None:
         if not run_step(drc_cmd, "PCB DRC", report_path=drc_rpt):
             failures.append("PCB DRC")
 
+        top_svg = out_dir / f"{stem}-top.svg"
         if not run_step(
             [
                 cli,
@@ -133,15 +183,24 @@ def main() -> None:
                 "svg",
                 "--mode-single",
                 "--fit-page-to-board",
+                "--exclude-drawing-sheet",
+                "--sketch-pads-on-fab-layers",
+                "--sketch-pad-numbers",
+                "--drill-shape-opt",
+                "2",
                 "--layers",
                 "F.Cu,F.SilkS,F.Fab,Edge.Cuts",
                 "-o",
-                str(out_dir / f"{stem}-top.svg"),
+                str(top_svg),
                 str(pcb),
             ],
             "PCB Top SVG",
         ):
             failures.append("PCB Top SVG")
+        else:
+            normalize_svg_for_web(top_svg, target_width_px=1000, pad_mm=7.5)
+
+        bot_svg = out_dir / f"{stem}-bottom-mirrored.svg"
         if not run_step(
             [
                 cli,
@@ -151,15 +210,22 @@ def main() -> None:
                 "--mode-single",
                 "--mirror",
                 "--fit-page-to-board",
+                "--exclude-drawing-sheet",
+                "--sketch-pads-on-fab-layers",
+                "--sketch-pad-numbers",
+                "--drill-shape-opt",
+                "2",
                 "--layers",
                 "B.Cu,B.SilkS,B.Fab,Edge.Cuts",
                 "-o",
-                str(out_dir / f"{stem}-bottom-mirrored.svg"),
+                str(bot_svg),
                 str(pcb),
             ],
             "PCB Bottom Mirrored SVG",
         ):
             failures.append("PCB Bottom Mirrored SVG")
+        else:
+            normalize_svg_for_web(bot_svg, target_width_px=1000, pad_mm=7.5)
         if not args.skip_3d:
             if not run_step(
                 [
