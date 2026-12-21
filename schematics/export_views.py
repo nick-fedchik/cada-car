@@ -13,12 +13,19 @@ from pathlib import Path
 DEFAULT_CLI = "/home/mfedchyk/.local/bin/kicad11-cli"
 
 
-def normalize_svg_for_web(svg_path: Path, target_width_px: int = 1000, pad_mm: float = 2.5) -> None:
-    """Make KiCad-exported SVG large, scalable, and crisp on both light and dark themes.
+def normalize_svg_for_web(
+    svg_path: Path,
+    target_width_px: int = 1000,
+    pad_mm: float = 2.5,
+    kind: str = "pcb",
+) -> None:
+    """Make KiCad-exported SVG large, scalable, and easy on the eyes.
 
-    KiCad's --fit-page-to-board emits physical width='54mm' (~204 px in browsers) with a transparent
-    background. This keeps exact vector geometry while setting responsive pixel dimensions, adding
-    clean padding around the board, and inserting a white background rect.
+    - Sets responsive pixel dimensions while preserving exact vector geometry.
+    - Adds clean padding around the board and a soft paper-toned background.
+    - Replaces harsh red-black PCB contrast (#C83434 / #000000 on #FFFFFF) with a calm
+      muted copper-terracotta (#B45D47), steel blue (#3D6E9E), and soft charcoal (#334155)
+      on warm off-white (#F7F8FA), with subtle slate-grey FR4 empty hole circles (#BAC6D3).
     """
     if not svg_path.is_file():
         return
@@ -40,11 +47,11 @@ def normalize_svg_for_web(svg_path: Path, target_width_px: int = 1000, pad_mm: f
         f'viewBox="{nx:.4f} {ny:.4f} {nw:.4f} {nh:.4f}"'
     )
     txt = txt[: m.start()] + new_hdr + txt[m.end() :]
+    bg_color = "#F7F8FA" if kind == "pcb" else "#FAF9F6"
     bg_rect = (
         f'\n<rect x="{nx:.4f}" y="{ny:.4f}" width="{nw:.4f}" height="{nh:.4f}" '
-        f'fill="#FFFFFF" stroke="none"/>\n'
+        f'fill="{bg_color}" stroke="none"/>\n'
     )
-    # Insert white background right after </desc> (or opening <svg ...>)
     desc_end = txt.find("</desc>")
     if desc_end != -1:
         ins = desc_end + len("</desc>")
@@ -53,8 +60,33 @@ def normalize_svg_for_web(svg_path: Path, target_width_px: int = 1000, pad_mm: f
         svg_end = txt.find(">", txt.find("<svg"))
         if svg_end != -1:
             txt = txt[: svg_end + 1] + bg_rect + txt[svg_end + 1 :]
-    # Boost contrast of KiCad's pale grey F.Fab (#AFAFAF) to crisp slate (#334155) for top.svg readability
-    txt = txt.replace("#AFAFAF", "#334155").replace("#afafaf", "#334155")
+
+    if kind == "pcb":
+        # Soften empty FR4 hole matrix circles (0.05 mm stroke) first before recoloring fab outlines
+        txt = re.sub(
+            r'(stroke:)#(?:AFAFAF|afafaf|585D84|585d84)(;[^"]*stroke-width:0\.0500)',
+            r'\1#B8C4D0\2',
+            txt,
+        )
+        # Calm, low-fatigue engineering palette (muted copper, steel blue, warm charcoal)
+        palette = [
+            ("#C83434", "#B45D47"),
+            ("#c83434", "#B45D47"),
+            ("#4D7FC4", "#3D6E9E"),
+            ("#4d7fc4", "#3D6E9E"),
+            ("#000000", "#334155"),
+            ("#AFAFAF", "#475569"),
+            ("#afafaf", "#475569"),
+            ("#585D84", "#4B5972"),
+            ("#585d84", "#4B5972"),
+            ("#D0D2CD", "#94A3B8"),
+            ("#d0d2cd", "#94A3B8"),
+        ]
+        for old_c, new_c in palette:
+            txt = txt.replace(old_c, new_c)
+        # Make pad drill centers match the soft paper background rather than stark white
+        txt = txt.replace('fill:#FFFFFF', f'fill:{bg_color}').replace('fill="#FFFFFF"', f'fill="{bg_color}"')
+
     svg_path.write_text(txt, encoding="utf-8")
 
 
@@ -156,7 +188,7 @@ def main() -> None:
             failures.append("Schematic SVG")
         else:
             for sfile in sch_svg_dir.glob("*.svg"):
-                normalize_svg_for_web(sfile, target_width_px=1200, pad_mm=0.0)
+                normalize_svg_for_web(sfile, target_width_px=1300, pad_mm=0.0, kind="sch")
         if not run_step(
             [cli, "sch", "export", "pdf", "-o", str(out_dir / f"{stem}-schematic.pdf"), str(sch)],
             "Schematic PDF",

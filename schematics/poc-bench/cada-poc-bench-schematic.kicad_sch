@@ -2,8 +2,8 @@
 	(version 20261130)
 	(generator "eeschema")
 	(generator_version "11.0")
-	(uuid "906899ba-d36e-4577-835f-5029452e1d47")
-	(paper "A3")
+	(uuid "7e9b8102-ae96-4dd5-8ba9-f51c4289e2e6")
+	(paper "A4")
 	(lib_symbols
 		(symbol "CadaCar:Conn_2Pin_R"
 			(pin_numbers
@@ -2043,1696 +2043,636 @@
 		)
 	)
 	(junction
-		(at 109.22 86.36)
+		(at 236.22 124.46)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "2eaceadb-ad24-4f20-b90c-21b534984510")
+		(uuid "4bafc90d-2599-4b1e-8546-772671e05f92")
 	)
 	(junction
-		(at 307.34 147.32)
+		(at 236.22 104.14)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "54076808-440d-4282-9681-d1c26b159941")
+		(uuid "6f6cee85-7593-47ef-8813-34e2a008e433")
 	)
 	(junction
-		(at 307.34 162.56)
+		(at 78.74 53.34)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "8f241420-44e6-4e54-8b05-7c134ca9ac74")
+		(uuid "7e842f50-361a-4799-b036-3a000cf5da91")
 	)
 	(junction
-		(at 307.34 142.24)
+		(at 236.22 109.22)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "9dd19d86-42c9-4707-ad98-b4dc0d3dd58a")
+		(uuid "ba45c887-0465-4259-8d7d-b72de7b40c47")
 	)
 	(junction
-		(at 307.34 157.48)
+		(at 236.22 119.38)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "a3868e4c-6978-4198-9d70-178dfb4a0f51")
+		(uuid "e6e84a6c-ece9-41a8-8701-3a0c3371408f")
 	)
 	(no_connect
-		(at 81.28 91.44)
-		(uuid "8c5ac734-b292-41fd-a063-8b829dafe191")
+		(at 58.42 58.42)
+		(uuid "aebecd19-ff00-41f2-b61e-5738ccffca8d")
 	)
 	(no_connect
-		(at 144.78 101.6)
-		(uuid "b3b8c380-c083-40f6-99c2-d30f377b65eb")
+		(at 114.3 68.58)
+		(uuid "c3cd0620-7db9-4eac-9265-42f12f5fc353")
 	)
 	(wire
 		(pts
-			(xy 231.14 165.1) (xy 231.14 170.18)
+			(xy 261.62 119.38) (xy 261.62 121.92)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "053e2334-59b7-4319-81f0-56ec1d963aa5")
+		(uuid "019e819b-7bca-4e0c-aed8-a0be6b79c268")
 	)
 	(wire
 		(pts
-			(xy 152.4 198.12) (xy 160.02 198.12)
+			(xy 83.82 68.58) (xy 78.74 68.58)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "0db83074-41a5-4e5a-ba97-6432b8289e29")
+		(uuid "0757afb5-2de0-4d4b-8100-9cb827c2ca06")
 	)
 	(wire
 		(pts
-			(xy 106.68 200.66) (xy 101.6 200.66)
+			(xy 121.92 162.56) (xy 127 162.56)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "164cf4ba-844a-44cd-a064-a9f35ec49d0d")
+		(uuid "094e9bb0-6533-45ef-a172-ec275691a8d1")
 	)
 	(wire
 		(pts
-			(xy 271.78 162.56) (xy 335.28 162.56)
+			(xy 121.92 152.4) (xy 127 152.4)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "20c143e8-1a08-4f8f-99ad-89597649a28e")
+		(uuid "12a93c98-04ea-42db-ab30-849fc1ed340e")
 	)
 	(wire
 		(pts
-			(xy 307.34 168.91) (xy 307.34 162.56)
+			(xy 236.22 130.81) (xy 236.22 124.46)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "289032a5-5157-4793-9273-55aa54497246")
+		(uuid "137984a7-c089-425d-80c9-45feb408873e")
 	)
 	(wire
 		(pts
-			(xy 271.78 157.48) (xy 335.28 157.48)
+			(xy 27.94 66.04) (xy 27.94 55.88)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "2f534550-e13c-40aa-b386-ea026379a69d")
+		(uuid "13bdb67a-02b1-4220-be61-ab9379ab89ba")
 	)
 	(wire
 		(pts
-			(xy 67.31 170.18) (xy 106.68 170.18)
+			(xy 27.94 76.2) (xy 27.94 81.28)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "3693d51f-ff26-4c83-beb8-0cf04d68b4dc")
+		(uuid "18d53c5c-5a40-479d-aea8-12f09a20028d")
 	)
 	(wire
 		(pts
-			(xy 152.4 177.8) (xy 160.02 177.8)
+			(xy 261.62 124.46) (xy 261.62 134.62)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "3a92ae78-9982-4bac-b124-2ed944f89f3a")
+		(uuid "1b021b86-e46a-4b5c-8d25-064b01fa1347")
 	)
 	(wire
 		(pts
-			(xy 236.22 139.7) (xy 228.6 139.7)
+			(xy 121.92 129.54) (xy 127 129.54)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "52b2ae84-8f53-404e-a25c-5dfc985028f3")
+		(uuid "1b773b35-c136-4915-9762-22e5908c0b31")
 	)
 	(wire
 		(pts
-			(xy 307.34 148.59) (xy 307.34 147.32)
+			(xy 114.3 58.42) (xy 119.38 58.42)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "54a64328-d182-4e69-b181-3707be997149")
+		(uuid "1c388251-9143-430e-8651-286abf7b79ec")
 	)
 	(wire
 		(pts
-			(xy 152.4 175.26) (xy 160.02 175.26)
+			(xy 114.3 53.34) (xy 121.92 53.34)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "5de77bd8-d25c-4741-871e-0e31c22fba89")
+		(uuid "241db2df-2d66-40ee-b052-830506fe8a4d")
 	)
 	(wire
 		(pts
-			(xy 67.31 175.26) (xy 72.39 175.26)
+			(xy 121.92 137.16) (xy 127 137.16)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "5e09a5b8-63f1-4c78-8428-7718f82fe008")
+		(uuid "27cdf6e9-54b7-4f36-9146-afba192a024b")
 	)
 	(wire
 		(pts
-			(xy 144.78 86.36) (xy 154.94 86.36)
+			(xy 210.82 119.38) (xy 261.62 119.38)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "6e7adfca-fea7-417c-8d76-69a4ae3a721a")
+		(uuid "34793353-e30a-43b3-aaa3-4f4fd1351072")
 	)
 	(wire
 		(pts
-			(xy 45.72 99.06) (xy 45.72 88.9)
+			(xy 58.42 53.34) (xy 78.74 53.34)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "7042463a-e28c-4d9b-90d0-0b9d779743c9")
+		(uuid "37cb6e1f-471c-4968-a851-6cc184a550ca")
 	)
 	(wire
 		(pts
-			(xy 335.28 142.24) (xy 335.28 139.7)
+			(xy 210.82 104.14) (xy 261.62 104.14)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "7f8fbec2-bbdd-4025-8b09-31c0a78b5d46")
+		(uuid "3e40ff55-d991-4b95-87ba-478e27093e95")
 	)
 	(wire
 		(pts
-			(xy 271.78 142.24) (xy 335.28 142.24)
+			(xy 121.92 147.32) (xy 127 147.32)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "80f1bdb1-02d6-4e7c-862d-b7a82b4b3fb3")
+		(uuid "4b99c0df-ba9f-4e33-a79b-6c57e42c248f")
 	)
 	(wire
 		(pts
-			(xy 72.39 175.26) (xy 72.39 180.34)
+			(xy 175.26 127) (xy 170.18 127)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "92848217-6040-498c-954a-e8730d42a016")
+		(uuid "4bde9da1-32f7-437a-8e45-b1fc3d7ae06b")
 	)
 	(wire
 		(pts
-			(xy 152.4 203.2) (xy 160.02 203.2)
+			(xy 78.74 53.34) (xy 78.74 58.42)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "93c76cee-e67c-4906-83ba-f47b28100d44")
+		(uuid "579cc658-969f-446d-aaed-c0d1fc3ff78e")
 	)
 	(wire
 		(pts
-			(xy 152.4 193.04) (xy 160.02 193.04)
+			(xy 175.26 116.84) (xy 170.18 116.84)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "97974d55-015f-4e1b-9c6f-40875878d273")
+		(uuid "584e06f6-6e7d-4385-8025-48ebd593ba7f")
 	)
 	(wire
 		(pts
-			(xy 109.22 86.36) (xy 114.3 86.36)
+			(xy 175.26 106.68) (xy 170.18 106.68)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "9b0b9dcf-f685-4e2d-bfc5-bfbcda08da51")
+		(uuid "59530c55-3439-419b-8154-36dc9364f1ef")
 	)
 	(wire
 		(pts
-			(xy 45.72 88.9) (xy 71.12 88.9)
+			(xy 46.99 132.08) (xy 76.2 132.08)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "a0535b3b-97b0-4251-a1be-89c31461d926")
+		(uuid "7ac3ad9c-4e25-4c8e-91dd-6624bbfaed35")
 	)
 	(wire
 		(pts
-			(xy 307.34 161.29) (xy 307.34 157.48)
+			(xy 46.99 137.16) (xy 52.07 137.16)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "a0bc9fd2-4ccf-430e-9527-5a954408b5fd")
+		(uuid "7b5212ce-4e87-4453-a959-5c72f9cce32f")
 	)
 	(wire
 		(pts
-			(xy 236.22 165.1) (xy 231.14 165.1)
+			(xy 236.22 110.49) (xy 236.22 109.22)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "a0ec79b4-f72c-4124-ab1c-180f7298c262")
+		(uuid "84113d6e-81fe-4a3a-ae62-513671618368")
 	)
 	(wire
 		(pts
-			(xy 109.22 91.44) (xy 114.3 91.44)
+			(xy 210.82 109.22) (xy 261.62 109.22)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "a24b4eba-6102-4ce0-8dc1-b04a398e03ad")
+		(uuid "96d2ca22-e955-48e7-90e6-4b1913742a9b")
 	)
 	(wire
 		(pts
-			(xy 307.34 140.97) (xy 307.34 142.24)
+			(xy 52.07 137.16) (xy 52.07 142.24)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "a4511172-e350-48c1-a6bc-1cf59e2a1a7d")
+		(uuid "99158903-3507-4cc9-b1d2-0a032084cc66")
 	)
 	(wire
 		(pts
-			(xy 144.78 91.44) (xy 152.4 91.44)
+			(xy 175.26 101.6) (xy 170.18 101.6)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "a7e1cceb-cd49-4cce-82cb-59f18d84eb6f")
+		(uuid "a2a4b16f-7cbd-4a2a-980a-7e85f071a127")
 	)
 	(wire
 		(pts
-			(xy 335.28 157.48) (xy 335.28 160.02)
+			(xy 76.2 132.08) (xy 76.2 129.54)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "a95fb97f-6f34-421e-99a1-e0e2272a7aed")
+		(uuid "abbb7fb2-331e-4d2a-9ec6-732859ffb6ff")
 	)
 	(wire
 		(pts
-			(xy 236.22 154.94) (xy 228.6 154.94)
+			(xy 175.26 111.76) (xy 170.18 111.76)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "ab2bb893-a5bf-4678-937f-5b0b6ccc32eb")
+		(uuid "b13784c5-c2da-4d22-96f3-d07ca7975ff5")
 	)
 	(wire
 		(pts
-			(xy 236.22 160.02) (xy 228.6 160.02)
+			(xy 27.94 55.88) (xy 48.26 55.88)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "abf3fcb0-7d34-462c-a0b2-d07601227f32")
+		(uuid "b4d8866c-fa62-4194-aac5-0fb2b690f607")
 	)
 	(wire
 		(pts
-			(xy 236.22 144.78) (xy 228.6 144.78)
+			(xy 121.92 157.48) (xy 127 157.48)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "b048b32a-c977-4cab-bbd2-a6b5a04eeeb1")
+		(uuid "b8ce7a1a-7f08-4c7a-a625-8f843c9b80f6")
 	)
 	(wire
 		(pts
-			(xy 236.22 149.86) (xy 228.6 149.86)
+			(xy 175.26 121.92) (xy 170.18 121.92)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "b24a8cf9-ac85-493e-886d-01c4f5305da5")
+		(uuid "b91fb3b2-defc-48be-8dc7-db3966338b40")
 	)
 	(wire
 		(pts
-			(xy 114.3 101.6) (xy 109.22 101.6)
+			(xy 114.3 63.5) (xy 119.38 63.5)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "c6b559f8-b37f-49a9-885a-b6d6f8a00bbd")
+		(uuid "bc32485e-8dd5-432f-a435-aa0d145b2166")
 	)
 	(wire
 		(pts
-			(xy 152.4 170.18) (xy 160.02 170.18)
+			(xy 170.18 127) (xy 170.18 132.08)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "ca4f83ce-218f-43db-885c-3c106113fdea")
+		(uuid "bc76e6b3-7561-4c30-a239-14ca6234fff6")
 	)
 	(wire
 		(pts
-			(xy 45.72 109.22) (xy 45.72 116.84)
+			(xy 71.12 160.02) (xy 71.12 165.1)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "d10efeef-c11d-4857-ab03-b465b6a5a3af")
+		(uuid "cc68bf4a-7e34-4451-bc79-e35a3b7a9db3")
 	)
 	(wire
 		(pts
-			(xy 335.28 147.32) (xy 335.28 152.4)
+			(xy 210.82 124.46) (xy 261.62 124.46)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "d248a554-50f4-4f0e-a39b-31c9fa704db3")
+		(uuid "cccb91ec-d7a5-42c0-a034-223352ef424e")
 	)
 	(wire
 		(pts
-			(xy 109.22 86.36) (xy 109.22 91.44)
+			(xy 261.62 109.22) (xy 261.62 114.3)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "d39b55d7-6d76-4ea8-a1ec-2f3e230ccfbd")
+		(uuid "d0afbbbc-6d79-4869-98ce-45a6972d2162")
 	)
 	(wire
 		(pts
-			(xy 335.28 162.56) (xy 335.28 172.72)
+			(xy 83.82 63.5) (xy 78.74 63.5)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "da2196cb-fa4a-412e-a4a6-61af81c36bf3")
+		(uuid "d19a0c58-b4c2-4e24-b320-58da8b8c30bd")
 	)
 	(wire
 		(pts
-			(xy 81.28 86.36) (xy 109.22 86.36)
+			(xy 121.92 134.62) (xy 127 134.62)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "dfb03c23-4812-403a-84c9-51b97e37a56b")
+		(uuid "d1dcfe3b-3fff-488c-8a48-d148b614b158")
 	)
 	(wire
 		(pts
-			(xy 271.78 147.32) (xy 335.28 147.32)
+			(xy 78.74 58.42) (xy 83.82 58.42)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "e194ae56-ae39-4223-926b-d34bb989858e")
+		(uuid "d8b98a4e-a755-4a6d-bebf-d3c2d044ff98")
 	)
 	(wire
 		(pts
-			(xy 144.78 96.52) (xy 152.4 96.52)
+			(xy 78.74 53.34) (xy 83.82 53.34)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "e224648b-136e-4681-946f-365cf435aacf")
+		(uuid "da012bc6-5ee2-4cd6-b9b6-cae7aa645c6b")
 	)
 	(wire
 		(pts
-			(xy 101.6 200.66) (xy 101.6 205.74)
+			(xy 236.22 123.19) (xy 236.22 119.38)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "e33d9944-1fef-4796-bac0-753441fed9ae")
+		(uuid "dbc9c138-5c39-4514-97aa-023718958ab0")
 	)
 	(wire
 		(pts
-			(xy 114.3 96.52) (xy 109.22 96.52)
+			(xy 78.74 68.58) (xy 78.74 73.66)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "e837f382-5a32-434f-bddb-9e73caa0e77e")
+		(uuid "dcee2abd-ee0d-49c0-b0c6-a7e9f85854ac")
 	)
 	(wire
 		(pts
-			(xy 109.22 101.6) (xy 109.22 109.22)
+			(xy 76.2 160.02) (xy 71.12 160.02)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "ee0a643b-e811-4b8d-b167-c5242411947c")
+		(uuid "ecb76cda-a91d-4b1a-b7cd-b9561dcac2ab")
 	)
 	(wire
 		(pts
-			(xy 152.4 187.96) (xy 160.02 187.96)
+			(xy 261.62 104.14) (xy 261.62 101.6)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "fbb4708e-536f-44ba-afcf-10eb6ea96ed8")
+		(uuid "f00a6ef0-a039-4593-9f74-25f62ac71a83")
+	)
+	(wire
+		(pts
+			(xy 236.22 102.87) (xy 236.22 104.14)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f68b1c94-eb3e-42cd-aa99-c8a1b3cfdda5")
 	)
 	(label "STR_IN4"
-		(at 160.02 203.2 180)
+		(at 127 162.56 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right bottom)
 		)
-		(uuid "04abb0b6-40b3-4400-abc7-f3e54d97aebd")
+		(uuid "0c747275-d869-400c-8587-c10814b4fafa")
 	)
-	(label "V_SYS"
-		(at 154.94 86.36 180)
+	(label "I2C_SDA"
+		(at 119.38 58.42 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right bottom)
 		)
-		(uuid "0b4fd87f-a040-4c86-98db-3a3581d0b914")
+		(uuid "0d72d3ce-e103-42f8-b85b-f391aac5f90d")
 	)
-	(label "DRV_IN1"
-		(at 160.02 187.96 180)
+	(label "I2C_SCL"
+		(at 127 134.62 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right bottom)
 		)
-		(uuid "1c06c3cc-bacd-4580-8c7c-e64ba4fb4038")
+		(uuid "268cba4e-8faf-4bf6-a9dd-6e26158312d0")
 	)
 	(label "STR_IN4"
-		(at 228.6 160.02 0)
+		(at 170.18 121.92 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "395bf08c-ec4c-4f3b-8413-142409cdebdb")
-	)
-	(label "DRV_IN2"
-		(at 228.6 149.86 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "6593e023-9ef5-47f9-a129-1382dd78c0b4")
-	)
-	(label "I2C_SDA"
-		(at 152.4 91.44 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "84bf06d7-b406-4fac-8856-4df4b6ecd3b2")
-	)
-	(label "I2C_SCL"
-		(at 160.02 175.26 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "90899280-1f79-4486-b092-4ba031086125")
-	)
-	(label "I2C_SCL"
-		(at 152.4 96.52 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "acf480a5-1b0f-4b93-9e6d-1a020885b13f")
-	)
-	(label "DRV_IN2"
-		(at 160.02 193.04 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "b523437b-07fb-40c7-9ae9-ca0fb568715a")
-	)
-	(label "STR_IN3"
-		(at 160.02 198.12 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "dff4513f-3148-43f0-97e2-eedd2c0bb61c")
+		(uuid "2eb18d28-bbc0-4c13-a83b-d57e57d93529")
 	)
 	(label "DRV_IN1"
-		(at 228.6 144.78 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "e538fbc2-82bc-4512-bd64-cfa3b0b32552")
-	)
-	(label "STR_IN3"
-		(at 228.6 154.94 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "e9be92f3-2dac-4943-aac0-7f911c9b7009")
-	)
-	(label "I2C_SDA"
-		(at 160.02 177.8 180)
+		(at 127 147.32 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right bottom)
 		)
-		(uuid "eb69efce-4059-44bf-8cbc-73eada4936dd")
+		(uuid "32a50e95-a41b-46f0-9dfa-5487f4d0fce4")
 	)
-	(label "V_SYS"
-		(at 228.6 139.7 0)
+	(label "I2C_SCL"
+		(at 119.38 63.5 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "40e39140-e60a-4e92-bc75-8d2d085fe8fc")
+	)
+	(label "I2C_SDA"
+		(at 127 137.16 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "75d59a62-a57b-4ba8-8065-94a491b855c0")
+	)
+	(label "DRV_IN2"
+		(at 127 152.4 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "88eca0a9-351d-4610-9872-3ed18666d1f2")
+	)
+	(label "DRV_IN1"
+		(at 170.18 106.68 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "f07e94f4-dd2d-4739-9b20-0756d790cff2")
+		(uuid "9b16c90d-0095-4d5d-8397-db9a90cd257b")
 	)
-	(symbol
-		(lib_id "Device:C")
-		(at 307.34 165.1 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "0e237df1-11ae-4562-b49f-48949d2e98a5")
-		(property "Reference" "C2"
-			(at 307.975 162.56 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
+	(label "STR_IN3"
+		(at 170.18 116.84 0)
+		(effects
+			(font
+				(size 1.27 1.27)
 			)
+			(justify left bottom)
 		)
-		(property "Value" "100 нФ"
-			(at 307.975 167.64 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 308.3052 168.91 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 307.34 165.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Unpolarized capacitor"
-			(at 307.34 165.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "b0b9fc4e-a6df-48a2-b674-20c5c4bfbc68")
-		)
-		(pin "2"
-			(uuid "a6be5027-3822-4985-a757-abebfb7eab48")
-		)
-		(instances
-			(project "cada-poc-bench-schematic"
-				(path "/906899ba-d36e-4577-835f-5029452e1d47"
-					(reference "C2")
-					(unit 1)
-				)
-			)
-		)
+		(uuid "9b65d4e1-9590-4de8-856c-71a4502af3d3")
 	)
-	(symbol
-		(lib_id "power:PWR_FLAG")
-		(at 154.94 86.36 0)
-		(unit 1)
-		(body_style 0)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "0f28c01f-0a85-4e93-a629-52fdc35de23c")
-		(property "Reference" "#FLG005"
-			(at 154.94 84.455 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
+	(label "DRV_IN2"
+		(at 170.18 111.76 0)
+		(effects
+			(font
+				(size 1.27 1.27)
 			)
+			(justify left bottom)
 		)
-		(property "Value" "PWR_FLAG"
-			(at 154.94 82.55 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 154.94 86.36 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 154.94 86.36 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Special symbol for telling ERC where power comes from"
-			(at 154.94 86.36 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "11bb5e7a-e5a1-4b33-8048-09d936687d4e")
-		)
-		(instances
-			(project "cada-poc-bench-schematic"
-				(path "/906899ba-d36e-4577-835f-5029452e1d47"
-					(reference "#FLG005")
-					(unit 1)
-				)
-			)
-		)
+		(uuid "aaffb6b9-5b4c-4526-b08b-66a209af5326")
 	)
-	(symbol
-		(lib_id "Motor:Motor_DC")
-		(at 335.28 144.78 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "41126a0c-51dc-4ab9-8240-f5070859de34")
-		(property "Reference" "M1"
-			(at 337.82 142.24 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
+	(label "V_SYS"
+		(at 170.18 101.6 0)
+		(effects
+			(font
+				(size 1.27 1.27)
 			)
+			(justify left bottom)
 		)
-		(property "Value" "260SC (Тяга)"
-			(at 337.82 149.86 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left top)
-			)
-		)
-		(property "Footprint" ""
-			(at 335.28 147.066 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 335.28 147.066 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "DC Motor"
-			(at 335.28 144.78 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "2473bfbb-03ce-442a-aed0-55f6ecaa6e9e")
-		)
-		(pin "2"
-			(uuid "4bddf5f3-5b7d-4b6c-a9a1-95645f45bf36")
-		)
-		(instances
-			(project "cada-poc-bench-schematic"
-				(path "/906899ba-d36e-4577-835f-5029452e1d47"
-					(reference "M1")
-					(unit 1)
-				)
-			)
-		)
+		(uuid "d94c1c74-8d64-4e77-a9f2-6dd5b880371b")
 	)
-	(symbol
-		(lib_id "power:GND")
-		(at 231.14 170.18 0)
-		(unit 1)
-		(body_style 0)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "60c662ea-2bf2-42cc-b5df-d5ac33854179")
-		(property "Reference" "#PWR010"
-			(at 231.14 176.53 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
+	(label "V_SYS"
+		(at 121.92 53.34 180)
+		(effects
+			(font
+				(size 1.27 1.27)
 			)
+			(justify right bottom)
 		)
-		(property "Value" "GND"
-			(at 231.14 173.99 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 231.14 170.18 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 231.14 170.18 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 231.14 170.18 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "aa4ed891-beef-4294-a69d-bbd75924ae48")
-		)
-		(instances
-			(project "cada-poc-bench-schematic"
-				(path "/906899ba-d36e-4577-835f-5029452e1d47"
-					(reference "#PWR010")
-					(unit 1)
-				)
-			)
-		)
+		(uuid "df56cfc9-900a-4519-aefb-89f1be38f47b")
 	)
-	(symbol
-		(lib_id "Device:Battery")
-		(at 45.72 104.14 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "6999dad6-f149-4928-9da7-1d2a250b56d0")
-		(property "Reference" "GB1"
-			(at 48.26 101.6 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
+	(label "STR_IN3"
+		(at 127 157.48 180)
+		(effects
+			(font
+				(size 1.27 1.27)
 			)
+			(justify right bottom)
 		)
-		(property "Value" "3S Ni-MH 3,6 V"
-			(at 48.26 104.14 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 45.72 102.616 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 45.72 102.616 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Multiple-cell battery"
-			(at 45.72 104.14 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Sim.Device" "V"
-			(at 45.72 104.14 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Sim.Type" "DC"
-			(at 45.72 104.14 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Sim.Pins" "1=+ 2=-"
-			(at 45.72 104.14 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "ed03d3ba-24e4-4e56-b423-74dec3bca95a")
-		)
-		(pin "2"
-			(uuid "e2ad42b8-9d0f-47a8-9c77-2d277c6299ae")
-		)
-		(instances
-			(project "cada-poc-bench-schematic"
-				(path "/906899ba-d36e-4577-835f-5029452e1d47"
-					(reference "GB1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+3V3")
-		(at 109.22 96.52 0)
-		(unit 1)
-		(body_style 0)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "6ca73c74-2435-479a-b2c3-0c9ebaba7d98")
-		(property "Reference" "#PWR003"
-			(at 109.22 100.33 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+3V3"
-			(at 109.22 92.964 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 109.22 96.52 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 109.22 96.52 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+3V3\""
-			(at 109.22 96.52 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "48e62845-827c-4500-bf43-0669eebdb489")
-		)
-		(instances
-			(project "cada-poc-bench-schematic"
-				(path "/906899ba-d36e-4577-835f-5029452e1d47"
-					(reference "#PWR003")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "CadaCar:INA226_0x41")
-		(at 129.54 93.98 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "9d2d625b-a022-4f34-92e2-a79cc9611458")
-		(property "Reference" "U1"
-			(at 129.54 80.01 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "INA226 (0x40/0x41)"
-			(at 129.54 107.95 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 129.54 93.98 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 129.54 93.98 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 129.54 93.98 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "c4eef53f-0862-435e-b9d3-9b410587795c")
-		)
-		(pin "2"
-			(uuid "ddaa627c-65ac-421b-b485-58a50b6b77f3")
-		)
-		(pin "3"
-			(uuid "57339d4a-4a4b-44e1-9cfc-4ae6becc7996")
-		)
-		(pin "4"
-			(uuid "245aff03-76aa-409a-8c63-dda4b74db72c")
-		)
-		(pin "5"
-			(uuid "e8696287-a589-46df-bd69-e2673a29c140")
-		)
-		(pin "6"
-			(uuid "987b488c-3167-450b-968e-d5586d087f59")
-		)
-		(pin "7"
-			(uuid "9f72db0b-8e06-4ff5-b2f6-8267038de5ed")
-		)
-		(pin "8"
-			(uuid "71243600-0f37-41eb-b5ee-c4cdf31d0703")
-		)
-		(instances
-			(project "cada-poc-bench-schematic"
-				(path "/906899ba-d36e-4577-835f-5029452e1d47"
-					(reference "U1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+3V3")
-		(at 160.02 170.18 0)
-		(unit 1)
-		(body_style 0)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "a0fd1fa1-5727-4c82-bec9-029629bd7a00")
-		(property "Reference" "#PWR009"
-			(at 160.02 173.99 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+3V3"
-			(at 160.02 166.624 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 160.02 170.18 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 160.02 170.18 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+3V3\""
-			(at 160.02 170.18 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "8af7bbd6-3829-4b14-8454-829d13625afe")
-		)
-		(instances
-			(project "cada-poc-bench-schematic"
-				(path "/906899ba-d36e-4577-835f-5029452e1d47"
-					(reference "#PWR009")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 45.72 116.84 0)
-		(unit 1)
-		(body_style 0)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "a342d748-4d62-491a-9986-519e6d19e20f")
-		(property "Reference" "#PWR001"
-			(at 45.72 123.19 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 45.72 120.65 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 45.72 116.84 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 45.72 116.84 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 45.72 116.84 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "4826aee5-6ee3-4094-8b73-af595f6025b2")
-		)
-		(instances
-			(project "cada-poc-bench-schematic"
-				(path "/906899ba-d36e-4577-835f-5029452e1d47"
-					(reference "#PWR001")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 101.6 205.74 0)
-		(unit 1)
-		(body_style 0)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "a4d0d85b-7030-4894-85c9-a62e8c99764d")
-		(property "Reference" "#PWR008"
-			(at 101.6 212.09 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 101.6 209.55 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 101.6 205.74 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 101.6 205.74 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 101.6 205.74 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "80716a26-5d54-41c4-983e-fafce20a7d45")
-		)
-		(instances
-			(project "cada-poc-bench-schematic"
-				(path "/906899ba-d36e-4577-835f-5029452e1d47"
-					(reference "#PWR008")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:PWR_FLAG")
-		(at 72.39 170.18 0)
-		(unit 1)
-		(body_style 0)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "a9ecb710-490e-4989-b063-b8e8d0d48c0a")
-		(property "Reference" "#FLG007"
-			(at 72.39 168.275 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "PWR_FLAG"
-			(at 72.39 166.37 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 72.39 170.18 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 72.39 170.18 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Special symbol for telling ERC where power comes from"
-			(at 72.39 170.18 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "9960f972-6384-4344-aee3-5899d0d00068")
-		)
-		(instances
-			(project "cada-poc-bench-schematic"
-				(path "/906899ba-d36e-4577-835f-5029452e1d47"
-					(reference "#FLG007")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 72.39 180.34 0)
-		(unit 1)
-		(body_style 0)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "ac3e3a82-1ba2-4fdc-b63c-f6ee686e7c1d")
-		(property "Reference" "#PWR006"
-			(at 72.39 186.69 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 72.39 184.15 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 72.39 180.34 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 72.39 180.34 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 72.39 180.34 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "730bcf80-9cc1-44f6-aa87-887e8184fea1")
-		)
-		(instances
-			(project "cada-poc-bench-schematic"
-				(path "/906899ba-d36e-4577-835f-5029452e1d47"
-					(reference "#PWR006")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Motor:Motor_DC")
-		(at 335.28 165.1 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "b4d8318a-cbb1-477a-9f20-96fea7b2d64b")
-		(property "Reference" "M2"
-			(at 337.82 162.56 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "F130 (Кермо)"
-			(at 337.82 170.18 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left top)
-			)
-		)
-		(property "Footprint" ""
-			(at 335.28 167.386 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 335.28 167.386 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "DC Motor"
-			(at 335.28 165.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "440f570e-d8d1-4069-89ab-512fb32febf7")
-		)
-		(pin "2"
-			(uuid "3fc44b67-68e4-4634-bb4c-1aafc1dca766")
-		)
-		(instances
-			(project "cada-poc-bench-schematic"
-				(path "/906899ba-d36e-4577-835f-5029452e1d47"
-					(reference "M2")
-					(unit 1)
-				)
-			)
-		)
+		(uuid "f2c0ab0f-dbd1-4a97-b9c7-d5dc5f478e90")
 	)
 	(symbol
 		(lib_id "Switch:SW_SPDT")
-		(at 76.2 88.9 0)
+		(at 53.34 55.88 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3740,9 +2680,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "c38a6694-ea95-4f56-bc83-aec46883b317")
+		(uuid "092fe723-8286-4ee0-8c18-3f35f160cee3")
 		(property "Reference" "SA1"
-			(at 76.2 83.82 0)
+			(at 53.34 50.8 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3752,7 +2692,7 @@
 			)
 		)
 		(property "Value" "SA1 ON/OFF"
-			(at 76.2 93.98 0)
+			(at 53.34 60.96 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3762,7 +2702,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 76.2 88.9 0)
+			(at 53.34 55.88 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3773,7 +2713,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 76.2 96.52 0)
+			(at 53.34 63.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3784,7 +2724,7 @@
 			)
 		)
 		(property "Description" "Switch, single pole double throw"
-			(at 76.2 88.9 0)
+			(at 53.34 55.88 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3795,17 +2735,17 @@
 			)
 		)
 		(pin "1"
-			(uuid "8a21abdd-74fc-43d1-bf1e-cb73029042db")
+			(uuid "a7a58649-df7a-42dc-b534-3c605a30b35a")
 		)
 		(pin "2"
-			(uuid "7bb333d2-8237-470a-be88-22cb8e5eb6c5")
+			(uuid "24024ced-9215-4858-9b78-0e9fa78c6c05")
 		)
 		(pin "3"
-			(uuid "1f616fe3-b316-4c09-b0e9-ae5e30da81ea")
+			(uuid "57a55770-ac60-458c-b7dd-956af8397a55")
 		)
 		(instances
 			(project "cada-poc-bench-schematic"
-				(path "/906899ba-d36e-4577-835f-5029452e1d47"
+				(path "/7e9b8102-ae96-4dd5-8ba9-f51c4289e2e6"
 					(reference "SA1")
 					(unit 1)
 				)
@@ -3814,7 +2754,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 307.34 144.78 0)
+		(at 236.22 127 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3822,9 +2762,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "c6652780-1d25-499d-bc12-bd8a12cbab06")
-		(property "Reference" "C1"
-			(at 307.975 142.24 0)
+		(uuid "1a0506d0-c732-4147-9846-2d2d59f880fc")
+		(property "Reference" "C2"
+			(at 236.855 124.46 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3835,7 +2775,7 @@
 			)
 		)
 		(property "Value" "100 нФ"
-			(at 307.975 147.32 0)
+			(at 236.855 129.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3846,7 +2786,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 308.3052 148.59 0)
+			(at 237.1852 130.81 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3857,7 +2797,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 307.34 144.78 0)
+			(at 236.22 127 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3868,7 +2808,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
-			(at 307.34 144.78 0)
+			(at 236.22 127 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3879,23 +2819,23 @@
 			)
 		)
 		(pin "1"
-			(uuid "18847e1c-466a-42d4-bfa3-973c935fa938")
+			(uuid "bf33e0bb-0247-44fd-bf87-22bfc54873f6")
 		)
 		(pin "2"
-			(uuid "ab99ec44-d32f-4672-aed2-02161316b328")
+			(uuid "f27d123a-8959-4784-80e1-02a482b780a2")
 		)
 		(instances
 			(project "cada-poc-bench-schematic"
-				(path "/906899ba-d36e-4577-835f-5029452e1d47"
-					(reference "C1")
+				(path "/7e9b8102-ae96-4dd5-8ba9-f51c4289e2e6"
+					(reference "C2")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(symbol
-		(lib_id "CadaCar:ESP32_PoC_Bench")
-		(at 129.54 185.42 0)
+		(lib_id "Motor:Motor_DC")
+		(at 261.62 106.68 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3903,29 +2843,31 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "d48ab61e-9eb9-4222-a3e9-ce49a6d6f920")
-		(property "Reference" "U2"
-			(at 129.54 161.29 0)
+		(uuid "267e042e-35b4-4b9a-a93f-aad4f57df6e8")
+		(property "Reference" "M1"
+			(at 264.16 104.14 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Value" "ESP32 (Terminal Adapter)"
-			(at 129.54 209.55 0)
+		(property "Value" "260SC (Тяга)"
+			(at 264.16 111.76 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left top)
 			)
 		)
 		(property "Footprint" ""
-			(at 129.54 185.42 0)
+			(at 261.62 108.966 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3936,7 +2878,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 129.54 185.42 0)
+			(at 261.62 108.966 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3946,8 +2888,8 @@
 				)
 			)
 		)
-		(property "Description" ""
-			(at 129.54 185.42 0)
+		(property "Description" "DC Motor"
+			(at 261.62 106.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3958,36 +2900,15 @@
 			)
 		)
 		(pin "1"
-			(uuid "de1531ca-5bf0-4db1-9f80-7168f17531ba")
+			(uuid "1a84ebd5-1b03-4b10-ad8c-44453662044e")
 		)
 		(pin "2"
-			(uuid "a9cb2556-192c-4e66-a902-2d8191d0a6a3")
-		)
-		(pin "3"
-			(uuid "49f2a90c-8196-449c-b492-27a8f1e7799b")
-		)
-		(pin "4"
-			(uuid "29e4f456-eb48-4050-bb5a-479fb06ce770")
-		)
-		(pin "5"
-			(uuid "84a59b22-1620-47cc-ade3-e887d8cb1ac2")
-		)
-		(pin "6"
-			(uuid "42c93179-428a-443c-8cf1-5c76d0314a8d")
-		)
-		(pin "7"
-			(uuid "d3427805-0f23-4fc9-8ca2-d0e63e6e6d4d")
-		)
-		(pin "8"
-			(uuid "a38d6d67-9ef8-49d1-b40b-99ff820800cf")
-		)
-		(pin "9"
-			(uuid "8b2baba6-ebd2-454b-8ca8-6460a3c773a1")
+			(uuid "9f0491db-bb03-4dee-a98e-32f541eb0617")
 		)
 		(instances
 			(project "cada-poc-bench-schematic"
-				(path "/906899ba-d36e-4577-835f-5029452e1d47"
-					(reference "U2")
+				(path "/7e9b8102-ae96-4dd5-8ba9-f51c4289e2e6"
+					(reference "M1")
 					(unit 1)
 				)
 			)
@@ -3995,7 +2916,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 109.22 109.22 0)
+		(at 170.18 132.08 0)
 		(unit 1)
 		(body_style 0)
 		(exclude_from_sim no)
@@ -4003,9 +2924,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "d6ef8a67-487b-4df8-80e7-dcd860137fde")
-		(property "Reference" "#PWR004"
-			(at 109.22 115.57 0)
+		(uuid "2905be4c-773b-4a43-bb12-0c6c5d7f4e3c")
+		(property "Reference" "#PWR010"
+			(at 170.18 138.43 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4016,7 +2937,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 109.22 113.03 0)
+			(at 170.18 135.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4026,7 +2947,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 109.22 109.22 0)
+			(at 170.18 132.08 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4037,7 +2958,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 109.22 109.22 0)
+			(at 170.18 132.08 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4048,7 +2969,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 109.22 109.22 0)
+			(at 170.18 132.08 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4059,30 +2980,31 @@
 			)
 		)
 		(pin "1"
-			(uuid "6a835f04-8c5b-42bd-8a65-775b55e43695")
+			(uuid "6d051afe-3648-451a-aece-f83793afb05d")
 		)
 		(instances
 			(project "cada-poc-bench-schematic"
-				(path "/906899ba-d36e-4577-835f-5029452e1d47"
-					(reference "#PWR004")
+				(path "/7e9b8102-ae96-4dd5-8ba9-f51c4289e2e6"
+					(reference "#PWR010")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(symbol
-		(lib_id "CadaCar:Conn_2Pin_R")
-		(at 55.88 172.72 0)
+		(lib_id "power:GND")
+		(at 71.12 165.1 0)
 		(unit 1)
-		(body_style 1)
+		(body_style 0)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "d8670aa8-5aa0-4f87-bf37-f12b165a96e3")
-		(property "Reference" "XS1"
-			(at 55.88 165.1 0)
+		(uuid "2cb58b48-d074-40bf-a975-c4d61ead07ac")
+		(property "Reference" "#PWR008"
+			(at 71.12 171.45 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4091,8 +3013,8 @@
 				)
 			)
 		)
-		(property "Value" "USB Type-C (5 V)"
-			(at 55.88 180.34 0)
+		(property "Value" "GND"
+			(at 71.12 168.91 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4102,7 +3024,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 55.88 172.72 0)
+			(at 71.12 165.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4113,7 +3035,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 55.88 172.72 0)
+			(at 71.12 165.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4123,8 +3045,8 @@
 				)
 			)
 		)
-		(property "Description" ""
-			(at 55.88 172.72 0)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 71.12 165.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4135,23 +3057,101 @@
 			)
 		)
 		(pin "1"
-			(uuid "a3ff88a2-46d7-4a5e-bb12-974c84ed85bb")
-		)
-		(pin "2"
-			(uuid "eee5e8e0-1b03-4aa6-b5e3-483b08ff887c")
+			(uuid "e27a3198-e7cd-434a-a552-d0b663dd5cf0")
 		)
 		(instances
 			(project "cada-poc-bench-schematic"
-				(path "/906899ba-d36e-4577-835f-5029452e1d47"
-					(reference "XS1")
+				(path "/7e9b8102-ae96-4dd5-8ba9-f51c4289e2e6"
+					(reference "#PWR008")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(symbol
-		(lib_id "power:PWR_FLAG")
-		(at 45.72 116.84 0)
+		(lib_id "Device:C")
+		(at 236.22 106.68 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "3b5f8d30-5cba-4ac5-b8ec-5a3b7981163f")
+		(property "Reference" "C1"
+			(at 236.855 104.14 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100 нФ"
+			(at 236.855 109.22 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 237.1852 110.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 236.22 106.68 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 236.22 106.68 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "1b92f369-25ab-4ab7-8444-1665b2fbce73")
+		)
+		(pin "2"
+			(uuid "2801839d-cff6-4171-b8e5-8214ba64a274")
+		)
+		(instances
+			(project "cada-poc-bench-schematic"
+				(path "/7e9b8102-ae96-4dd5-8ba9-f51c4289e2e6"
+					(reference "C1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 78.74 73.66 0)
 		(unit 1)
 		(body_style 0)
 		(exclude_from_sim no)
@@ -4159,9 +3159,86 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "d9f96614-33d9-435a-b64c-d10245e29c03")
-		(property "Reference" "#FLG002"
-			(at 45.72 114.935 0)
+		(uuid "43b11737-586d-4981-8421-dad100b2fb14")
+		(property "Reference" "#PWR004"
+			(at 78.74 80.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 78.74 77.47 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 78.74 73.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 78.74 73.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 78.74 73.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "aa162960-c52b-48db-b956-611ed8812374")
+		)
+		(instances
+			(project "cada-poc-bench-schematic"
+				(path "/7e9b8102-ae96-4dd5-8ba9-f51c4289e2e6"
+					(reference "#PWR004")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 121.92 53.34 0)
+		(unit 1)
+		(body_style 0)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "63721571-bfab-40e4-a2bd-e86e65fdf8ce")
+		(property "Reference" "#FLG005"
+			(at 121.92 51.435 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4172,7 +3249,7 @@
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 45.72 113.03 0)
+			(at 121.92 49.53 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4182,7 +3259,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 45.72 116.84 0)
+			(at 121.92 53.34 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4193,7 +3270,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 45.72 116.84 0)
+			(at 121.92 53.34 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4204,7 +3281,7 @@
 			)
 		)
 		(property "Description" "Special symbol for telling ERC where power comes from"
-			(at 45.72 116.84 0)
+			(at 121.92 53.34 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4215,20 +3292,20 @@
 			)
 		)
 		(pin "1"
-			(uuid "babffa8b-7408-4d8f-975f-2fcefa5bb1a1")
+			(uuid "f4e71188-2cd4-41cc-bbd7-12ca1659dea5")
 		)
 		(instances
 			(project "cada-poc-bench-schematic"
-				(path "/906899ba-d36e-4577-835f-5029452e1d47"
-					(reference "#FLG002")
+				(path "/7e9b8102-ae96-4dd5-8ba9-f51c4289e2e6"
+					(reference "#FLG005")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(symbol
-		(lib_id "CadaCar:MX1508_PoC_Bench")
-		(at 254 152.4 0)
+		(lib_id "Motor:Motor_DC")
+		(at 261.62 127 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4236,29 +3313,31 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "e8b3439d-9d1b-4bac-b907-b72e754b2895")
-		(property "Reference" "U3"
-			(at 254 133.35 0)
+		(uuid "67c1eb90-fb03-4b9a-9ae6-fe01421d8226")
+		(property "Reference" "M2"
+			(at 264.16 124.46 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Value" "MX1508 (2 канали)"
-			(at 254 171.45 0)
+		(property "Value" "F130 (Кермо)"
+			(at 264.16 132.08 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left top)
 			)
 		)
 		(property "Footprint" ""
-			(at 254 152.4 0)
+			(at 261.62 129.286 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4269,7 +3348,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 254 152.4 0)
+			(at 261.62 129.286 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4279,8 +3358,8 @@
 				)
 			)
 		)
-		(property "Description" ""
-			(at 254 152.4 0)
+		(property "Description" "DC Motor"
+			(at 261.62 127 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4291,39 +3370,970 @@
 			)
 		)
 		(pin "1"
-			(uuid "c32c30f8-882f-4cc1-b60b-be7d7be8dbf1")
+			(uuid "fbf7c230-8752-492f-99c5-50162cf07444")
 		)
 		(pin "2"
-			(uuid "e0899f2e-0ff9-408c-bec1-e4d99f71b7a5")
-		)
-		(pin "3"
-			(uuid "decd1661-4cdd-4434-a25a-5d733cbcf785")
-		)
-		(pin "4"
-			(uuid "53dbd045-5b98-46a7-9c32-977278de5f11")
-		)
-		(pin "5"
-			(uuid "c14be113-13fe-4f63-9cb9-43873db54639")
-		)
-		(pin "6"
-			(uuid "9ffdfbc3-8b6a-49fd-b471-106fd6a852f3")
-		)
-		(pin "7"
-			(uuid "97be322e-fbc2-4c9b-9184-eb63cca75bc2")
-		)
-		(pin "8"
-			(uuid "9779b6b4-af18-4302-85ba-0c70676e2007")
-		)
-		(pin "9"
-			(uuid "327b9403-d1cb-46cf-a7f9-59cecda11011")
-		)
-		(pin "10"
-			(uuid "aecae2ea-ac4a-4e99-afca-c1c31c6f663a")
+			(uuid "9bb93e99-337f-40a4-9730-f2d0f8ae2cf2")
 		)
 		(instances
 			(project "cada-poc-bench-schematic"
-				(path "/906899ba-d36e-4577-835f-5029452e1d47"
+				(path "/7e9b8102-ae96-4dd5-8ba9-f51c4289e2e6"
+					(reference "M2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "CadaCar:INA226_0x41")
+		(at 99.06 60.96 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "68dc71eb-7bf5-4856-9dc2-95c91c7be194")
+		(property "Reference" "U1"
+			(at 99.06 46.99 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "INA226 (0x40/0x41)"
+			(at 99.06 74.93 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 99.06 60.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 99.06 60.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 99.06 60.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "fa3d8a54-bdf9-4e22-978a-4911880ce5ad")
+		)
+		(pin "2"
+			(uuid "87f51494-d238-45e3-94ad-4f56bcff0524")
+		)
+		(pin "3"
+			(uuid "aa382160-d8c1-48b0-b5cd-9c49f3d5b9dd")
+		)
+		(pin "4"
+			(uuid "9c2b4e96-cc12-4839-9244-144569ba20b8")
+		)
+		(pin "5"
+			(uuid "f307030e-b47d-4880-8f71-19ce1369177e")
+		)
+		(pin "6"
+			(uuid "ab542b42-e50e-4a0c-9052-9440db352119")
+		)
+		(pin "7"
+			(uuid "1bd28d1c-b679-4c10-8894-d3586023d62a")
+		)
+		(pin "8"
+			(uuid "23bdcff9-95b7-4fab-84f0-44822f2aa6c8")
+		)
+		(instances
+			(project "cada-poc-bench-schematic"
+				(path "/7e9b8102-ae96-4dd5-8ba9-f51c4289e2e6"
+					(reference "U1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+3V3")
+		(at 127 129.54 0)
+		(unit 1)
+		(body_style 0)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "6d2caa32-5612-4b4a-88e8-4d8af9a35841")
+		(property "Reference" "#PWR009"
+			(at 127 133.35 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 127 125.984 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 127 129.54 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 127 129.54 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3V3\""
+			(at 127 129.54 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "178fe9d3-c6e9-44c7-84d0-a3b4ebe23424")
+		)
+		(instances
+			(project "cada-poc-bench-schematic"
+				(path "/7e9b8102-ae96-4dd5-8ba9-f51c4289e2e6"
+					(reference "#PWR009")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 27.94 81.28 0)
+		(unit 1)
+		(body_style 0)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "7b624372-c6c5-4313-8908-ba346f86701a")
+		(property "Reference" "#FLG002"
+			(at 27.94 79.375 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 27.94 77.47 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 27.94 81.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 27.94 81.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Special symbol for telling ERC where power comes from"
+			(at 27.94 81.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7eb29b9d-55af-4f70-9ae9-c1f62122d191")
+		)
+		(instances
+			(project "cada-poc-bench-schematic"
+				(path "/7e9b8102-ae96-4dd5-8ba9-f51c4289e2e6"
+					(reference "#FLG002")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 52.07 142.24 0)
+		(unit 1)
+		(body_style 0)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "7fb8f6fe-ba5a-4bbb-ba98-5ce1637a057b")
+		(property "Reference" "#PWR006"
+			(at 52.07 148.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 52.07 146.05 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 52.07 142.24 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 52.07 142.24 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 52.07 142.24 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "04e0416b-8e81-42af-b58a-37b51a271dc8")
+		)
+		(instances
+			(project "cada-poc-bench-schematic"
+				(path "/7e9b8102-ae96-4dd5-8ba9-f51c4289e2e6"
+					(reference "#PWR006")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "CadaCar:MX1508_PoC_Bench")
+		(at 193.04 114.3 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "81eadf94-16ed-428d-aeb2-9361d654fe9c")
+		(property "Reference" "U3"
+			(at 193.04 95.25 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MX1508 (2 канали)"
+			(at 193.04 133.35 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 193.04 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 193.04 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 193.04 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "e122ce4e-3d6e-4912-aa88-437dcc5a9fbb")
+		)
+		(pin "2"
+			(uuid "db48d8b8-d045-4117-bad1-243bd487b2b5")
+		)
+		(pin "3"
+			(uuid "a5fe042a-8e84-4341-b722-da9e15a02ac4")
+		)
+		(pin "4"
+			(uuid "ca3b47a5-ad48-488b-b261-b5c28c4e591d")
+		)
+		(pin "5"
+			(uuid "032d4c3a-9a4b-4540-9f57-2f9a6709fb96")
+		)
+		(pin "6"
+			(uuid "5c28035f-2cfa-40c3-84c8-dc82a9e08453")
+		)
+		(pin "7"
+			(uuid "aa3e9510-1c60-40ae-9d91-638d6826547f")
+		)
+		(pin "8"
+			(uuid "8a72f87b-3853-4359-afd6-27b892158644")
+		)
+		(pin "9"
+			(uuid "18fc717f-4164-4f4d-adc3-9afc42434b6c")
+		)
+		(pin "10"
+			(uuid "086aaaa3-8b12-4d27-9dda-82305c768ef3")
+		)
+		(instances
+			(project "cada-poc-bench-schematic"
+				(path "/7e9b8102-ae96-4dd5-8ba9-f51c4289e2e6"
 					(reference "U3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:Battery")
+		(at 27.94 71.12 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "8ead89c2-61f7-4b39-9458-b552b4d21781")
+		(property "Reference" "GB1"
+			(at 30.48 68.58 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "3S Ni-MH 3,6 V"
+			(at 30.48 71.12 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 27.94 69.596 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 27.94 69.596 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Multiple-cell battery"
+			(at 27.94 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Device" "V"
+			(at 27.94 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Type" "DC"
+			(at 27.94 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Pins" "1=+ 2=-"
+			(at 27.94 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "baea4c21-baac-4ef9-9119-8a0f25090419")
+		)
+		(pin "2"
+			(uuid "e9c49d14-1f8f-4a1f-a5cf-03329f0c0390")
+		)
+		(instances
+			(project "cada-poc-bench-schematic"
+				(path "/7e9b8102-ae96-4dd5-8ba9-f51c4289e2e6"
+					(reference "GB1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+3V3")
+		(at 78.74 63.5 0)
+		(unit 1)
+		(body_style 0)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "94a56613-7f07-4c57-b7ba-7eea7060f2c6")
+		(property "Reference" "#PWR003"
+			(at 78.74 67.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 78.74 59.944 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 78.74 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 78.74 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3V3\""
+			(at 78.74 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "07c653a9-fe1e-420a-8fae-c194cd099234")
+		)
+		(instances
+			(project "cada-poc-bench-schematic"
+				(path "/7e9b8102-ae96-4dd5-8ba9-f51c4289e2e6"
+					(reference "#PWR003")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 27.94 81.28 0)
+		(unit 1)
+		(body_style 0)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "ad90393f-157a-4d07-90d9-c92c3ffa3d40")
+		(property "Reference" "#PWR001"
+			(at 27.94 87.63 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 27.94 85.09 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 27.94 81.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 27.94 81.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 27.94 81.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7f731d78-f541-444d-8cc1-1188b41fc2a1")
+		)
+		(instances
+			(project "cada-poc-bench-schematic"
+				(path "/7e9b8102-ae96-4dd5-8ba9-f51c4289e2e6"
+					(reference "#PWR001")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 52.07 132.08 0)
+		(unit 1)
+		(body_style 0)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "b3d3251e-1761-482b-8477-6cb0ee6c1e4c")
+		(property "Reference" "#FLG007"
+			(at 52.07 130.175 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 52.07 128.27 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 52.07 132.08 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 52.07 132.08 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Special symbol for telling ERC where power comes from"
+			(at 52.07 132.08 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "170abc99-538f-4a84-bd7a-d9cf9b64da0a")
+		)
+		(instances
+			(project "cada-poc-bench-schematic"
+				(path "/7e9b8102-ae96-4dd5-8ba9-f51c4289e2e6"
+					(reference "#FLG007")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "CadaCar:ESP32_PoC_Bench")
+		(at 99.06 144.78 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "d2dda7f4-710b-4286-b954-04efd6e72694")
+		(property "Reference" "U2"
+			(at 99.06 120.65 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "ESP32 (Terminal Adapter)"
+			(at 99.06 168.91 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 99.06 144.78 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 99.06 144.78 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 99.06 144.78 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "41563a37-ad1f-4c72-a1db-0f81eb9e1ae5")
+		)
+		(pin "2"
+			(uuid "516359f0-27ff-42c5-8a7b-a501b85e328a")
+		)
+		(pin "3"
+			(uuid "21c3d916-f6c2-4103-9f9d-ec5c918c143f")
+		)
+		(pin "4"
+			(uuid "b9bfe03c-dfa7-44b3-85d8-79075719ac2f")
+		)
+		(pin "5"
+			(uuid "d3fd8aa6-d2ba-4942-8da4-036171275b6d")
+		)
+		(pin "6"
+			(uuid "a0898f6a-5a36-4243-86f1-2c94e522e1cf")
+		)
+		(pin "7"
+			(uuid "fa9342c3-a42c-4fc6-be13-ec492b8ef285")
+		)
+		(pin "8"
+			(uuid "ea7b567c-a547-47b6-b89f-6fcc800142d4")
+		)
+		(pin "9"
+			(uuid "07f108be-d9ab-42a5-b4e7-ca59b0b45d6e")
+		)
+		(instances
+			(project "cada-poc-bench-schematic"
+				(path "/7e9b8102-ae96-4dd5-8ba9-f51c4289e2e6"
+					(reference "U2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "CadaCar:Conn_2Pin_R")
+		(at 35.56 134.62 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f4869793-d4d9-4fb6-acfc-6e8508dfbf69")
+		(property "Reference" "XS1"
+			(at 35.56 127 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "USB Type-C (5 V)"
+			(at 35.56 142.24 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 35.56 134.62 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 35.56 134.62 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 35.56 134.62 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "b772054c-a5b7-4d6b-9194-0d6954506308")
+		)
+		(pin "2"
+			(uuid "8b399bde-e0b5-4765-9ecc-0c9cb889684c")
+		)
+		(instances
+			(project "cada-poc-bench-schematic"
+				(path "/7e9b8102-ae96-4dd5-8ba9-f51c4289e2e6"
+					(reference "XS1")
 					(unit 1)
 				)
 			)
