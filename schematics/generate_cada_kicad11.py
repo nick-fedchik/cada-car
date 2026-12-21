@@ -371,8 +371,8 @@ class PerfboardBuilder:
             items.append(self._make_text(ch, x, y_top_lbl, BoardLayer.BL_B_Fab, 1.05, mirrored=True))
             items.append(self._make_text(ch, x, y_bot_lbl, BoardLayer.BL_B_Fab, 1.05, mirrored=True))
 
-        x_l_lbl = self.x_min - 1.55
-        x_r_lbl = self.x_max + 1.55
+        x_l_lbl = self.x_min - 6.0
+        x_r_lbl = self.x_max + 6.0
         for r in range(1, self.nrows + 1):
             y = self.row_1_y + (r - 1) * P
             lbl = f"{r:02d}"
@@ -436,8 +436,9 @@ class PerfboardBuilder:
             fp = fps[ref]
             fp.position = self.hole_v2(row, col)
             fp.orientation = Angle.from_degrees(ang_deg)
+            # Keep assembly views crisp: show ONLY concise Reference designators, never verbose Values/nomenclature
+            fp.value_field.visible = False
             if hide_silk_refs:
-                # Move Reference to F.Fab so dense perfboard silkscreen stays DRC-clean
                 fp.reference_field.layer = BoardLayer.BL_F_Fab
             to_update.append(fp)
             if flip_bot:
@@ -481,10 +482,12 @@ class PerfboardBuilder:
                     net_objs[nname] = pad.net
                     pads_by_net.setdefault(nname, []).append((px, py, pad))
 
-        # Grid aligned EXACTLY to 2.54 mm hole pitch (STEP = P/8 = 0.3175 mm = 12.5 mil -> 4 parallel tracks per 2.54 mm!)
+        # Grid aligned EXACTLY to 2.54 mm hole pitch (STEP = P/8 = 0.3175 mm)
+        # Both offsets are multiples of 8 so EVERY FR4 hole has gx % 8 == 0 and gy % 8 == 0,
+        # and mid-corridors between hole rows/cols sit cleanly at % 8 == 4 (1.27 mm from every hole)!
         STEP = P / 8.0
         gx0 = self.col_a_x - 8 * STEP   # 2.54 mm
-        gy0 = self.row_1_y - 14 * STEP  # 3.175 mm
+        gy0 = self.row_1_y - 16 * STEP  # 2.54 mm
         nx = int(math.floor((self.x_max - 0.70 - gx0) / STEP)) + 1
         ny = int(math.floor((self.y_max - 0.70 - gy0) / STEP)) + 1
 
@@ -514,6 +517,14 @@ class PerfboardBuilder:
                         occ[(1, cgx + dx, cgy + dy)] = "__HOLE__"
                         via_occ[(cgx + dx, cgy + dy)] = "__HOLE__"
 
+        # Physical 2.54 mm FR4 perfboard hole matrix: EVERY layer-change Via MUST land on an unoccupied FR4 hole!
+        pad_hole_cells: set[tuple[int, int]] = {to_grid(px, py) for px, py, _, _ in all_pads}
+        free_hole_cells: set[tuple[int, int]] = {
+            to_grid(*self.hole_xy(r, COL_LETTERS[ci]))
+            for ci in range(self.ncols)
+            for r in range(1, self.nrows + 1)
+        } - pad_hole_cells
+
         # Build pad keepout lookup: between 2.54 mm pads (rad ~0.82 mm), midpoint is 1.27 mm -> r_trk = rad + 0.34 (~1.16 mm < 1.27 mm!)
         pad_block: dict[tuple[int, int], set[str]] = {}
         pad_near: dict[tuple[int, int], set[str]] = {}
@@ -522,7 +533,7 @@ class PerfboardBuilder:
             pgx, pgy = to_grid(px, py)
             r_trk = rad + 0.35  # safe for 0.22..0.35 mm track + >=0.20 mm DRC clearance
             r_near = rad + 0.70
-            r_via = rad + 0.68  # safe for 0.80 mm via (r=0.40) + >=0.20 mm DRC clearance
+            r_via = rad + 0.72  # safe for 1.00 mm perfboard hole via (r=0.50) + >=0.20 mm DRC clearance
             rm = int(math.ceil(r_via / STEP))
             tag = nname if nname else "__UNCONN_PAD__"
             for dx in range(-rm, rm + 1):
@@ -594,6 +605,9 @@ class PerfboardBuilder:
             return True
 
         def can_via(gx: int, gy: int, net_name: str) -> bool:
+            # STRICT PERFBOARD INVARIANT: every F.Cu <-> B.Cu transition MUST pass through an unoccupied 2.54 mm FR4 hole!
+            if (gx, gy) not in free_hole_cells:
+                return False
             vx, vy = to_mm_pt(gx, gy)
             if not (self.x_min + 1.15 <= vx <= self.x_max - 1.15 and self.y_min + 1.15 <= vy <= self.y_max - 1.15):
                 return False
@@ -640,7 +654,7 @@ class PerfboardBuilder:
             dirs = [(1, 0, 0, 1.0), (-1, 0, 1, 1.0), (0, 1, 2, 1.0), (0, -1, 3, 1.0)]
             found_state = None
             expansions = 0
-            while pq and expansions < 320000:
+            while pq and expansions < 500000:
                 f, g, lidx, gx, gy, pdir = heapq.heappop(pq)
                 if g > best.get((lidx, gx, gy), 1e18) + 1e-9:
                     continue
@@ -654,7 +668,11 @@ class PerfboardBuilder:
                     if not can_step(lidx, ngx, ngy, net_name, target_xy_cells, (sgx, sgy)):
                         continue
                     hv_pen = (0.45 if dx != 0 else 0.0) if lidx == 0 else (0.45 if dy != 0 else 0.0)
-                    step_cost = base_c + hv_pen + (0.20 if (pdir != -1 and pdir != did) else 0.0)
+                    # Route transit tracks along clean mid-corridors (%8==4) between FR4 hole rows/cols
+                    # so unoccupied 2.54 mm holes (%8==0) remain free for through-hole Via transitions!
+                    axis_rem = (ngy % 8) if dx != 0 else (ngx % 8)
+                    grid_pen = 0.0 if axis_rem == 4 else (0.12 if axis_rem in (2, 6) else 0.30)
+                    step_cost = base_c + hv_pen + grid_pen + (0.25 if (pdir != -1 and pdir != did) else 0.0)
                     pn = pad_near.get((ngx, ngy))
                     if pn and any(t != net_name for t in pn):
                         step_cost += 4.5
@@ -669,7 +687,7 @@ class PerfboardBuilder:
 
                 other_l = 1 - lidx
                 if (gx, gy) != (sgx, sgy) and can_via(gx, gy, net_name):
-                    ng = g + 5.5
+                    ng = g + 9.0
                     nst = (other_l, gx, gy)
                     if ng < best.get(nst, 1e18):
                         best[nst] = ng
@@ -704,7 +722,7 @@ class PerfboardBuilder:
         base_via_occ = dict(via_occ)
         base_created = list(created_items)
 
-        for attempt in range(8):
+        for attempt in range(16):
             occ.clear()
             occ.update(base_occ)
             via_occ.clear()
@@ -772,8 +790,9 @@ class PerfboardBuilder:
                                 vx, vy = to_mm_pt(cgx, cgy)
                                 via = Via()
                                 via.position = Vector2.from_xy_mm(vx, vy)
-                                via.diameter = from_mm(0.80)
-                                via.drill_diameter = from_mm(0.40)
+                                # Standard 2.54 mm FR4 perfboard hole jumper transition (centered exactly on a free hole!)
+                                via.diameter = from_mm(1.00)
+                                via.drill_diameter = from_mm(0.55)
                                 via.net = net_objs[nname]
                                 created_items.append(via)
                                 for dx in range(-3, 4):
@@ -1183,9 +1202,9 @@ def gen_floor2_project(kicad: KiCad) -> None:
         {
             "XP1": (3, "Q", 0.0, False),
             "U6": (13, "C", 0.0, False),      # Transverse ESP32 13C..23Q
-            "C8": (23, "A", 0.0, False),      # 23A..24A
-            "C9": (23, "B", 0.0, False),      # 23B..24B
-            "TP4": (21, "A", 0.0, False),
+            "C8": (23, "A", 0.0, True),       # 23A..24A mounted on B.Cu (under ESP32 52x29 mm body!)
+            "C9": (23, "B", 0.0, True),       # 23B..24B mounted on B.Cu (under ESP32 52x29 mm body!)
+            "TP4": (12, "A", 0.0, False),     # Open multimeter test point clear of 52x29 mm ESP32 body
             "U14": (1, "A", 0.0, False),      # J_VL_FRONT 01A..01E
             "U12": (1, "L", 0.0, False),      # APDS-9960 01L..01P
             "U11": (4, "A", 0.0, False),      # HW-127 04A..04D

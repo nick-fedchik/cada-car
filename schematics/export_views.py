@@ -198,7 +198,7 @@ def main() -> None:
         ):
             failures.append("PCB Top SVG")
         else:
-            normalize_svg_for_web(top_svg, target_width_px=1000, pad_mm=7.5)
+            normalize_svg_for_web(top_svg, target_width_px=1000, pad_mm=10.5)
 
         bot_svg = out_dir / f"{stem}-bottom-mirrored.svg"
         if not run_step(
@@ -225,7 +225,7 @@ def main() -> None:
         ):
             failures.append("PCB Bottom Mirrored SVG")
         else:
-            normalize_svg_for_web(bot_svg, target_width_px=1000, pad_mm=7.5)
+            normalize_svg_for_web(bot_svg, target_width_px=1000, pad_mm=10.5)
         if not args.skip_3d:
             if not run_step(
                 [

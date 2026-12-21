@@ -404,6 +404,7 @@ def write_footprint(
     ref_size: float | None = None,
     val_size: float | None = None,
     show_b_fab_text: bool = True,
+    crtyd_rect: tuple[float, float, float, float] | None = None,
     descr: str = "",
 ) -> None:
     """Write a KiCad 11 .kicad_mod footprint with detailed F.Fab & mirrored B.Fab outlines + Extruded 3D Body.
@@ -416,23 +417,22 @@ def write_footprint(
     h_box = y1 - y0
     cx = (x0 + x1) / 2.0
     cy = (y0 + y1) / 2.0
-    # Place Reference inside body for multi-hole modules (or just above for small passives)
+    # Assembly-drawing standard: show ONLY concise Reference designator (U1, C1, XP1, J1...) on F.Fab & mirrored B.Fab.
+    # Full nomenclature, values, and soldering guidance live in the documentation tables, keeping the board clean!
     if ref_pos:
         rx, ry = ref_pos
     elif w_box >= 5.0 and h_box >= 4.0:
-        rx, ry = cx, cy - min(1.2, h_box * 0.18)
+        rx, ry = cx, cy
     else:
         rx, ry = cx, y0 - 0.9
-    if val_pos:
-        vx, vy = val_pos
-    elif w_box >= 5.0 and h_box >= 4.0:
-        vx, vy = cx, cy + min(1.2, h_box * 0.18)
-    else:
-        vx, vy = cx, y1 + 0.9
+    vx, vy = val_pos if val_pos else (cx, y1 + 0.9)
 
-    ref_sz = ref_size if ref_size is not None else (1.15 if (w_box >= 8.0 and h_box >= 8.0) else 0.85)
-    val_sz = val_size if val_size is not None else (0.95 if (w_box >= 10.0 and h_box >= 8.0) else 0.72)
-    cx0, cy0, cx1, cy1 = (x0 + 0.05, y0 + 0.05, x1 - 0.05, y1 - 0.05) if w_box > 1.0 else (x0, y0, x1, y1)
+    ref_sz = ref_size if ref_size is not None else (1.25 if (w_box >= 8.0 and h_box >= 8.0) else 0.92)
+    val_sz = val_size if val_size is not None else 0.72
+    if crtyd_rect is not None:
+        cx0, cy0, cx1, cy1 = crtyd_rect
+    else:
+        cx0, cy0, cx1, cy1 = (x0 + 0.05, y0 + 0.05, x1 - 0.05, y1 - 0.05) if w_box > 1.0 else (x0, y0, x1, y1)
 
     lines = [
         f'(footprint "{name}"',
@@ -441,19 +441,16 @@ def write_footprint(
         '  (generator_version "11.0")',
         '  (layer "F.Cu")',
         f'  (descr "{descr or name}")',
-        f'  (property "Reference" "{ref}" (at {rx:.3f} {ry:.3f} 0) (layer "F.Fab") (effects (font (size {ref_sz:.2f} {ref_sz:.2f}) (thickness 0.16))))',
-        f'  (property "Value" "{name}" (at {vx:.3f} {vy:.3f} 0) (layer "F.Fab") (effects (font (size {val_sz:.2f} {val_sz:.2f}) (thickness 0.14))))',
-        # Front component outline (solid) + Back solder-side ghost outline (dashed on B.Fab so bottom-mirrored.svg shows every module!)
+        f'  (property "Reference" "{ref}" (at {rx:.3f} {ry:.3f} 0) (layer "F.Fab") (effects (font (size {ref_sz:.2f} {ref_sz:.2f}) (thickness 0.17))))',
+        f'  (property "Value" "{name}" (at {vx:.3f} {vy:.3f} 0) (layer "F.Fab") (hide yes) (effects (font (size {val_sz:.2f} {val_sz:.2f}) (thickness 0.14))))',
+        # Front component outline (solid) + Back solder-side ghost outline (dashed on B.Fab so bottom-mirrored.svg shows every module)
         f'  (fp_rect (start {x0:.3f} {y0:.3f}) (end {x1:.3f} {y1:.3f}) (stroke (width 0.18) (type solid)) (fill none) (layer "F.Fab"))',
         f'  (fp_rect (start {x0:.3f} {y0:.3f}) (end {x1:.3f} {y1:.3f}) (stroke (width 0.12) (type dash)) (fill none) (layer "B.Fab"))',
     ]
     if show_b_fab_text:
-        # Mirrored Reference & Value on B.Fab so bottom-mirrored.svg (exported with --mirror) reads left-to-right cleanly!
+        # Mirrored Reference only on B.Fab so bottom-mirrored.svg (exported with --mirror) reads left-to-right cleanly!
         lines.append(
-            f'  (fp_text user "${{REFERENCE}}" (at {rx:.3f} {ry:.3f} 0) (layer "B.Fab") (effects (font (size {ref_sz:.2f} {ref_sz:.2f}) (thickness 0.16)) (justify mirror)))'
-        )
-        lines.append(
-            f'  (fp_text user "${{VALUE}}" (at {vx:.3f} {vy:.3f} 0) (layer "B.Fab") (effects (font (size {val_sz:.2f} {val_sz:.2f}) (thickness 0.14)) (justify mirror)))'
+            f'  (fp_text user "${{REFERENCE}}" (at {rx:.3f} {ry:.3f} 0) (layer "B.Fab") (effects (font (size {ref_sz:.2f} {ref_sz:.2f}) (thickness 0.17)) (justify mirror)))'
         )
     lines.append(
         f'  (fp_rect (start {cx0:.3f} {cy0:.3f}) (end {cx1:.3f} {cy1:.3f}) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd"))'
@@ -790,18 +787,23 @@ def build_footprint_library() -> None:
         # Both L14 and R14 are GND; map R14 to unnumbered mechanical hole (or connect externally? L14 is the electrical GND pin)
         esp_pads.append((l_num if l_num in active_esp32 else "", idx * P, 0.0, "rect" if idx == 0 else "circle", 1.6, 0.95))
         esp_pads.append((r_num if r_num in active_esp32 else "", idx * P, 10 * P, "circle", 1.6, 0.95))
+    # Real physical PCB footprint of 30-pin ESP32-DOWD-V3 is ~52 x 29 mm (14*2.54 = 35.56 mm pin span,
+    # ~7.5 mm USB-C overhang left over cols A..B, ~8.9 mm PCB antenna overhang right past col R, ±1.8 mm Y margin).
     write_footprint(
         "ESP32_30Pin_Transverse", "U",
-        (-1.1, -1.1, 14 * P + 4.5, 10 * P + 1.1),
+        (-7.5, -1.8, 14 * P + 8.9, 10 * P + 1.8),
         esp_pads,
         height_mm=13.5, gap_mm=8.5, color=(0.14, 0.16, 0.20, 1.0),
         fab_extra=[
-            '(fp_rect (start -1.1 7.0) (end 4.5 18.4) (stroke (width 0.16) (type solid)) (fill none) (layer "F.Fab"))',
-            '(fp_text user "USB-C" (at 1.7 12.7 90) (layer "F.Fab") (effects (font (size 1.0 1.0) (thickness 0.15))))',
-            '(fp_rect (start 34.5 2.0) (end 40.0 23.4) (stroke (width 0.16) (type dash)) (fill none) (layer "F.Fab"))',
-            '(fp_text user "ANT 2.4G" (at 37.2 12.7 90) (layer "F.Fab") (effects (font (size 0.9 0.9) (thickness 0.14))))',
+            '(fp_rect (start -7.5 7.7) (end -1.0 17.7) (stroke (width 0.16) (type solid)) (fill none) (layer "F.Fab"))',
+            '(fp_text user "USB" (at -4.2 12.7 90) (layer "F.Fab") (effects (font (size 0.95 0.95) (thickness 0.15))))',
+            '(fp_rect (start 37.5 1.8) (end 42.8 23.6) (stroke (width 0.16) (type dash)) (fill none) (layer "F.Fab"))',
+            '(fp_text user "ANT" (at 40.1 12.7 90) (layer "F.Fab") (effects (font (size 0.90 0.90) (thickness 0.15))))',
         ],
-        descr="ESP32-DOWD-V3 30-pin transverse socket (13C..23Q, 25.4 mm row spacing, USB-C left, antenna right)",
+        ref_pos=(17.78, 12.7),
+        # Physical sockets on PCB surface occupy 13C..23Q; full 52x29 mm PCB hovers 8.5 mm above on ZL262 headers
+        crtyd_rect=(-1.0, -1.0, 14 * P + 1.0, 10 * P + 1.0),
+        descr="ESP32-DOWD-V3 30-pin transverse module (52x29 mm body, sockets 13C..23Q, USB-C left, antenna right)",
     )
 
     # 13. ESP32-CAM 16-pin socket (F2: left row 08B..15B, right row 08K..15K, spacing 9*2.54 = 22.86 mm)
@@ -833,10 +835,8 @@ def build_footprint_library() -> None:
         height_mm=11.5, gap_mm=8.5, color=(0.08, 0.10, 0.14, 1.0),
         fab_extra=[
             '(fp_rect (start -4.5 3.5) (end 14.5 18.5) (stroke (width 0.16) (type solid)) (fill none) (layer "F.Fab"))',
-            '(fp_text user "OLED 128x64" (at 5.0 11.0 0) (layer "F.Fab") (effects (font (size 1.1 1.1) (thickness 0.16))))',
         ],
-        ref_pos=(5.0, 7.5),
-        val_pos=(5.0, 14.5),
+        ref_pos=(5.0, 11.0),
         descr="OLED 0.96 inch SSD1306 I2C V2 (GND-VCC-SCL-SDA at 02C..02F, body 01A..11I)",
     )
 
