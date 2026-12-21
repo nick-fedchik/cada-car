@@ -1,0 +1,23 @@
+/*
+ * Devicetree overlay for CaDA Rover on ESP32-DOWD-V3 (30-pin DevKitC)
+ * Pin assignments mirror firmware/common/board_pins.h and docs/wiring-and-layout.md.
+ */
+
+&i2c0 {
+	status = "okay";
+	clock-frequency = <I2C_BITRATE_FAST>; /* 400 kHz */
+};
+
+&ledc0 {
+	status = "okay";
+	/* Channels 0..3: GPIO25/26 (260SC traction) and GPIO27/33 (F130 steering) @ 20 kHz */
+};
+
+&uart2 {
+	status = "okay";
+	current-speed = <115200>;
+};
+
+&wdt0 {
+	status = "okay";
+};

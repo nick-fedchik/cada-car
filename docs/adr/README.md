@@ -90,5 +90,5 @@ flowchart TB
 * [`../../ROADMAP.md`](../../ROADMAP.md) — дорожня карта проєкту та план випробувань першої фази.
 * [`../software-and-c2-memo.md`](../software-and-c2-memo.md) — зведене програмне та архітектурне мемо.
 * [`../protocol-and-cada-ctl.md`](../protocol-and-cada-ctl.md) — специфікація бінарного протоколу Wi-Fi UDP та консольного пульта `cada_ctl`.
-* [`../hardware.md`](../hardware.md), [`../wiring-and-layout-poc.md`](../wiring-and-layout-poc.md) та [`../wiring-and-layout.md`](../wiring-and-layout.md) — апаратна специфікація, покрокові макети PoC і чистові двосторонні монтажні схеми.
+* [`../hardware.md`](../hardware.md), [`../wiring-and-layout-poc.md`](../wiring-and-layout-poc.md) та [`../wiring-and-layout.md`](../wiring-and-layout.md) — апаратна специфікація, настільний стенд PoC-1 і чистові двосторонні монтажні схеми бортових стеків.
 * [`../stock-chassis.md`](../stock-chassis.md) та [`../wireless-docking.md`](../wireless-docking.md) — початковий стан донорського шасі й інженерний розрахунок індуктивної підзарядки.

@@ -1,10 +1,12 @@
 # Build artifacts
 build/
 build-*/
-hil/*/build/
 firmware/*/build/
+firmware/*/*/build/
 firmware/*/sdkconfig
 firmware/*/sdkconfig.old
+firmware/*/*/sdkconfig
+firmware/*/*/sdkconfig.old
 dist/
 out/
 .pio/

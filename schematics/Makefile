@@ -9,15 +9,12 @@ OUT_DIR ?= ../docs/kicad11
 KICAD10_DIST ?= dist-kicad10
 
 PROJECTS := \
-	floor1-power-drives \
-	floor2-esp32-sensors \
-	poc-main-m1 \
-	poc-main-m2 \
-	front-f1-sensors \
-	front-f2-camera \
 	stock-chassis \
 	poc-bench \
-	poc-autonomous
+	floor2-esp32-sensors \
+	floor1-power-drives \
+	front-f2-camera \
+	front-f1-sensors
 
 .PHONY: all libs generate verify downgrade-kicad10 clean
 

@@ -1,4 +1,0 @@
-(fp_lib_table
-  (version 7)
-  (lib (name "CadaCar")(type "KiCad")(uri "${KIPRJMOD}/../libs/CadaCar.pretty")(options "")(descr "CaDA Car perfboard footprints"))
-)

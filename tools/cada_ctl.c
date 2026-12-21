@@ -1,3 +1,19 @@
+/*
+ * cada_ctl.c — Console Wi-Fi UDP controller & scripted test runner for CaDA Rover.
+ *
+ * Architecture:
+ *   - Uses libcada_client (client/cada_client.c) for background 100 ms monotonic UDP
+ *     heartbeats (24-byte command frames with CRC-16) and 48-byte telemetry reception.
+ *   - Supports four operating modes:
+ *       1) Interactive terminal (raw non-blocking TTY) + optional Linux joystick (/dev/input/js0)
+ *       2) Scripted batch sequences via --exec "clear,arm,start,drive:T:S:MS,stop,disarm"
+ *       3) Standard acceptance sequence TC-POC-01 via --demo-poc01
+ *       4) Timed constant-throttle bench run via --auto-run-throttle + --duration-ms
+ *   - Safety invariant: on normal exit or SIGINT/SIGTERM, explicitly commands zero drive,
+ *     STOP, and DISARM before closing the UDP socket.
+ *
+ * See tools/README.md and docs/protocol-and-cada-ctl.md for CLI reference and wire format.
+ */
 #define _POSIX_C_SOURCE 200809L
 
 #include "cada_client.h"
@@ -20,11 +36,13 @@ static volatile sig_atomic_t g_stop = 0;
 static struct termios g_orig_termios;
 static bool g_raw_tty = false;
 
+/* Mark main loop for graceful STOP + DISARM shutdown on Ctrl+C / SIGTERM. */
 static void on_sigint(int sig) {
     (void)sig;
     g_stop = 1;
 }
 
+/* Restore original terminal attributes registered with atexit(). */
 static void restore_tty(void) {
     if (g_raw_tty) {
         tcsetattr(STDIN_FILENO, TCSANOW, &g_orig_termios);
@@ -32,6 +50,7 @@ static void restore_tty(void) {
     }
 }
 
+/* Put interactive stdin into non-blocking, non-canonical raw mode for single-key control. */
 static void setup_raw_tty(void) {
     if (!isatty(STDIN_FILENO)) {
         return;
@@ -49,6 +68,7 @@ static void setup_raw_tty(void) {
     }
 }
 
+/* EINTR-safe millisecond sleep using POSIX nanosleep(). */
 static void sleep_ms(uint32_t ms) {
     struct timespec ts;
     ts.tv_sec = (time_t)(ms / 1000u);
@@ -57,6 +77,7 @@ static void sleep_ms(uint32_t ms) {
     }
 }
 
+/* Decode telemetry fault bitmask (CADA_FAULT_*) into a pipe-delimited string. */
 static void format_fault_flags(uint16_t flags, char *buf, size_t len) {
     if (flags == 0u) {
         snprintf(buf, len, "NONE");
@@ -84,6 +105,7 @@ static void format_fault_flags(uint16_t flags, char *buf, size_t len) {
     }
 }
 
+/* Normalize raw Linux joystick axis [-32767..+32767] into [-1000..+1000] permille with deadzone. */
 static int16_t apply_deadzone_permille(int16_t raw_js, int16_t dz_permille) {
     int32_t norm = ((int32_t)raw_js * 1000) / 32767;
     if (norm > 1000) {
@@ -100,6 +122,7 @@ static int16_t apply_deadzone_permille(int16_t raw_js, int16_t dz_permille) {
     return (int16_t)((norm < 0) ? -scaled : scaled);
 }
 
+/* Parse and range-validate a signed 16-bit CLI option value. */
 static bool parse_i16_range(const char *opt, const char *s, int16_t min_v, int16_t max_v, int16_t *out) {
     if (s == NULL || *s == '\0') {
         fprintf(stderr, "cada_ctl: empty argument for %s\n", opt);
@@ -116,6 +139,7 @@ static bool parse_i16_range(const char *opt, const char *s, int16_t min_v, int16
     return true;
 }
 
+/* Refresh drive setpoint every 50 ms for total_ms while background thread maintains UDP heartbeat. */
 static void hold_drive_ms(cada_client_t *cli, int16_t thr, int16_t steer, uint32_t total_ms) {
     uint32_t done = 0u;
     while (done < total_ms) {
@@ -126,6 +150,7 @@ static void hold_drive_ms(cada_client_t *cli, int16_t thr, int16_t steer, uint32
     }
 }
 
+/* Execute built-in acceptance sequence TC-POC-01 (+60% 3s, -60% 3s, clean DISARM). */
 static int run_demo_poc01(cada_client_t *cli) {
     printf("[cada_ctl] Running TC-POC-01 sequence: ARM -> START +60%% (3s) -> STOP -> START -60%% (3s) -> STOP -> DISARM\n");
     sleep_ms(250u); /* establish steady 100 ms heartbeat stream */
@@ -166,6 +191,11 @@ static int run_demo_poc01(cada_client_t *cli) {
                : 0;
 }
 
+/*
+ * Execute a comma/semicolon-delimited batch command sequence from --exec.
+ * Supported tokens: clear, arm, disarm, start, stop, estop, drive:THR:STEER[:MS], wait:MS.
+ * Prints a telemetry snapshot after every step and returns non-zero on unknown token.
+ */
 static int run_exec_script(cada_client_t *cli, const char *script) {
     char buf[512];
     snprintf(buf, sizeof(buf), "%s", script);

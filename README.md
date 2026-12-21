@@ -21,50 +21,62 @@
    * силова частина на двох перевірених двоканальних модулях транзисторних мостів **MX1508** («Солдер») на польових транзисторах з ізольованим затвором (англ. *Metal-Oxide-Semiconductor Field-Effect Transistor*, MOSFET), двох підвищувальних імпульсних перетворювачах постійної напруги **MT3608** (3,6 В → 5,00 В) і двонапрямному цифровому вимірювачі потужності **INA226** (одноканальний екземпляр MX1508 `RCS 187023` залишено суто для настільного HIL-стенда);
    * навігаційні та охоронні датчики: шестіосьовий інерціальний вимірювальний модуль (англ. *Inertial Measurement Unit*, IMU) **LSM6DS3**, тривісний магнітометр **HW-127**, два часопролітні лазерні далекоміри (англ. *Time-of-Flight*, ToF) **VL53L0X** (передній і задній), оптичний сенсор жестів та освітленості **APDS-9960**, цифровий датчик температури й вологості **HDC1080**, мікрохвильовий доплерівський радар **RCWL-0516**, тепловий інфрачервоний датчик руху **SR-505**, екран локальної діагностики **OLED 0,96"** та магнітний тахометр заднього колеса на біполярному датчику Холла **SS41F**;
    * базовий контур оператора та обчислень: робоча станція **AORUS-5-SE** (GeForce RTX 3070, SM 8.6) і стаціонарний вузол **Jetson AGX Orin (J501)** (SM 8.7) на спільній графічній архітектурі NVIDIA Ampere з точкою доступу Wi-Fi на адаптері **TP-Link TL-WN722N**, бездротовий геймпад **GamePro MG680**, дротовий еталон **Logitech F310** та смартфон **Samsung Galaxy S22** (Android 8.0+ / ChromeOS, `minSdk 26`) для мобільного пульта.
-3. **Програмний стек (Фаза 0.5), прискорювач Ampere та HIL-стенд реалізовані:**
+3. **Програмний стек (Фаза 0.5) реалізовано:**
    * спільне переносне ядро мовою **C11** без прив'язки до операційної системи ([`include/cada_proto.h`](include/cada_proto.h), [`include/cada_fsm.h`](include/cada_fsm.h), [`core/cada_fsm.c`](core/cada_fsm.c)) — 24-байтний кадр команд і 48-байтний кадр телеметрії з контрольною сумою CRC-16/CCITT-FALSE, 7-становий детермінований автомат безпеки приводу, шлюз допуску команд за [`ADR-005`](docs/adr/ADR-005-hybrid-edge-ai-and-safety-admission-gate.md), захист упорів керма F130 (обмеження утримання 75 % після 220 мс) та статичний кільцевий буфер датчиків;
-   * клієнтський рушій зв'язку [`client/cada_client.c`](client/cada_client.c) (монотонний пульс кожні 100 мс, кільцеві буфери осцилограм, запис телеметрії у CSV), мережевий імітатор шасі [`tools/cada_sim.c`](tools/cada_sim.c) (модель батареї 3S Ni-MH, пускового струму 260SC, тахометра SS41F та сокета інжекції аварій 127.0.0.1:4211), імітатор потоку камери [`tools/cada_mjpeg_sim.c`](tools/cada_mjpeg_sim.c) та консольний пульт [`tools/cada_ctl.c`](tools/cada_ctl.c) (v1.3.1, сценарний режим `--exec`);
-   * стаціонарна приладова панель оператора [`c2/`](c2/) (`cada_c2` на базі **SDL2 + OpenGL 3 + Dear ImGui + ImPlot + libturbojpeg**) із живими осцилограмами V\_SYS, I\_SYS і RSSI, підтримкою геймпадів та апаратним відеоконвеєром **NVIDIA Ampere** ([`c2/ampere_gpu_pipeline.cu`](c2/ampere_gpu_pipeline.cu): nvJPEG + трикласовий рушій сприйняття TensorRT FP16 + детектор стикувальної мітки у CUDA + пряме відображення CUDA-OpenGL Interop під архітектури SM 8.6 і SM 8.7);
+   * клієнтський рушій зв'язку [`client/cada_client.c`](client/cada_client.c) (монотонний пульс кожні 100 мс, кільцеві буфери осцилограм, запис телеметрії у CSV), консольний пульт [`tools/cada_ctl.c`](tools/cada_ctl.c) (v1.3.1, інтерактивна клавіатура, геймпад і сценарний режим `--exec`) та мережевий імітатор шасі [`tools/cada_sim.c`](tools/cada_sim.c) — докладний опис у [`tools/README.md`](tools/README.md);
    * мобільний пульт керування [`android/`](android/) виключно мовою **Kotlin** (Jetpack Compose, `minSdk 26`, без NDK та JNI) із побітовою сумісністю з еталонними бінарними векторами [`tests/vectors/`](tests/vectors/), підтримкою геймпадів по Bluetooth HID та USB-OTG і автоматичною безпечною зупинкою при згортанні додатка;
-   * бортові модулі C11 без операційної системи та прошивки ESP-IDF: драйвери шини I²C [`core/cada_i2c_drivers.c`](core/cada_i2c_drivers.c) (INA226 на адресі 0x41, розведення двох VL53L0X на 0x30 та 0x31 через лінію XSHUT, HDC1080, SSD1306), режим тихої варти [`core/cada_guard.c`](core/cada_guard.c), скінченний автомат індуктивного паркування й заряджання 3S Ni-MH [`core/cada_docking.c`](core/cada_docking.c), квантований класифікатор поверхні INT8 1D-CNN+MLP [`core/cada_surface_ml.c`](core/cada_surface_ml.c) (17 168 байтів ваг у Flash, конвеєр навчання [`tools/train_surface_int8.py`](tools/train_surface_int8.py)), робоча ходова прошивка [`firmware/esp32_rover/`](firmware/esp32_rover/) і прошивка камери [`firmware/esp32_cam/`](firmware/esp32_cam/);
-   * локальний пакет стендової ко-симуляції Hardware-in-the-Loop для вузлів **PYNQ-Z1** (XC7Z020 + OpenXC7 + PREEMPT\_RT) у каталозі [`hil/pynq-z1/`](hil/pynq-z1/): синтезоване ядро AXI3 (досягнута частота 111,84 МГц при вимозі 100 МГц, 2341 LUT, 794 FF, 0 DSP48E1), 10-наносекундний секундомір аварійної відсічки INA\_ALERT / DEADMAN, детектор наскрізного струму H-мосту, замкнений C++17 тест Verilator [`tests/test_pynq_hil_verilator.cpp`](tests/test_pynq_hil_verilator.cpp) та 32-бітна крос-збірка armv7l ([`cmake/arm-linux-gnueabihf.cmake`](cmake/arm-linux-gnueabihf.cmake)).
+   * бортові модулі C11 без операційної системи та прошивки з розділенням за RTOS (`firmware/common/`, `firmware/freertos/` під ESP-IDF та підготовлений каркас `firmware/zephyr/`): драйвери шини I²C [`core/cada_i2c_drivers.c`](core/cada_i2c_drivers.c) (INA226 на адресі 0x41, розведення двох VL53L0X на 0x30 та 0x31 через лінію XSHUT, HDC1080, SSD1306), режим тихої варти [`core/cada_guard.c`](core/cada_guard.c), скінченний автомат індуктивного паркування й заряджання 3S Ni-MH [`core/cada_docking.c`](core/cada_docking.c), квантований класифікатор поверхні INT8 1D-CNN+MLP [`core/cada_surface_ml.c`](core/cada_surface_ml.c) (17 168 байтів ваг у Flash, конвеєр навчання [`tools/train_surface_int8.py`](tools/train_surface_int8.py)), ходова прошивка FreeRTOS [`firmware/freertos/esp32_rover/`](firmware/freertos/esp32_rover/), прошивка камери [`firmware/freertos/esp32_cam/`](firmware/freertos/esp32_cam/) та каркас майбутньої міграції [`firmware/zephyr/`](firmware/zephyr/).
 4. **Живі стендові випробування на шасі (Фаза 1, PoC-1 — грудень 2026 р.):**
    * прошитий контролер ESP32-DOWD-V3 на гвинтовій платі розширення з акумулятором 3S Ni-MH 600 мА·год і драйвером MX1508 успішно відпрацював на вивішених колесах автоматизовані сценарії `cada_ctl --exec`: плавний розгін до 85 % і реверс тягового двигуна 260SC, повороти керма F130 зі скиданням струму утримання до 75 % через 220 мс та миттєве блокування при втраті зв'язку; наступний крок — паяння обох двоповерхових бортових стеків із монітором INA226 (0x41) та екраном OLED (0x3C).
 
 ---
 
+## Структура вихідного коду
+
+| Каталог | Призначення |
+| :--- | :--- |
+| [`include/`](include/) та [`core/`](core/) | Спільне OS-free ядро C11 (протокол UDP, автомат безпеки, драйвери I²C, варта, докінг, INT8-класифікатор) — використовується в обох RTOS і на хості |
+| [`firmware/common/`](firmware/common/) | Спільні для всіх ОС заголовки бортових прошивок (`board_pins.h`, `rover_runtime.h`, `cam_protocol.h`) |
+| [`firmware/freertos/`](firmware/freertos/) | Поточні прошивки ESP-IDF / FreeRTOS (`esp32_rover/`, `esp32_cam/`) |
+| [`firmware/zephyr/`](firmware/zephyr/) | Підготовлений каркас під майбутню міграцію на Zephyr RTOS (`esp32_rover/`, `esp32_cam/`) |
+| [`client/`](client/) | POSIX UDP клієнтська бібліотека `libcada_client` (heartbeat 100 мс, буфери телеметрії, CSV) |
+| [`tools/`](tools/) | Консольний пульт [`cada_ctl`](tools/README.md), програмний імітатор шасі `cada_sim` та скрипт навчання ваг `train_surface_int8.py` |
+| [`android/`](android/) | Мобільний пульт керування мовою Kotlin (Jetpack Compose, Android 8.0+) |
+| [`tests/`](tests/) | Модульні та інтеграційні тести CTest + бінарні golden-вектори протоколу |
+| [`cmake/`](cmake/) | Toolchain-файли крос-компіляції (`aarch64`, `armv7l`) |
+| [`docs/`](docs/) та [`schematics/`](schematics/) | Інженерна документація та нативні проєкти схем і плат KiCad 11 |
+
+---
+
 ## Збірка та запуск програмних компонентів
 
-### Нативні інструменти C11 / C++17 (`x86_64`, `aarch64`, `armv7l`) та HIL-симуляція
+### Нативні інструменти C11 (`cada_ctl`, `cada_sim`, тести)
 
 ```bash
-# Базова збірка (імітатори, консольний пульт, модульні тести, ко-симуляція Verilator та панель cada_c2)
+# Базова збірка та запуск тестів
 cmake -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
 ctest --test-dir build --output-on-failure
 
-# Збірка приладової панелі з апаратним конвеєром NVIDIA Ampere (RTX 3070 SM 8.6 / Orin SM 8.7)
-cmake -B build-cuda -G Ninja -DCMAKE_BUILD_TYPE=Release -DCADA_ENABLE_CUDA_TRT=ON
-cmake --build build-cuda
-
-# Крос-компіляція базових утиліт і тестів під ARM64 (Jetson AGX Orin) та ARMv7l (PYNQ-Z1 PREEMPT_RT)
+# Крос-компіляція базових утиліт і тестів під ARM64 (Jetson AGX Orin)
 cmake -B build-aarch64 -DCMAKE_TOOLCHAIN_FILE=cmake/aarch64-linux-gnu.cmake -DCMAKE_BUILD_TYPE=Release
 cmake --build build-aarch64 -j && ctest --test-dir build-aarch64 --output-on-failure
-
-cmake -B build-armv7l -DCMAKE_TOOLCHAIN_FILE=cmake/arm-linux-gnueabihf.cmake -DCMAKE_BUILD_TYPE=Release
-cmake --build build-armv7l -j && ctest --test-dir build-armv7l --output-on-failure
-
-# Локальний синтез та трасування бітстріму OpenXC7 і компіляція .dtbo для PYNQ-Z1 (без доступу до плат)
-make -C hil/pynq-z1 all
 ```
 
-Приклад локального стендового прогону без фізичного шасі:
+Приклад локального прогону `cada_ctl` проти програмного імітатора `cada_sim` (без фізичного шасі):
 
 ```bash
-./build-cuda/cada_sim --port 4210 --ctrl-port 4211 &
-./build-cuda/cada_mjpeg_sim --port 18081 --fps 30 &
-__NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia ./build-cuda/cada_c2 --port 4210 --cam-port 18081
+./build/cada_sim --port 4210 --ctrl-port 4211 &
+./build/cada_ctl --host 127.0.0.1 --port 4210 --demo-poc01
 ```
+
+Робота з реальним шасі по Wi-Fi (точка доступу **CADA-ROVER**, `192.168.4.1:4210`):
+
+```bash
+./build/cada_ctl --host 192.168.4.1 --port 4210
+```
+
+Докладний опис усіх параметрів, клавіш керування та сценарного режиму `--exec` наведено в [`tools/README.md`](tools/README.md) та [`docs/protocol-and-cada-ctl.md`](docs/protocol-and-cada-ctl.md).
 
 ### Мобільний пульт Android (`Kotlin + Jetpack Compose`)
 
@@ -84,7 +96,7 @@ cd android
 * [`docs/adr/README.md`](docs/adr/README.md) — реєстр архітектурних рішень (ADR-001..ADR-005) зі структурними блок-схемами, діаграмами станів і часовими схемами обміну.
 * [`docs/stock-chassis.md`](docs/stock-chassis.md) — інженерне обстеження штатної плати приймача SY-C51001R-DL (2,4 ГГц), розводки тумблера живлення SPDT і пускових струмів двигунів 260SC та F130.
 * [`docs/hardware.md`](docs/hardware.md) — апаратна специфікація донорського шасі, двостекової механічної надбудови на стійках M2,5 і шлейфах IDC та розподілу адрес двопровідної послідовної шини обміну даними (англ. *Inter-Integrated Circuit*, I²C).
-* [`docs/wiring-and-layout-poc.md`](docs/wiring-and-layout-poc.md) — покрокові принципові, лабораторні та монтажні схеми рівня Proof of Concept (настільний стенд PoC-1, автономна принципова схема живлення та двостекова бортова розпіновка плат 70 × 50 мм і 60 × 40 мм на шпильках M2,5).
+* [`docs/wiring-and-layout-poc.md`](docs/wiring-and-layout-poc.md) — перші настільні безпайкові випробування Proof of Concept (стенд PoC-1: перевірка керування двигунами 260SC і F130 командами по Wi-Fi UDP із контролем струму через INA226).
 * [`docs/wiring-and-layout.md`](docs/wiring-and-layout.md) — принципові електричні схеми обох стеків, двосторонні монтажні схеми плат FR4 70 × 50 мм та 60 × 40 мм, таблиці координат отворів, повний розподіл усіх 30 виводів контролера ESP32 та методика передпускової перевірки мультиметром UNI-T UT136B+.
 * [`docs/wireless-docking.md`](docs/wireless-docking.md) — проєктування безконтактної індуктивної док-станції, розрахунок баластного опору для збірки 3S Ni-MH і алгоритм паркування за струмом шунта INA226.
 * [`docs/glossary.md`](docs/glossary.md) — словник технічних скорочень, англомовних абревіатур та літерних позиційних позначень на електричних схемах.
