@@ -95,6 +95,7 @@ cd android
 * [`docs/system-architecture-spec.md`](docs/system-architecture-spec.md) — System Architecture Specification (System, HW і SW Spec по прийнятих і перевірених рішеннях).
 * [`docs/adr/README.md`](docs/adr/README.md) — реєстр атомарних архітектурних рішень (`ADR-001..ADR-009`).
 * [`ROADMAP.md`](ROADMAP.md) — актуальний поетапний план робіт і чеклист приймальних випробувань.
+* [`docs/plans/README.md`](docs/plans/README.md) — управлінські та інженерні плани проєкту (ProjectPlan, EngineeringPlan із Tool Criteria Evaluation / TQR, Master TestPlan).
 * [`docs/aspice-development-guide.md`](docs/aspice-development-guide.md) — прикладний гід із розробки за V-моделлю ASPICE на прикладі CaDA Rover (послідовність робіт, віхи M0..M5, плюси та мінуси).
 * [`docs/safety/README.md`](docs/safety/README.md) — комплект Automotive Safety за ISO 26262 (tailored: QM + навчальний ASIL A, SafetyPlan, HARA, FSC/TSC, FMEA/FTA, DFAR, SW-SEooC, Safety Case та SAR).
 * [`docs/cybersecurity/README.md`](docs/cybersecurity/README.md) — мінімальний комплект Automotive Cybersecurity за ISO/SAE 21434 (tailored CAL 1: CybersecurityPlan, Item & CIL, TARA, CSR, Verification Case та CAR).
