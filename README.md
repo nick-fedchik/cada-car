@@ -42,6 +42,7 @@
 | [`client/`](client/) | POSIX UDP клієнтська бібліотека `libcada_client` (heartbeat 100 мс, буфери телеметрії, CSV) |
 | [`tools/`](tools/) | Консольний пульт [`cada_ctl`](tools/README.md), програмний імітатор шасі `cada_sim` та скрипт навчання ваг `train_surface_int8.py` |
 | [`android/`](android/) | Мобільний пульт керування мовою Kotlin (Jetpack Compose, Android 8.0+) |
+| [`c2/`](c2/README.md) | Зарезервоване місце (плейсхолдер) для майбутньої графічної панелі оператора Linux після збирання заліза |
 | [`tests/`](tests/) | Модульні та інтеграційні тести CTest + бінарні golden-вектори протоколу |
 | [`cmake/`](cmake/) | Toolchain-файли крос-компіляції (`aarch64`, `armv7l`) |
 | [`docs/`](docs/) та [`schematics/`](schematics/) | Інженерна документація та нативні проєкти схем і плат KiCad 11 |
