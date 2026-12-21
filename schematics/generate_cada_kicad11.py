@@ -1032,6 +1032,25 @@ def gen_floor1_project(kicad: KiCad) -> None:
         sb.stub_label(xp2, pnum, net, dx_mm=-7.62)
     sb.stub_power(xp2, "9", "power:+3V3", dx_mm=-7.62, dy_mm=0.0)
 
+    # Rear lighting header J4 (24B..24D):
+    #   - Pin 1 (24B TAIL_STOP): red tail/brake lights via R7=330 Ohm from dedicated PWM channel TAIL_STOP_CTRL
+    #     (single-pin jumper J5 at 23C <- GPIO5 on Floor 2: 30% night tail with APDS-9960, 100% on braking/RAMP_DOWN/ESTOP!)
+    #   - Pin 2 (24C GND): common cathode return to Star GND
+    #   - Pin 3 (24D REV_WHT): white reverse light via R8=100 Ohm from DRV_IN2
+    #     (active ONLY after full stop and real reverse in cada_fsm.c, never during forward deceleration!)
+    j5 = sb.place("Connector:TestPoint", "J5", "TAIL_STOP_IN", 106.68, 226.06, fp="CadaCar:TestPoint_1P_2.54")
+    r7 = sb.place("Device:R", "R7", "330 Ом", 127.00, 226.06, fp="CadaCar:Res_THT_V_P2.54", ori=SSO.SSO_90)
+    r8 = sb.place("Device:R", "R8", "100 Ом", 127.00, 236.22, fp="CadaCar:Res_THT_V_P2.54", ori=SSO.SSO_90)
+    j4 = sb.place("Connector_Generic:Conn_01x03", "J4", "J_REAR_LIGHT", 152.40, 231.14, fp="CadaCar:Header_1x3_Rear_Light")
+    sb.stub_label(j5, "1", "TAIL_STOP_CTRL", dx_mm=5.08)
+    sb.stub_label(r7, "1", "TAIL_STOP_CTRL", dx_mm=-5.08)
+    sb.stub_label(r8, "1", "DRV_IN2", dx_mm=-5.08)
+    sb.stub_label(r7, "2", "TAIL_RED", dx_mm=5.08)
+    sb.stub_label(r8, "2", "REV_WHT", dx_mm=5.08)
+    sb.stub_label(j4, "1", "TAIL_RED", dx_mm=-5.08)
+    sb.stub_gnd(j4, "2", dx_mm=-10.16, dy_mm=0.0)
+    sb.stub_label(j4, "3", "REV_WHT", dx_mm=-5.08)
+
     # 4 corner M2.5 mounting holes
     sb.add_mounting_holes(38.10, 238.76, 4)
     sb.finish()
@@ -1044,8 +1063,12 @@ def gen_floor1_project(kicad: KiCad) -> None:
             "XP2": (2, "P", 0.0, True),       # Flipped to B.Cu! Pin 1 -> 02P, Pin 14 -> 01J, mouth forward (-Y)
             "J1": (19, "R", 0.0, False),      # 3-pin J_BAT DG301-5.0-3P12 right edge: 19R, 21R, 23R
             "J3": (11, "A", 0.0, False),      # 2-pin M2 DT-166 left edge: 11A, 13A
-            "J2": (24, "E", 0.0, False),      # 2-pin M1 DT-166 rear edge: 24E, 24G
-            "XS1": (24, "I", 0.0, False),     # 2-pin DC308 rear edge: 24I, 24J
+            "J4": (24, "B", 0.0, False),      # 3-pin Rear Lights (24B=TAIL_STOP, 24C=GND, 24D=REV_WHT)
+            "J5": (23, "C", 0.0, False),      # 1-pin TAIL_STOP_CTRL input (<- GPIO5 on Floor 2)
+            "R7": (22, "B", 0.0, False),      # 330 Ohm (22B..23B) TAIL_STOP_CTRL -> TAIL_RED
+            "R8": (22, "D", 0.0, False),      # 100 Ohm (22D..23D) DRV_IN2 -> REV_WHT
+            "J2": (24, "F", 0.0, False),      # 2-pin M1 DT-166 rear edge: 24F, 24H
+            "XS1": (24, "J", 0.0, False),     # 2-pin DC308 rear edge: 24J, 24K
             "XS2": (24, "M", 0.0, False),     # 2-pin WPT rear edge: 24M, 24O
             "VD1": (21, "M", 0.0, False),     # 21M anode .. 21O cathode
             "R1": (19, "M", 0.0, False),      # 19M..19P ballast

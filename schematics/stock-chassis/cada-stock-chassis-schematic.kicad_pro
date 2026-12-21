@@ -488,7 +488,7 @@
       {
         "filename": "cada-stock-chassis-schematic.kicad_sch",
         "name": "",
-        "uuid": "7c2a5a49-cea8-4da8-ad1c-31c60ee3502d"
+        "uuid": "2de5381f-4603-4dd3-b063-57247762bdc8"
       }
     ],
     "used_designators": "",
@@ -496,7 +496,7 @@
   },
   "sheets": [
     [
-      "7c2a5a49-cea8-4da8-ad1c-31c60ee3502d",
+      "2de5381f-4603-4dd3-b063-57247762bdc8",
       ""
     ]
   ],

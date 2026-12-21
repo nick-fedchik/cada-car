@@ -928,6 +928,25 @@ def build_footprint_library() -> None:
         descr="Ceramic 100 nF capacitor on 2.54 mm pitch",
     )
     write_footprint(
+        "Res_THT_V_P2.54", "R",
+        (-1.1, -0.9, 1.1, P + 0.9),
+        [("1", 0.0, 0.0, "circle", 1.50, 0.85), ("2", 0.0, P, "circle", 1.50, 0.85)],
+        height_mm=8.5, gap_mm=0.0, color=(0.24, 0.56, 0.78, 1.0),
+        descr="Standing 0.25 W metal-film resistor on 2.54 mm (1-hole) vertical pitch",
+    )
+    write_footprint(
+        "Header_1x3_Rear_Light", "J",
+        (-1.1, -1.3, 2 * P + 1.1, 1.5),
+        [
+            ("1", 0 * P, 0.0, "rect", 1.55, 0.90),   # 24B TAIL_RED
+            ("2", 1 * P, 0.0, "circle", 1.55, 0.90), # 24C GND
+            ("3", 2 * P, 0.0, "circle", 1.55, 0.90), # 24D REV_WHT
+        ],
+        height_mm=8.5, gap_mm=0.0, color=(0.78, 0.16, 0.16, 1.0),
+        ref_pos=(P, -2.0),
+        descr="3-pin 2.54 mm rear light header J4 (24B=TAIL_RED, 24C=GND, 24D=REV_WHT)",
+    )
+    write_footprint(
         "Res_THT_V_P5.08", "R",
         (-1.3, -0.9, 1.3, 2 * P + 0.9),
         [("1", 0.0, 0.0, "circle", 1.55, 0.85), ("2", 0.0, 2 * P, "circle", 1.55, 0.85)],
