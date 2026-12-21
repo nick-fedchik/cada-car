@@ -29,4 +29,4 @@
 
 ---
 
-**Пов'язані документи:** [`../aspice-development-guide.md`](../aspice-development-guide.md), [`../requirements/README.md`](../requirements/README.md), [`../system-architecture-spec.md`](../system-architecture-spec.md), [`../system-integration-and-testing.md`](../system-integration-and-testing.md).
+**Пов'язані документи:** [`../aspice-development-guide.md`](../aspice-development-guide.md), [`../cybersecurity/README.md`](../cybersecurity/README.md), [`../requirements/README.md`](../requirements/README.md), [`../system-architecture-spec.md`](../system-architecture-spec.md), [`../system-integration-and-testing.md`](../system-integration-and-testing.md).
