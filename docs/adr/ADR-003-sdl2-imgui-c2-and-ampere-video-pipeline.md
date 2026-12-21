@@ -1,8 +1,8 @@
 # ADR-003: Стаціонарна приладова панель на SDL2 + Dear ImGui + ImPlot та графічний конвеєр NVIDIA Ampere
 
-* **Статус:** Прийнято
-* **Дата:** 2026-12-07
-* **Пов'язані документи:** [`../software-and-c2-memo.md`](../software-and-c2-memo.md), [`../../VISION.md`](../../VISION.md)
+* **Статус:** Прийнято (реалізовано у `c2/`)
+* **Дата:** 2026-12-07 (актуалізовано: 2026-12-21)
+* **Пов'язані документи:** [`../software-and-c2-memo.md`](../software-and-c2-memo.md), [`../protocol-and-cada-ctl.md`](../protocol-and-cada-ctl.md), [`../../VISION.md`](../../VISION.md)
 
 ---
 
