@@ -47,7 +47,7 @@ def normalize_svg_for_web(
         f'viewBox="{nx:.4f} {ny:.4f} {nw:.4f} {nh:.4f}"'
     )
     txt = txt[: m.start()] + new_hdr + txt[m.end() :]
-    bg_color = "#F7F8FA" if kind == "pcb" else "#FAF9F6"
+    bg_color = "#FAF9F5"
     bg_rect = (
         f'\n<rect x="{nx:.4f}" y="{ny:.4f}" width="{nw:.4f}" height="{nh:.4f}" '
         f'fill="{bg_color}" stroke="none"/>\n'
