@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Offline trainer, INT8 quantizer, and bit-exact golden vector generator
-for the CaDA onboard surface & wheel-slip classifier (ADR-005, Issue #13).
+for the CaDA onboard surface & wheel-slip classifier (offline training tool).
 
 Architecture (pure integer C11 target, ~16.8 KiB .rodata, zero malloc):
   Input:  [16][8] int8_t normalized sensor ring window

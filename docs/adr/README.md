@@ -1,94 +1,19 @@
-# Реєстр архітектурних рішень проєкту
+# Реєстр архітектурних рішень (ADR)
 
-> **Призначення каталогу:** збереження обґрунтованих архітектурних рішень (англ. *Architecture Decision Records*, ADR) зі структурними схемами та діаграмами взаємодії вузлів платформи CaDA
-> **Принцип ведення:** кожне суттєве інженерне рішення щодо живлення, шин даних, мов розробки, механізмів безпеки чи конвеєра машинного зору фіксується окремим записом із розглянутими альтернативами та наслідками
+> **Принцип ведення:** кожен ADR є **атомарним** — один короткий документ фіксує рівно одне прийняте інженерне рішення, розглянуті альтернативи, наслідки та трасування до кодифікованих вимог ([`../requirements/README.md`](../requirements/README.md)). Перспективні ідеї поза активним обсягом не оформлюються як ADR — вони зберігаються у [`../../VISION.md`](../../VISION.md) (розділ Stakeholder Ideas).
 
----
+## Чинні архітектурні рішення
 
-## Перелік чинних архітектурних рішень
+| Код | Атомарне рішення | Статус | Трасування |
+| :---: | :--- | :---: | :--- |
+| [ADR-001](ADR-001-wifi-esp32-replaces-proprietary-2g4.md) | Заміна штатної плати 2,4 ГГц на контролер ESP32 із Wi-Fi | Прийнято (PoC-1) | STK-01, SYS-01, HW-01 |
+| [ADR-002](ADR-002-retain-3s-nimh-with-mt3608-5v-rail.md) | Збереження батареї 3S Ni-MH (3,6 В) і живлення логіки через MT3608 (5,00 В) із джампером JP1 | Прийнято (PoC-1) | STK-02, SYS-02, HW-02, HW-04, HW-07 |
+| [ADR-003](ADR-003-two-floor-fr4-m25-idc-mechanical-stack.md) | Двоярусний розбірний конструктив на платах FR4, стійках M2,5 та шлейфах IDC | Прийнято (KiCad 11) | STK-07, SYS-08, HW-03, HW-05, HW-08, HW-09 |
+| [ADR-004](ADR-004-ina226-high-side-shunt-and-alert-cutoff.md) | Вимірювання струму на INA226 у розрив плюсової шини з апаратним перериванням ALE | Прийнято (PoC-1) | STK-02, STK-03, SYS-03, SW-05, HW-06 |
+| [ADR-005](ADR-005-compiled-c11-kotlin-no-python-runtime.md) | Компільований програмний стек C11 + чистий Kotlin без Python у робочому контурі | Прийнято (`ctest`) | STK-05, STK-09, SYS-04, SW-01, SW-07..09 |
+| [ADR-006](ADR-006-binary-udp-protocol-24-48-crc16.md) | Бінарний протокол Wi-Fi UDP (24 / 48 байтів) із CRC-16 та пульсом 100 мс | Прийнято (`ctest`) | STK-01, STK-09, SYS-04, SW-03, SW-07, SW-09 |
+| [ADR-007](ADR-007-fail-closed-fsm-and-watchdog.md) | Автомат безпеки (Fail-Closed), захист керма F130 та сторожовий таймер 300 мс | Прийнято (PoC-1) | STK-03, SYS-05, SYS-06, SW-04..06 |
+| [ADR-008](ADR-008-os-free-core-with-freertos-to-zephyr-layout.md) | OS-free ядро C11 і розділення прошивок на FreeRTOS та Zephyr RTOS | Прийнято (`ctest`) | STK-10, SYS-08, SW-01, SW-02, SW-10 |
+| [ADR-009](ADR-009-kicad11-headless-kipy-cad-pipeline.md) | Нативний конвеєр проєктування схем і плат у KiCad 11 (`kipy` + `kicad11-cli`) | Прийнято (6/6 проєктів) | STK-08, SYS-10, HW-10 |
 
-| Номер | Назва рішення | Статус | Дата | Ключова сфера |
-| :---: | :--- | :---: | :---: | :--- |
-| [ADR-001](ADR-001-two-floor-power-and-bus-architecture.md) | Двостековий багатоповерховий конструктив живлення 3S Ni-MH, шина I²C на вісім адрес та безконтактна док-станція | Прийнято | 2026-12-07 (оновл. 2026-12-21) | Апаратна архітектура, живлення, шлейфи IDC |
-| [ADR-002](ADR-002-compiled-c-kotlin-stack-and-udp-protocol.md) | Компільований програмний стек (C, C++, чистий Kotlin) без Python у контурі та бінарний протокол UDP | Прийнято | 2026-12-07 | Мови розробки, мережевий протокол |
-| [ADR-003](ADR-003-sdl2-imgui-c2-and-ampere-video-pipeline.md) | Стаціонарна приладова панель на SDL2 + Dear ImGui + ImPlot та графічний конвеєр NVIDIA Ampere | Прийнято | 2026-12-07 | Робоче місце оператора C2, машинний зір |
-| [ADR-004](ADR-004-esp32-dual-core-safety-fsm-and-watchdog.md) | Двоядерний розподіл задач на ESP32, скінченний автомат безпечної зупинки та сторожовий контур | Прийнято | 2026-12-07 | Бортова прошивка реального часу, безпека |
-| [ADR-005](ADR-005-hybrid-edge-ai-and-safety-admission-gate.md) | Гібридна обробка сигналів, шлюз допуску команд і фізичні межі застосування нейромереж | Прийнято | 2026-12-07 | Аналіз даних датчиків, навігація, варта |
-
----
-
-## Загальна структурна схема всієї системи
-
-![Чотирирівнева апаратно-програмна схема платформи CaDA](img/cada-system-architecture.png)
-
-*Рис. 1. Чотирирівнева апаратно-програмна схема платформи CaDA*
-
-```mermaid
-flowchart TB
-    subgraph MOB["Мобільний термінал (Android 8+ / ChromeOS)"]
-        S22["Samsung Galaxy S22<br/>Чистий Kotlin + Jetpack Compose"]
-        GP_MOB["Геймпад Bluetooth або USB-C OTG<br/>GamePro MG680 чи Logitech F310"]
-        GP_MOB --> S22
-    end
-
-    subgraph LAB["Стаціонарний вузол лабораторії (NVIDIA Ampere)"]
-        C2["Приладова панель C2 та пульт cada_ctl<br/>C / C++: SDL2 + OpenGL 3 + Dear ImGui + ImPlot"]
-        TRT["Відеоконвеєр GPU (SM 8.6 та SM 8.7)<br/>nvJPEG → TensorRT FP16 → CUDA-OpenGL Interop"]
-        GP_LAB["Геймпад F310 або MG680"]
-        GP_LAB --> C2
-        TRT --> C2
-    end
-
-    WIFI(("Радіоканал Wi-Fi 2,4 ГГц<br/>Бінарний UDP 24/48 Б + CRC-16 + MJPEG"))
-    S22 <--> WIFI
-    C2 <--> WIFI
-    WIFI --> TRT
-
-    subgraph CAR["Двостековий бортовий конструктив шасі CaDA (M2,5 у Lego + шлейфи IDC)"]
-        subgraph FL2["Основний стек 70 × 50 мм — Плата № 2: обчислення та датчики"]
-            ESP["U6: ESP32-DOWD-V3 + джампер JP1<br/>Ядро 0: Wi-Fi | Ядро 1: Автомат безпеки C"]
-            I2C["Шина I²C (400 кГц, 3,3 В)<br/>LSM6DS3, HW-127, VL53L0X № 2 (0x31), HDC1080, OLED"]
-            WAKE["Дискретні та аналогові датчики<br/>SS41F (PCNT), RCWL-0516, SR-505, GY-MAX4466"]
-            ESP <--> I2C
-            WAKE --> ESP
-        end
-
-        subgraph FRT["Передній стек 60 × 40 мм — Плати F1 та F2: оптика (шлейфи XP2 + XF1)"]
-            CAM["U16: ESP32-CAM + серво SG-90<br/>UART2 (330 Ом) + двожильне +5V_CAM (Ж12+Ж13)"]
-            FSENS["Носові вузли I²C та світло<br/>VL53L0X № 1 (0x30), APDS-9960 (0x39), фари HL1/HL2"]
-        end
-
-        subgraph FL1["Основний стек 70 × 50 мм — Плата № 1: живлення, мости та док-станція"]
-            BAT["Батарея 3S Ni-MH (3,6 В) + SA1 + XS1"]
-            INA["U1: INA226 (0x41)<br/>Двонапрямний шунт + лінія INA_ALERT"]
-            BST["2 × MT3608 (5,00 В) + 5 × 470 мкФ Low ESR"]
-            DRV["2 × MX1508 («Солдер»)<br/>Тяга 260SC (паралельно) та кермо F130"]
-            WPT["Індуктивний вхід XS2 + 1N5819 + R1"]
-            BAT --> INA
-            WPT --> INA
-            INA --> BST
-            INA --> DRV
-        end
-
-        BST -- "XP1: +5V_LOGIC" --> ESP
-        BST -- "XP2 (Ж12+Ж13): +5V_CAM" --> CAM
-        INA -- "XP1: I²C + INA_ALERT (≤ 10 мс)" --> ESP
-        ESP -- "XP1: 4 × ШІМ 20 кГц" --> DRV
-        ESP <-- "XP1 → XP2 → XF1: UART2, I²C, ШІМ" --> CAM
-        ESP <--> FSENS
-    end
-
-    WIFI <--> ESP
-    CAM -. "Потік MJPEG" .-> WIFI
-```
-
----
-
-## Пов'язані документи репозиторію
-
-* [`../../VISION.md`](../../VISION.md) — цільове інженерне бачення платформи.
-* [`../../ROADMAP.md`](../../ROADMAP.md) — дорожня карта проєкту та план випробувань першої фази.
-* [`../software-and-c2-memo.md`](../software-and-c2-memo.md) — зведене програмне та архітектурне мемо.
-* [`../protocol-and-cada-ctl.md`](../protocol-and-cada-ctl.md) — специфікація бінарного протоколу Wi-Fi UDP та консольного пульта `cada_ctl`.
-* [`../hardware.md`](../hardware.md), [`../wiring-and-layout-poc.md`](../wiring-and-layout-poc.md) та [`../wiring-and-layout.md`](../wiring-and-layout.md) — апаратна специфікація, настільний стенд PoC-1 і чистові двосторонні монтажні схеми бортових стеків.
-* [`../stock-chassis.md`](../stock-chassis.md) та [`../wireless-docking.md`](../wireless-docking.md) — початковий стан донорського шасі й інженерний розрахунок індуктивної підзарядки.
+Повна зведена специфікація системи за цими рішеннями наведена у [`../system-architecture-spec.md`](../system-architecture-spec.md).

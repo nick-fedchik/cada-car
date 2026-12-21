@@ -3,7 +3,7 @@
 > **Автор проєкту:** Микола Федчик
 > **Версія протоколу та утиліти:** протокол версії 1 (`include/cada_proto.h`), консольний пульт версії 1.3.1 (`tools/cada_ctl.c`)
 > **Призначення документа:** побайтова й побітова специфікація кадрів керування та телеметрії поверх Wi-Fi UDP і повний інженерний посібник із роботи з консольною утилітою керування шасі CaDA
-> **Пов'язані документи:** [`adr/ADR-002-compiled-c-kotlin-stack-and-udp-protocol.md`](adr/ADR-002-compiled-c-kotlin-stack-and-udp-protocol.md), [`adr/ADR-004-esp32-dual-core-safety-fsm-and-watchdog.md`](adr/ADR-004-esp32-dual-core-safety-fsm-and-watchdog.md), [`wiring-and-layout-poc.md`](wiring-and-layout-poc.md)
+> **Пов'язані документи:** [`adr/ADR-005-compiled-c11-kotlin-no-python-runtime.md`](adr/ADR-005-compiled-c11-kotlin-no-python-runtime.md), [`adr/ADR-006-binary-udp-protocol-24-48-crc16.md`](adr/ADR-006-binary-udp-protocol-24-48-crc16.md), [`adr/ADR-007-fail-closed-fsm-and-watchdog.md`](adr/ADR-007-fail-closed-fsm-and-watchdog.md), [`wiring-and-layout-poc.md`](wiring-and-layout-poc.md)
 
 У цьому документі зафіксовано точний мережевий формат обміну між наземними пультами (консольною утилітою, стаціонарною приладовою панеллю C2 та мобільним додатком на Android) і бортовим контролером ESP32 (або мережевим імітатором шасі), а також правила керування машиною з термінала у ручному, геймпадному та сценарному режимах.
 

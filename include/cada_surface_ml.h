@@ -50,7 +50,7 @@ bool cada_surface_classify_ring(const cada_sensor_ring_t *ring,
 /* Return total Flash byte footprint of quantized INT8 model constants */
 size_t cada_surface_model_flash_bytes(void);
 
-/* Initialize hysteresis tracker for pre-FSM traction limiting (ADR-005) */
+/* Initialize hysteresis tracker for pre-FSM traction limiting */
 void cada_surface_tracker_init(cada_surface_tracker_t *trk);
 
 /* Apply smooth pre-FSM throttle cap when sustained wheel slip is detected */

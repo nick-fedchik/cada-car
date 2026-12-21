@@ -6,7 +6,7 @@
 #include <string.h>
 
 /*
- * Dual-core ESP32-DOWD-V3 control logic (ADR-004, ADR-005, Issue #6):
+ * Dual-core ESP32-DOWD-V3 control logic (ADR-004, ADR-007):
  *   - Core 0 (PRO_CPU): Wi-Fi stack, lwIP UDP :4210 command/telemetry socket, OTA rollback confirmation
  *   - Core 1 (APP_CPU): Deterministic 200 Hz (5 ms) safety loop subscribed to 300 ms TWDT,
  *                       400 kHz I2C bus polling, PCNT wheel counter, 20 kHz 10-bit LEDC H-bridge PWM
@@ -93,7 +93,7 @@ void cada_rover_core1_step(cada_rover_runtime_t *rt,
         cada_fsm_trigger_overcurrent_isr(&rt->fsm);
     }
 
-    /* Autonomous inductive docking generator (ADR-005, Issue #14):
+    /* Autonomous inductive docking generator (Stakeholder Idea; guarded by FSM):
        Feeds validated command frames through cada_fsm_on_udp_packet so all safety invariants hold. */
     const bool auto_dock_req = (rt->fsm.cmd_flags & CADA_CMD_FLAG_AUTO_DOCK) != 0u;
     if (auto_dock_req || rt->dock.phase != CADA_DOCK_IDLE) {
@@ -127,7 +127,7 @@ void cada_rover_core1_step(cada_rover_runtime_t *rt,
                                     ? 55u
                                     : (uint16_t)CADA_MIN_OBSTACLE_MM;
 
-    /* Pre-FSM INT8 surface & slip inference (ADR-005: advisory cap only, never bypasses safety gate) */
+    /* Pre-FSM INT8 surface & slip inference (advisory cap only, never bypasses safety FSM) */
     cada_surface_ml_result_t ml_res;
     const int16_t cur_thr_pm = (int16_t)(rt->fsm.applied_throttle_milli / 1000);
     if (cada_surface_classify_ring(&rt->fsm.ring, cur_thr_pm, &ml_res)) {

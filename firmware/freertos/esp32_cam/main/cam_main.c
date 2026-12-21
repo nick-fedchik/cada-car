@@ -15,7 +15,7 @@
  *   Content-Type: multipart/x-mixed-replace;boundary=cadaframe
  */
 
-/* Pure C11 contrast dock-marker centroid detector on grayscale/luma ROI (ADR-005, Issue #14).
+/* Pure C11 contrast dock-marker centroid detector on grayscale/luma ROI.
    Computes horizontal error in [-1000..+1000] permille without floating-point or heap allocation. */
 bool cada_cam_detect_dock_marker_luma(const uint8_t *luma,
                                       uint16_t width,

@@ -33,7 +33,7 @@ typedef struct {
 
 void cada_guard_init(cada_guard_t *g, uint32_t now_ms);
 
-/* Step pet-safe silent guard coincidence filter (ADR-005 & Issue #11).
+/* Step pet-safe silent guard coincidence filter (Stakeholder Idea; pure C11).
    Active ONLY when enabled, fsm_state == CADA_STATE_DISARMED, and wheel_delta == 0.
    Requires BOTH microwave Doppler (RCWL-0516) AND passive IR (SR-505) within
    CADA_GUARD_COINCIDENCE_MS outside the SG-90 servo blanking window. */

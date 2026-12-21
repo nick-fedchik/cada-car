@@ -152,7 +152,7 @@ bool cada_fsm_on_udp_packet(cada_fsm_t *fsm, const uint8_t *wire, size_t len, ui
         }
     }
 
-    /* ADR-005 source priority: operator holds priority over autopilot/docking for 1000 ms.
+    /* Safety source priority: operator holds priority over autopilot/docking for 1000 ms.
        During holdoff, autopilot heartbeats keep link alive at ZERO drive so handoff does not trip DEADMAN. */
     if (src == CADA_SRC_OPERATOR) {
         fsm->has_operator_rx = true;

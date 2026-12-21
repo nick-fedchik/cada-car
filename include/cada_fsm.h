@@ -18,7 +18,7 @@ enum {
     CADA_OPERATOR_HOLDOFF_MS    = 1000u, /* Operator preempts autopilot/docking for 1000 ms */
     CADA_STEER_PULSE_MS         = 220u,  /* Full power pulse on steer change before hold limit */
     CADA_STEER_HOLD_PERMILLE    = 750,   /* Clamped end-stop hold duty (75%) for F130 spring */
-    CADA_SENSOR_RING_CAPACITY   = 64u    /* Static window for onboard C INT8 inference (ADR-005) */
+    CADA_SENSOR_RING_CAPACITY   = 64u    /* Static window for onboard C sensor ring buffer */
 };
 
 typedef struct {

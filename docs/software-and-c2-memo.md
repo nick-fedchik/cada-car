@@ -93,5 +93,5 @@
 
 ## Формалізовані архітектурні рішення та схеми
 
-Детальне обґрунтування кожного ключового вибору разом з альтернативами, наслідками та структурними діаграмами винесено до окремого каталогу [`adr/README.md`](adr/README.md) (записи від ADR-001 до ADR-005), побайтова специфікація мережевого протоколу — у [`protocol-and-cada-ctl.md`](protocol-and-cada-ctl.md), опис першого настільного стенда PoC-1 — у [`wiring-and-layout-poc.md`](wiring-and-layout-poc.md), а чистові схеми паяння бортових стеків — у [`wiring-and-layout.md`](wiring-and-layout.md).
+Детальне обґрунтування кожного прийнятого рішення винесено до атомарного реєстру [`adr/README.md`](adr/README.md) (`ADR-001..ADR-009`), зведена архітектурна специфікація — у [`system-architecture-spec.md`](system-architecture-spec.md), побайтова специфікація мережевого протоколу — у [`protocol-and-cada-ctl.md`](protocol-and-cada-ctl.md), опис першого настільного стенда PoC-1 — у [`wiring-and-layout-poc.md`](wiring-and-layout-poc.md), а чистові схеми паяння бортових стеків — у [`wiring-and-layout.md`](wiring-and-layout.md).
 
