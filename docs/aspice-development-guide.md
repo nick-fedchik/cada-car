@@ -120,4 +120,4 @@ flowchart TB
 
 ---
 
-**Пов'язані документи:** [`../VISION.md`](../VISION.md), [`../ROADMAP.md`](../ROADMAP.md), [`requirements/README.md`](requirements/README.md), [`system-architecture-spec.md`](system-architecture-spec.md), [`board-assembly-and-unit-testing.md`](board-assembly-and-unit-testing.md), [`system-integration-and-testing.md`](system-integration-and-testing.md).
+**Пов'язані документи:** [`../VISION.md`](../VISION.md), [`../ROADMAP.md`](../ROADMAP.md), [`requirements/README.md`](requirements/README.md), [`safety/README.md`](safety/README.md), [`system-architecture-spec.md`](system-architecture-spec.md), [`board-assembly-and-unit-testing.md`](board-assembly-and-unit-testing.md), [`system-integration-and-testing.md`](system-integration-and-testing.md).
