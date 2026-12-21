@@ -1,0 +1,900 @@
+#!/usr/bin/env python3
+"""Build project KiCad 11 symbol library (CadaCar.kicad_sym) and footprint library (CadaCar.pretty).
+
+All footprints use exact 2.54 mm perfboard hole pitches and native KiCad 11 Extruded 3D Bodies
+(`(model (type extruded) ...)`) derived from their closed F.Fab outlines.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Iterable
+
+ROOT = Path(__file__).resolve().parent
+LIBS_DIR = ROOT / "libs"
+SYM_PATH = LIBS_DIR / "CadaCar.kicad_sym"
+PRETTY_DIR = LIBS_DIR / "CadaCar.pretty"
+
+P = 2.54  # 100 mil perfboard pitch
+
+
+# ==============================================================================
+# 1. Symbol Library (CadaCar.kicad_sym)
+# ==============================================================================
+def make_box_symbol(
+    name: str,
+    ref_prefix: str,
+    w: float,
+    h: float,
+    pins: list[tuple[str, str, str, str, float]],
+) -> str:
+    """Create a KiCad symbol whose pins lie strictly on the 1.27/2.54 mm Eeschema grid."""
+    hw = round(w / 2.0, 4)
+    hh = round(h / 2.0, 4)
+    ref_y = round(hh + 2.54, 4)
+    val_y = round(-(hh + 2.54), 4)
+    pin_lines: list[str] = []
+    for num, pname, ptype, side, py in pins:
+        if side == "L":
+            px, ang = round(-(hw + 2.54), 4), 0
+        else:
+            px, ang = round(hw + 2.54, 4), 180
+        pin_lines.append(
+            f'\t\t\t(pin {ptype} line (at {px:g} {py:g} {ang}) (length 2.54)\n'
+            f'\t\t\t\t(name "{pname}" (effects (font (size 1.27 1.27))))\n'
+            f'\t\t\t\t(number "{num}" (effects (font (size 1.27 1.27))))\n'
+            f'\t\t\t)'
+        )
+    pins_block = "\n".join(pin_lines)
+    return (
+        f'\t(symbol "{name}"\n'
+        f'\t\t(pin_numbers (hide yes))\n'
+        f'\t\t(pin_names (offset 1.016))\n'
+        f'\t\t(exclude_from_sim no)\n'
+        f'\t\t(in_bom yes)\n'
+        f'\t\t(on_board yes)\n'
+        f'\t\t(property "Reference" "{ref_prefix}" (at 0 {ref_y:g} 0) (effects (font (size 1.27 1.27))))\n'
+        f'\t\t(property "Value" "{name}" (at 0 {val_y:g} 0) (effects (font (size 1.27 1.27))))\n'
+        f'\t\t(property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))\n'
+        f'\t\t(property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))\n'
+        f'\t\t(symbol "{name}_0_1"\n'
+        f'\t\t\t(rectangle (start {-hw:g} {hh:g}) (end {hw:g} {-hh:g})\n'
+        f'\t\t\t\t(stroke (width 0.254) (type default))\n'
+        f'\t\t\t\t(fill (type background))\n'
+        f'\t\t\t)\n'
+        f'\t\t)\n'
+        f'\t\t(symbol "{name}_1_1"\n'
+        f'{pins_block}\n'
+        f'\t\t)\n'
+        f'\t\t(embedded_fonts no)\n'
+        f'\t)'
+    )
+
+
+def build_symbol_library() -> None:
+    LIBS_DIR.mkdir(parents=True, exist_ok=True)
+    symbols: list[str] = []
+
+    symbols.append(make_box_symbol(
+        "INA226_0x41", "U", 25.40, 22.86,
+        [
+            ("1", "IN+", "passive", "L", 7.62),
+            ("2", "VBUS", "input", "L", 2.54),
+            ("3", "VCC (3V3)", "power_in", "L", -2.54),
+            ("4", "GND", "power_in", "L", -7.62),
+            ("5", "IN-", "passive", "R", 7.62),
+            ("6", "SDA", "bidirectional", "R", 2.54),
+            ("7", "SCL", "input", "R", -2.54),
+            ("8", "ALE", "open_collector", "R", -7.62),
+        ],
+    ))
+
+    symbols.append(make_box_symbol(
+        "MT3608_Boost", "U", 22.86, 15.24,
+        [
+            ("1", "VIN+", "power_in", "L", 3.81),
+            ("2", "VIN-", "power_in", "L", -3.81),
+            ("3", "VOUT+", "power_out", "R", 3.81),
+            ("4", "VOUT-", "power_in", "R", -3.81),
+        ],
+    ))
+
+    symbols.append(make_box_symbol(
+        "MX1508_DualPar", "U", 27.94, 22.86,
+        [
+            ("1", "VDD (+)", "power_in", "L", 7.62),
+            ("2", "IN1+IN3", "input", "L", 2.54),
+            ("3", "IN2+IN4", "input", "L", -2.54),
+            ("4", "GND (-)", "power_in", "L", -7.62),
+            ("5", "OUT_A1+B1", "output", "R", 5.08),
+            ("6", "OUT_A2+B2", "output", "R", -7.62),
+        ],
+    ))
+
+    symbols.append(make_box_symbol(
+        "MX1508_Steer", "U", 27.94, 22.86,
+        [
+            ("1", "VDD (+)", "power_in", "L", 7.62),
+            ("2", "IN1", "input", "L", 2.54),
+            ("3", "IN2", "input", "L", -2.54),
+            ("4", "GND+IN3/4", "power_in", "L", -7.62),
+            ("5", "MOTOR_A1", "output", "R", 5.08),
+            ("6", "MOTOR_A2", "output", "R", -7.62),
+        ],
+    ))
+
+    symbols.append(make_box_symbol(
+        "Conn_J_STACK_16P", "XP", 25.40, 45.72,
+        [
+            ("1", "1: GND (03Q)", "passive", "L", 19.05),
+            ("2", "2: HL1_CTRL (03R)", "passive", "L", 16.51),
+            ("3", "3: SR505_OUT (04Q)", "passive", "L", 13.97),
+            ("4", "4: CAM_SERVO (04R)", "passive", "L", 11.43),
+            ("5", "5: CAM_RX (05Q)", "passive", "L", 8.89),
+            ("6", "6: CAM_TX (05R)", "passive", "L", 6.35),
+            ("7", "7: XSHUT_FRONT (06Q)", "passive", "L", 3.81),
+            ("8", "8: STR_IN4 (06R)", "passive", "L", 1.27),
+            ("9", "9: STR_IN3 (07Q)", "passive", "L", -1.27),
+            ("10", "10: DRV_IN2 (07R)", "passive", "L", -3.81),
+            ("11", "11: DRV_IN1 (08Q)", "passive", "L", -6.35),
+            ("12", "12: INA_ALERT (08R)", "passive", "L", -8.89),
+            ("13", "13: I2C_SCL (09Q)", "passive", "L", -11.43),
+            ("14", "14: I2C_SDA (09R)", "passive", "L", -13.97),
+            ("15", "15: +3V3_IO (10Q)", "passive", "L", -16.51),
+            ("16", "16: +5V_LOGIC (10R)", "passive", "L", -19.05),
+        ],
+    ))
+
+    symbols.append(make_box_symbol(
+        "Conn_J_NOSE_14P", "XP", 25.40, 40.64,
+        [
+            ("1", "1: GND (02P/W1)", "passive", "L", 16.51),
+            ("2", "2: CAM_TX (01P/W2)", "passive", "L", 13.97),
+            ("3", "3: CAM_RX (02O/W3)", "passive", "L", 11.43),
+            ("4", "4: CAM_SERVO (01O/W4)", "passive", "L", 8.89),
+            ("5", "5: HL1_CTRL (02N/W5)", "passive", "L", 6.35),
+            ("6", "6: XSHUT_F (01N/W6)", "passive", "L", 3.81),
+            ("7", "7: I2C_SDA (02M/W7)", "passive", "L", 1.27),
+            ("8", "8: I2C_SCL (01M/W8)", "passive", "L", -1.27),
+            ("9", "9: +3V3_IO (02L/W9)", "passive", "L", -3.81),
+            ("10", "10: SR505_OUT (01L/W10)", "passive", "L", -6.35),
+            ("11", "11: +5V_LOGIC (02K/W11)", "passive", "L", -8.89),
+            ("12", "12: +5V_CAM (01K/W12)", "passive", "L", -11.43),
+            ("13", "13: +5V_CAM (02J/W13)", "passive", "L", -13.97),
+            ("14", "14: GND (01J/W14)", "passive", "L", -16.51),
+        ],
+    ))
+
+    # Mirrored pin order on F1 rear under-board header XP2_IN (wire j -> pin 15 - j)
+    symbols.append(make_box_symbol(
+        "Conn_J_NOSE_14P_IN", "XP", 25.40, 40.64,
+        [
+            ("1", "1: GND (19D/W14)", "passive", "R", 16.51),
+            ("2", "2: +5V_CAM (20D/W13)", "passive", "R", 13.97),
+            ("3", "3: +5V_CAM (19E/W12)", "passive", "R", 11.43),
+            ("4", "4: +5V_LOGIC (20E/W11)", "passive", "R", 8.89),
+            ("5", "5: SR505_OUT (19F/W10)", "passive", "R", 6.35),
+            ("6", "6: +3V3_IO (20F/W9)", "passive", "R", 3.81),
+            ("7", "7: I2C_SCL (19G/W8)", "passive", "R", 1.27),
+            ("8", "8: I2C_SDA (20G/W7)", "passive", "R", -1.27),
+            ("9", "9: XSHUT_F (19H/W6)", "passive", "R", -3.81),
+            ("10", "10: HL1_CTRL (20H/W5)", "passive", "R", -6.35),
+            ("11", "11: CAM_SERVO (19I/W4)", "passive", "R", -8.89),
+            ("12", "12: CAM_RX (20I/W3)", "passive", "R", -11.43),
+            ("13", "13: CAM_TX (19J/W2)", "passive", "R", -13.97),
+            ("14", "14: GND (20J/W1)", "passive", "R", -16.51),
+        ],
+    ))
+
+    # Front stack 10-pin vertical right-edge IDC header XF1 (10M..14N, 1-to-1)
+    symbols.append(make_box_symbol(
+        "Conn_J_FRONT_10P", "XF", 25.40, 30.48,
+        [
+            ("1", "1: GND (10M)", "passive", "L", 11.43),
+            ("2", "2: CAM_SERVO (10N)", "passive", "L", 8.89),
+            ("3", "3: +5V_LOGIC (11M)", "passive", "L", 6.35),
+            ("4", "4: +3V3_IO (11N)", "passive", "L", 3.81),
+            ("5", "5: I2C_SCL (12M)", "passive", "L", 1.27),
+            ("6", "6: I2C_SDA (12N)", "passive", "L", -1.27),
+            ("7", "7: CAM_TX (13M)", "passive", "L", -3.81),
+            ("8", "8: CAM_RX (13N)", "passive", "L", -6.35),
+            ("9", "9: +5V_CAM (14M)", "passive", "L", -8.89),
+            ("10", "10: GND (14N)", "passive", "L", -11.43),
+        ],
+    ))
+
+    symbols.append(make_box_symbol(
+        "Conn_2Pin_R", "XS", 17.78, 10.16,
+        [("1", "1 (+)", "passive", "R", 2.54), ("2", "2 (-)", "passive", "R", -2.54)],
+    ))
+    symbols.append(make_box_symbol(
+        "Conn_2Pin_L", "XS", 17.78, 10.16,
+        [("1", "1 (+)", "passive", "L", 2.54), ("2", "2 (-)", "passive", "L", -2.54)],
+    ))
+    symbols.append(make_box_symbol(
+        "Conn_3Pin_Bat", "J", 17.78, 12.70,
+        [
+            ("1", "1 (+BAT)", "passive", "R", 2.54),
+            ("2", "2 (GND1)", "passive", "R", 0.00),
+            ("3", "3 (GND2)", "passive", "R", -2.54),
+        ],
+    ))
+
+    symbols.append(make_box_symbol(
+        "ESP32_30Pin_Host", "U", 48.26, 58.42,
+        [
+            ("L15", "VIN [L15]", "power_in", "L", 25.40),
+            ("L2", "VP/GPIO36 [L2]", "input", "L", 20.32),
+            ("L3", "VN/GPIO39 [L3]", "input", "L", 15.24),
+            ("L4", "D34/INA_ALE [L4]", "input", "L", 10.16),
+            ("L5", "D35/RCWL [L5]", "input", "L", 5.08),
+            ("L6", "D32/SR505 [L6]", "bidirectional", "L", 0.00),
+            ("L8", "D25/DRV1 [L8]", "output", "L", -5.08),
+            ("L9", "D26/DRV2 [L9]", "output", "L", -7.62),
+            ("L10", "D27/STR3 [L10]", "output", "L", -10.16),
+            ("L7", "D33/STR4 [L7]", "output", "L", -12.70),
+            ("L11", "D14/SERVO [L11]", "output", "L", -15.24),
+            ("L13", "D13/IMU_INT [L13]", "input", "L", -20.32),
+            ("L14", "GND [L14/R14]", "power_in", "L", -25.40),
+            ("R15", "3V3 [R15]", "power_out", "R", 25.40),
+            ("R2", "D22/SCL [R2]", "output", "R", 17.78),
+            ("R5", "D21/SDA [R5]", "bidirectional", "R", 15.24),
+            ("R7", "D18/XSH_F [R7]", "output", "R", 7.62),
+            ("R6", "D19/XSH_R [R6]", "output", "R", 5.08),
+            ("R11", "D4/APDS_INT [R11]", "input", "R", -2.54),
+            ("R1", "D23/HL1 [R1]", "output", "R", -7.62),
+            ("R9", "D17/CAM_TX [R9]", "output", "R", -17.78),
+            ("R10", "D16/CAM_RX [R10]", "input", "R", -22.86),
+        ],
+    ))
+
+    symbols.append(make_box_symbol(
+        "GY_MAX4466", "U", 20.32, 12.70,
+        [("1", "VCC", "power_in", "L", 3.81), ("2", "GND", "power_in", "L", -3.81), ("3", "OUT", "output", "R", 0.0)],
+    ))
+    symbols.append(make_box_symbol(
+        "SS41F_Hall", "U", 20.32, 12.70,
+        [("1", "VCC (5V)", "power_in", "L", 3.81), ("2", "GND", "power_in", "L", -3.81), ("3", "OUT (OC)", "open_collector", "R", 0.0)],
+    ))
+    symbols.append(make_box_symbol(
+        "RCWL_0516", "U", 20.32, 12.70,
+        [("1", "VIN (5V)", "power_in", "L", 3.81), ("2", "GND", "power_in", "L", -3.81), ("3", "OUT (3V3)", "output", "R", 0.0)],
+    ))
+    symbols.append(make_box_symbol(
+        "SR505_PIR", "U", 20.32, 12.70,
+        [("1", "VIN (5V)", "power_in", "L", 3.81), ("2", "OUT (3V3)", "output", "R", 0.0), ("3", "GND", "power_in", "L", -3.81)],
+    ))
+    symbols.append(make_box_symbol(
+        "SG90_Servo", "M", 20.32, 12.70,
+        [("1", "GND", "power_in", "L", -3.81), ("2", "+5V_CAM", "power_in", "L", 3.81), ("3", "PWM", "input", "L", 0.0)],
+    ))
+
+    symbols.append(make_box_symbol(
+        "VL53L0X_ToF", "U", 22.86, 15.24,
+        [
+            ("1", "VCC", "power_in", "L", 5.08),
+            ("2", "SCL", "input", "L", 2.54),
+            ("3", "SDA", "bidirectional", "L", 0.0),
+            ("4", "XSHUT", "input", "L", -2.54),
+            ("5", "GND", "power_in", "L", -5.08),
+        ],
+    ))
+    symbols.append(make_box_symbol(
+        "I2C_Sensor_5P", "U", 22.86, 15.24,
+        [
+            ("1", "VCC", "power_in", "L", 5.08),
+            ("2", "SCL", "input", "L", 2.54),
+            ("3", "SDA", "bidirectional", "L", 0.0),
+            ("4", "INT", "output", "L", -2.54),
+            ("5", "GND", "power_in", "L", -5.08),
+        ],
+    ))
+    symbols.append(make_box_symbol(
+        "I2C_Sensor_4P", "U", 22.86, 12.70,
+        [
+            ("1", "VCC", "power_in", "L", 3.81),
+            ("2", "SCL", "input", "L", 1.27),
+            ("3", "SDA", "bidirectional", "L", -1.27),
+            ("4", "GND", "power_in", "L", -3.81),
+        ],
+    ))
+    symbols.append(make_box_symbol(
+        "OLED_SSD1306_4P", "U", 22.86, 12.70,
+        [
+            ("1", "GND", "power_in", "L", -3.81),
+            ("2", "VCC (3V3)", "power_in", "L", 3.81),
+            ("3", "SCL", "input", "L", 1.27),
+            ("4", "SDA", "bidirectional", "L", -1.27),
+        ],
+    ))
+    symbols.append(make_box_symbol(
+        "ESP32_CAM_OV2640", "U", 27.94, 20.32,
+        [
+            ("1", "5V", "power_in", "L", 7.62),
+            ("2", "U0R (GPIO3)", "input", "L", 2.54),
+            ("3", "U0T (GPIO1)", "output", "L", -2.54),
+            ("4", "GND", "power_in", "L", -7.62),
+        ],
+    ))
+
+    symbols.append(make_box_symbol(
+        "OEM_SY_C51001R_DL", "A", 43.18, 35.56,
+        [
+            ("1", "B+ (3.6V)", "power_in", "L", 10.16),
+            ("2", "B- (GND)", "power_in", "L", -10.16),
+            ("3", "M1+ (red)", "output", "R", 12.70),
+            ("4", "M1- (blk)", "output", "R", 5.08),
+            ("5", "MR (yel)", "output", "R", -5.08),
+            ("6", "ML (wht)", "output", "R", -12.70),
+        ],
+    ))
+    symbols.append(make_box_symbol(
+        "ESP32_PoC_Bench", "U", 40.64, 43.18,
+        [
+            ("1", "USB_5V (in)", "power_in", "L", 15.24),
+            ("2", "3V3 (out)", "power_out", "R", 15.24),
+            ("3", "GND", "power_in", "L", -15.24),
+            ("4", "D21 (SDA)", "bidirectional", "R", 7.62),
+            ("5", "D22 (SCL)", "output", "R", 10.16),
+            ("6", "D25 (IN1)", "output", "R", -2.54),
+            ("7", "D26 (IN2)", "output", "R", -7.62),
+            ("8", "D27 (IN3)", "output", "R", -12.70),
+            ("9", "D33 (IN4)", "output", "R", -17.78),
+        ],
+    ))
+    symbols.append(make_box_symbol(
+        "ESP32_PoC_Auto", "U", 40.64, 48.26,
+        [
+            ("1", "VIN (5V)", "power_in", "L", 17.78),
+            ("2", "D34 (INA_ALE)", "input", "L", -2.54),
+            ("3", "GND", "power_in", "L", -17.78),
+            ("4", "3V3 (out)", "power_out", "R", 17.78),
+            ("5", "D22 (SCL)", "output", "R", 10.16),
+            ("6", "D21 (SDA)", "bidirectional", "R", 5.08),
+            ("7", "D25 (DRV1)", "output", "R", -5.08),
+            ("8", "D26 (DRV2)", "output", "R", -10.16),
+            ("9", "D27 (STR3)", "output", "R", -15.24),
+            ("10", "D33 (STR4)", "output", "R", -20.32),
+        ],
+    ))
+    symbols.append(make_box_symbol(
+        "MX1508_PoC_Bench", "U", 30.48, 33.02,
+        [
+            ("1", "+ (VDD)", "power_in", "L", 12.70),
+            ("2", "IN1", "input", "L", 7.62),
+            ("3", "IN2", "input", "L", 2.54),
+            ("4", "IN3", "input", "L", -2.54),
+            ("5", "IN4", "input", "L", -7.62),
+            ("6", "- (GND)", "power_in", "L", -12.70),
+            ("7", "MOTOR_A1", "output", "R", 10.16),
+            ("8", "MOTOR_A2", "output", "R", 5.08),
+            ("9", "MOTOR_B1", "output", "R", -5.08),
+            ("10", "MOTOR_B2", "output", "R", -10.16),
+        ],
+    ))
+
+    content = (
+        "(kicad_symbol_lib\n"
+        "\t(version 20251024)\n"
+        '\t(generator "cada_kicad11_libgen")\n'
+        '\t(generator_version "11.0")\n'
+        + "\n".join(symbols)
+        + "\n)\n"
+    )
+    SYM_PATH.write_text(content, encoding="utf-8")
+    print(f"[OK] Generated {SYM_PATH} ({len(symbols)} symbols)")
+
+
+# ==============================================================================
+# 2. Footprint Library (CadaCar.pretty/*.kicad_mod) with Extruded 3D Bodies
+# ==============================================================================
+def write_footprint(
+    name: str,
+    ref: str,
+    fab_rect: tuple[float, float, float, float],
+    pads: Iterable[tuple[str, float, float, str, float, float]],
+    *,
+    height_mm: float = 8.0,
+    gap_mm: float = 0.0,
+    color: tuple[float, float, float, float] = (0.15, 0.25, 0.45, 1.0),
+    silk_extra: list[str] | None = None,
+    ref_pos: tuple[float, float] | None = None,
+    val_pos: tuple[float, float] | None = None,
+    descr: str = "",
+) -> None:
+    """Write a KiCad 11 .kicad_mod footprint with closed F.Fab outline and Extruded 3D Body.
+
+    pads tuple: (pad_num, x_mm, y_mm, shape['rect'|'circle'|'oval'], size_mm, drill_mm)
+    Use pad_num="" for unnumbered mechanical socket holes (e.g. unused ESP32 pins).
+    """
+    x0, y0, x1, y1 = fab_rect
+    rx, ry = ref_pos if ref_pos else ((x0 + x1) / 2.0, y0 - 1.2)
+    vx, vy = val_pos if val_pos else ((x0 + x1) / 2.0, y1 + 1.2)
+    # Courtyard: snug inside pads/body (avoid false courtyard overlaps on dense 2.54 mm perfboard)
+    cx0, cy0, cx1, cy1 = (x0 + 0.05, y0 + 0.05, x1 - 0.05, y1 - 0.05) if (x1 - x0) > 1.0 else (x0, y0, x1, y1)
+
+    lines = [
+        f'(footprint "{name}"',
+        '  (version 20241229)',
+        '  (generator "cada_kicad11_libgen")',
+        '  (generator_version "11.0")',
+        '  (layer "F.Cu")',
+        f'  (descr "{descr or name}")',
+        f'  (property "Reference" "{ref}" (at {rx:.3f} {ry:.3f} 0) (layer "F.Fab") (effects (font (size 0.9 0.9) (thickness 0.15))))',
+        f'  (property "Value" "{name}" (at {vx:.3f} {vy:.3f} 0) (layer "F.Fab") (effects (font (size 0.85 0.85) (thickness 0.15))))',
+        f'  (fp_rect (start {x0:.3f} {y0:.3f}) (end {x1:.3f} {y1:.3f}) (stroke (width 0.12) (type solid)) (fill none) (layer "F.Fab"))',
+        f'  (fp_rect (start {cx0:.3f} {cy0:.3f}) (end {cx1:.3f} {cy1:.3f}) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd"))',
+    ]
+    if silk_extra:
+        lines.extend(f"  {s}" for s in silk_extra)
+
+    for pnum, px, py, shape, sz, drill in pads:
+        if pnum == "NP":
+            lines.append(
+                f'  (pad "" np_thru_hole circle (at {px:.3f} {py:.3f}) (size {drill:.3f} {drill:.3f}) '
+                f'(drill {drill:.3f}) (layers "*.Cu" "*.Mask"))'
+            )
+        else:
+            lines.append(
+                f'  (pad "{pnum}" thru_hole {shape} (at {px:.3f} {py:.3f}) (size {sz:.3f} {sz:.3f}) '
+                f'(drill {drill:.3f}) (layers "*.Cu" "*.Mask"))'
+            )
+
+    if height_mm > 0:
+        cr, cg, cb, ca = color
+        lines.extend([
+            "  (model",
+            "    (type extruded)",
+            f"    (overall_height {height_mm:.2f})",
+            f"    (body_pcb_gap {gap_mm:.2f})",
+            '    (layer "F.Fab")',
+            f"    (color {cr:.3f} {cg:.3f} {cb:.3f} {ca:.3f})",
+            "  )",
+        ])
+
+    lines.append(")")
+    (PRETTY_DIR / f"{name}.kicad_mod").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def build_footprint_library() -> None:
+    PRETTY_DIR.mkdir(parents=True, exist_ok=True)
+    for old in PRETTY_DIR.glob("*.kicad_mod"):
+        old.unlink()
+
+    # 1. 3-pin blue screw terminal DG301-5.0-3P12 (vertical on right edge: pin 1 top, pin 2 mid, pin 3 bot; pitch 5.08 mm = 2x2.54)
+    # Origin at pin 1 (19R): pins at (0,0), (0,5.08), (0,10.16); body extends left (-3.5) to right (+2.2) with wire mouth on +X!
+    write_footprint(
+        "DG301_5.0_3P_Right", "J",
+        (-3.2, -1.3, 2.0, 11.46),
+        [
+            ("1", 0.0, 0.0, "rect", 1.8, 1.1),
+            ("2", 0.0, 2 * P, "circle", 1.8, 1.1),
+            ("3", 0.0, 4 * P, "circle", 1.8, 1.1),
+        ],
+        height_mm=10.2, gap_mm=0.0, color=(0.12, 0.36, 0.85, 1.0),
+        descr="3-pin 5.0 mm blue PCB screw terminal DG301-5.0-3P12 (starboard edge, wire mouth +X)",
+    )
+
+    # 2. 2-pin blue screw terminal DT-166-5,0-2P on LEFT edge (origin at pin 1 top = 11A, pin 2 = 13A; wire mouth -X!)
+    write_footprint(
+        "DT166_5.0_2P_Left", "J",
+        (-2.0, -2.0, 3.2, 7.08),
+        [
+            ("1", 0.0, 0.0, "rect", 1.8, 1.1),
+            ("2", 0.0, 2 * P, "circle", 1.8, 1.1),
+        ],
+        height_mm=10.2, gap_mm=0.0, color=(0.12, 0.36, 0.85, 1.0),
+        descr="2-pin 5.0 mm blue PCB screw terminal DT-166-5.0-2P (port edge, wire mouth -X)",
+    )
+
+    # 3. 2-pin blue screw terminal DT-166-5,0-2P on REAR edge (origin at pin 1 left = 24E/24G, pin 2 right = 24G/24I; wire mouth +Y!)
+    write_footprint(
+        "DT166_5.0_2P_Rear", "J",
+        (-2.0, -3.2, 7.08, 2.0),
+        [
+            ("1", 0.0, 0.0, "rect", 1.8, 1.1),
+            ("2", 2 * P, 0.0, "circle", 1.8, 1.1),
+        ],
+        height_mm=10.2, gap_mm=0.0, color=(0.12, 0.36, 0.85, 1.0),
+        descr="2-pin 5.0 mm blue PCB screw terminal DT-166-5.0-2P (rear edge, wire mouth +Y)",
+    )
+
+    # 4. 2-pin green screw terminal for XS2 J_WPT on REAR edge (origin at pin 2 left 24M=WPT-, pin 1 right 24O=WPT+; wire mouth +Y!)
+    write_footprint(
+        "DT166_5.0_2P_Rear_WPT", "XS",
+        (-2.0, -3.2, 7.08, 2.0),
+        [
+            ("2", 0.0, 0.0, "circle", 1.8, 1.1),
+            ("1", 2 * P, 0.0, "rect", 1.8, 1.1),
+        ],
+        height_mm=10.2, gap_mm=0.0, color=(0.10, 0.58, 0.28, 1.0),
+        descr="2-pin 5.0 mm green PCB screw terminal XS2 J_WPT (rear edge, pin 2=GND left, pin 1=+ right)",
+    )
+
+    # 5. Compact 2-pin 2.54 mm terminal DC308-2.54-02P / JST SM-2P on REAR edge
+    # Variant A (Floor 1: 24I=1(+), 24J=2(-)) and Variant B (M1: 24M=2(-), 24N=1(+))
+    write_footprint(
+        "DC308_2.54_2P_Rear", "XS",
+        (-1.2, -3.2, 3.74, 2.0),
+        [
+            ("1", 0.0, 0.0, "rect", 1.6, 0.95),
+            ("2", P, 0.0, "circle", 1.6, 0.95),
+        ],
+        height_mm=8.5, gap_mm=0.0, color=(0.85, 0.55, 0.08, 1.0),
+        descr="2-pin 2.54 mm compact rear terminal DC308-2.54-02P (pin 1 left, pin 2 right)",
+    )
+    write_footprint(
+        "DC308_2.54_2P_Rear_Rev", "XS",
+        (-1.2, -3.2, 3.74, 2.0),
+        [
+            ("2", 0.0, 0.0, "circle", 1.6, 0.95),
+            ("1", P, 0.0, "rect", 1.6, 0.95),
+        ],
+        height_mm=8.5, gap_mm=0.0, color=(0.85, 0.55, 0.08, 1.0),
+        descr="2-pin 2.54 mm compact rear terminal DC308-2.54-02P (pin 2 GND left, pin 1 + right)",
+    )
+
+    # 6. Right-angle shrouded IDC box header XP1: ZL231-16KG (2x8, top right edge 03Q..10R, mouth +X)
+    # Origin at pin 1 (03Q): odd pins at x=0 (col Q), even pins at x=+2.54 (col R), rows y=0..7*2.54
+    xp1_pads = []
+    for k in range(8):
+        xp1_pads.append((str(2 * k + 1), 0.0, k * P, "rect" if k == 0 else "circle", 1.65, 0.95))
+        xp1_pads.append((str(2 * k + 2), P, k * P, "circle", 1.65, 0.95))
+    write_footprint(
+        "IDC_RA_2x8_ZL231_16KG", "XP",
+        (-1.1, -1.3, 10.5, 7 * P + 1.3),
+        xp1_pads,
+        height_mm=9.0, gap_mm=0.0, color=(0.14, 0.16, 0.20, 1.0),
+        descr="Right-angle shrouded IDC 2x8 box header ZL231-16KG (mouth +X, pin 1 at 03Q)",
+    )
+
+    # 7. Right-angle shrouded IDC box header XP2: ZL231-14KG (2x7, mounted on BOTTOM B.Cu!)
+    # Designed in F.Cu coordinates such that after board.flip_items() to B.Cu:
+    # - On M1 front edge (01J..02P, mouth -Y forward): origin at pin 1 (02P);
+    #   when placed at (col_P, row_02) and flipped vertically/horizontally -> we make dedicated exact footprints
+    #   so NO guessing with flip symmetry!
+    #   Let's build XP2 directly with exact local coords for B.Cu flip around Y (KiCad flips X -> -X when flipping a footprint!):
+    #   Wait: in KiCad, flipping a footprint mirrors X -> -X (keeping Y unchanged)!
+    #   Let's verify:
+    #   - M1 XP2 (01J..02P, mouth -Y): on board, pin 1=02P (x=col_P, y=row_02), pin 2=01P (x=col_P, y=row_01 = -2.54),
+    #     pin 3=02O (x=col_P - 2.54, y=0), ..., pin 13=02J (x=col_P - 6*2.54, y=0), pin 14=01J (x=col_P - 6*2.54, y=-2.54).
+    #     If we place it on F.Cu with x = +k*2.54 (so before flip it goes right) and then flip_items() -> X becomes -k*2.54 (goes left from P to J)!
+    xp2_m1_pads = []
+    for k in range(7):
+        xp2_m1_pads.append((str(2 * k + 1), k * P, 0.0, "rect" if k == 0 else "circle", 1.65, 0.95))
+        xp2_m1_pads.append((str(2 * k + 2), k * P, -P, "circle", 1.65, 0.95))
+    write_footprint(
+        "IDC_RA_2x7_ZL231_14KG_M1", "XP",
+        (-4.5, -11.2, 6 * P + 4.5, 1.2),
+        xp2_m1_pads,
+        height_mm=9.0, gap_mm=0.0, color=(0.14, 0.16, 0.20, 1.0),
+        descr="Right-angle IDC 2x7 ZL231-14KG for M1 front under-board (flip to B.Cu -> pin 1 at 02P, pin 14 at 01J, mouth -Y)",
+    )
+
+    # - F1 XP2_IN (19D..20J, mouth +Y rear, mounted on B.Cu):
+    #   On board (top view): pin 1=19D (x=col_D, y=row_19), pin 2=20D (x=col_D, y=row_20 = +2.54),
+    #   pin 3=19E (x=col_D + 2.54, y=0), ..., pin 13=19J (x=col_D + 6*2.54, y=0), pin 14=20J (x=col_D + 6*2.54, y=+2.54).
+    #   Before flip_items() (which mirrors X -> -X): put x = -k*2.54, y = 0 / +2.54 -> after flip_items(): x = +k*2.54, y = 0 / +2.54!
+    xp2_f1_pads = []
+    for k in range(7):
+        xp2_f1_pads.append((str(2 * k + 1), -k * P, 0.0, "rect" if k == 0 else "circle", 1.65, 0.95))
+        xp2_f1_pads.append((str(2 * k + 2), -k * P, P, "circle", 1.65, 0.95))
+    write_footprint(
+        "IDC_RA_2x7_ZL231_14KG_F1", "XP",
+        (-(6 * P + 4.5), -1.2, 4.5, 11.2),
+        xp2_f1_pads,
+        height_mm=9.0, gap_mm=0.0, color=(0.14, 0.16, 0.20, 1.0),
+        descr="Right-angle IDC 2x7 ZL231-14KG for F1 rear under-board (flip to B.Cu -> pin 1 at 19D, pin 14 at 20J, mouth +Y)",
+    )
+
+    # 8. Right-angle shrouded IDC box header XF1: ZL231-10KG (2x5, top right edge 10M..14N, mouth +X)
+    xf1_pads = []
+    for k in range(5):
+        xf1_pads.append((str(2 * k + 1), 0.0, k * P, "rect" if k == 0 else "circle", 1.65, 0.95))
+        xf1_pads.append((str(2 * k + 2), P, k * P, "circle", 1.65, 0.95))
+    write_footprint(
+        "IDC_RA_2x5_ZL231_10KG", "XF",
+        (-1.2, -4.5, 11.2, 4 * P + 4.5),
+        xf1_pads,
+        height_mm=9.0, gap_mm=0.0, color=(0.14, 0.16, 0.20, 1.0),
+        descr="Right-angle shrouded IDC 2x5 box header ZL231-10KG (mouth +X, pin 1 at 10M)",
+    )
+
+    # 9. U1: INA226 (CJMCU-226) in ZL262-1x8 socket!
+    # Origin at top socket pin (11K on M1 or 12N on Floor 1):
+    # Physical CJMCU-226 1x8 pinout top-to-bottom: VBUS(2), SDA(6), SCL(7), ALE(8), GND(4), VCC(3), IN-(5), IN+(1)
+    # Full 8x8 body (M1: 11K..18R) & compact 6x4 Floor-1 footprint (12N..17Q -> 6-pin logic + 2 shunt pads at 16N/17N)
+    ina_m1_order = ["2", "6", "7", "8", "4", "3", "5", "1"]
+    write_footprint(
+        "INA226_CJMCU226_8x8", "U",
+        (-1.1, -0.9, 7 * P + 1.1, 7 * P + 0.9),
+        [(pnum, 0.0, i * P, "rect" if i == 0 else "circle", 1.6, 0.95) for i, pnum in enumerate(ina_m1_order)],
+        height_mm=12.5, gap_mm=8.5, color=(0.42, 0.16, 0.72, 1.0),
+        descr="CJMCU-226 INA226 module inserted into ZL262 1x8 socket (8x8 holes, 11K..18R)",
+    )
+    # On Floor 1 (12N..17Q, 6 rows x 4 cols): 6-pin socket at col N (12N..17N) + IN+/IN- on col Q (17Q/16Q) -> compact 6x4!
+    # Let's map 12N..17N: 12N=2(VBUS), 13N=6(SDA), 14N=7(SCL), 15N=8(ALE), 16N=5(IN-), 17N=1(IN+), 15Q=4(GND), 16Q=3(VCC)
+    write_footprint(
+        "INA226_Compact_6x4", "U",
+        (-1.2, -1.2, 3 * P + 1.2, 5 * P + 1.2),
+        [
+            ("2", 0.0, 0 * P, "circle", 1.6, 0.95),
+            ("6", 0.0, 1 * P, "circle", 1.6, 0.95),
+            ("7", 0.0, 2 * P, "circle", 1.6, 0.95),
+            ("8", 0.0, 3 * P, "circle", 1.6, 0.95),
+            ("5", 0.0, 4 * P, "circle", 1.6, 0.95),
+            ("1", 0.0, 5 * P, "rect", 1.6, 0.95),
+            ("4", 3 * P, 3 * P, "circle", 1.6, 0.95),
+            ("3", 3 * P, 4 * P, "circle", 1.6, 0.95),
+        ],
+        height_mm=12.5, gap_mm=8.5, color=(0.42, 0.16, 0.72, 1.0),
+        descr="INA226 module on ZL262 socket (Floor 1 compact 6x4 zone 12N..17Q)",
+    )
+
+    # 10. MX1508 motor driver modules on ZL262 sockets
+    # Floor 1 U2 (15F..20K, 6x6) & U3 (05G..10K, 6x5): 6-pin symbol (1=VDD, 2=IN1, 3=IN2, 4=GND, 5=OUT1, 6=OUT2)
+    write_footprint(
+        "MX1508_Floor1_6x6", "U",
+        (-1.2, -1.2, 5 * P + 1.2, 5 * P + 1.2),
+        [
+            ("5", 0.0, 4 * P, "rect", 1.65, 0.95),   # 19F -> M1+
+            ("6", 0.0, 3 * P, "circle", 1.65, 0.95), # 18F -> M1-
+            ("1", 5 * P, 4 * P, "circle", 1.65, 0.95), # 19K VDD
+            ("4", 5 * P, 3 * P, "circle", 1.65, 0.95), # 18K GND
+            ("2", 5 * P, 2 * P, "circle", 1.65, 0.95), # 17K IN1+IN3
+            ("3", 5 * P, 1 * P, "circle", 1.65, 0.95), # 16K IN2+IN4
+        ],
+        height_mm=11.0, gap_mm=8.5, color=(0.82, 0.30, 0.08, 1.0),
+        descr="MX1508 dual-channel parallel traction driver on ZL262 sockets (15F..20K)",
+    )
+    write_footprint(
+        "MX1508_Floor1_6x5", "U",
+        (-1.2, -1.2, 4 * P + 1.2, 5 * P + 1.2),
+        [
+            ("5", 0.0, 1 * P, "rect", 1.65, 0.95),   # 06G -> M2 MR
+            ("6", 0.0, 2 * P, "circle", 1.65, 0.95), # 07G -> M2 ML
+            ("1", 4 * P, 4 * P, "circle", 1.65, 0.95), # 09K VDD
+            ("4", 4 * P, 3 * P, "circle", 1.65, 0.95), # 08K GND+IN3/4
+            ("2", 4 * P, 2 * P, "circle", 1.65, 0.95), # 07K IN1
+            ("3", 4 * P, 1 * P, "circle", 1.65, 0.95), # 06K IN2
+        ],
+        height_mm=11.0, gap_mm=8.5, color=(0.82, 0.30, 0.08, 1.0),
+        descr="MX1508 steering driver on ZL262 sockets (05G..10K)",
+    )
+    # PoC M1 U3 (MX1508_PoC_Bench, 10 pins, 03G..10O: left col G 04G..09G, right col O = +8*P 04O..09O)
+    write_footprint(
+        "MX1508_PoC_8x9", "U",
+        (-1.2, -1.2, 8 * P + 1.2, 7 * P + 1.2),
+        [
+            ("9", 0.0, 1 * P, "circle", 1.65, 0.95),  # 04G B1 (MR)
+            ("10", 0.0, 2 * P, "circle", 1.65, 0.95), # 05G B2 (ML)
+            ("8", 0.0, 5 * P, "circle", 1.65, 0.95),  # 08G A2- (M1-)
+            ("7", 0.0, 6 * P, "rect", 1.65, 0.95),    # 09G A1+ (M1+)
+            ("5", 8 * P, 1 * P, "circle", 1.65, 0.95), # 04O IN4
+            ("4", 8 * P, 2 * P, "circle", 1.65, 0.95), # 05O IN3
+            ("3", 8 * P, 3 * P, "circle", 1.65, 0.95), # 06O IN2
+            ("2", 8 * P, 4 * P, "circle", 1.65, 0.95), # 07O IN1
+            ("6", 8 * P, 5 * P, "circle", 1.65, 0.95), # 08O GND
+            ("1", 8 * P, 6 * P, "circle", 1.65, 0.95), # 09O +VDD
+        ],
+        height_mm=11.0, gap_mm=8.5, color=(0.82, 0.30, 0.08, 1.0),
+        descr="MX1508 2-channel module (Solder) on ZL262 sockets (M1: 03G..10O)",
+    )
+
+    # 11. MT3608 Boost DC-DC converters (4 corner pins: 3=VOUT+ top-left, 4=VOUT- top-right, 1=VIN+ bot-left, 2=VIN- bot-right)
+    # 5x4 (Floor 1 U5 04A..08D), 6x4 (Floor 1 U4 16A..21D), 6x5 (M1 U4 16A..21E & U5 03A..08E)
+    for fname, nx, ny, p_dx, p_dy, col_rgb in [
+        ("MT3608_5x4", 4, 5, 3, 4, (0.12, 0.32, 0.78, 1.0)),
+        ("MT3608_6x4", 4, 6, 3, 5, (0.10, 0.28, 0.72, 1.0)),
+        ("MT3608_6x5", 5, 6, 3, 5, (0.10, 0.36, 0.78, 1.0)),
+    ]:
+        # Origin at top-left hole of module envelope (e.g. 16A): pins at (1*P, 0) / ((1+p_dx)*P? Keep within envelope!)
+        # For 6x4 (A..D = 0..3): VOUT+ at (1*P, 0)=B, VOUT- at (3*P, 0)=D, VIN+ at (1*P, 5*P)=B, VIN- at (3*P, 5*P)=D
+        # For 6x5 (A..E = 0..4): VOUT+ at (1*P, 0)=B, VOUT- at (4*P, 0)=E, VIN+ at (1*P, 5*P)=B, VIN- at (4*P, 5*P)=E
+        xr = (nx - 1) * P
+        yb = (ny - 1) * P
+        write_footprint(
+            fname, "U",
+            (-1.0, -1.0, xr + 1.0, yb + 1.0),
+            [
+                ("3", 1 * P, 0.0, "rect", 1.7, 1.0),
+                ("4", xr, 0.0, "circle", 1.7, 1.0),
+                ("1", 1 * P, yb, "circle", 1.7, 1.0),
+                ("2", xr, yb, "circle", 1.7, 1.0),
+            ],
+            height_mm=8.8, gap_mm=2.5, color=col_rgb,
+            descr=f"MT3608 DC-DC Boost module ({ny}x{nx} perfboard holes)",
+        )
+
+    # 12. ESP32 30-pin transverse socket (13C..13Q top row L15..L1, 23C..23Q bottom row R15..R1, pitch 2.54 mm, spacing 25.4 mm)
+    # Origin at 13C (L15 = VIN). Active pins match ESP32_30Pin_Host; unused socket holes get ""!
+    active_esp32 = {
+        "L15", "L14", "L13", "L11", "L10", "L9", "L8", "L7", "L6", "L5", "L4", "L3", "L2",
+        "R15", "R11", "R10", "R9", "R7", "R6", "R5", "R2", "R1",
+    }
+    esp_pads = []
+    for idx in range(15):
+        l_num = f"L{15 - idx}"
+        r_num = f"R{15 - idx}"
+        # Both L14 and R14 are GND; map R14 to unnumbered mechanical hole (or connect externally? L14 is the electrical GND pin)
+        esp_pads.append((l_num if l_num in active_esp32 else "", idx * P, 0.0, "rect" if idx == 0 else "circle", 1.6, 0.95))
+        esp_pads.append((r_num if r_num in active_esp32 else "", idx * P, 10 * P, "circle", 1.6, 0.95))
+    write_footprint(
+        "ESP32_30Pin_Transverse", "U",
+        (-1.1, -1.1, 14 * P + 4.5, 10 * P + 1.1),
+        esp_pads,
+        height_mm=13.5, gap_mm=8.5, color=(0.14, 0.16, 0.20, 1.0),
+        descr="ESP32-DOWD-V3 30-pin transverse socket (13C..23Q, 25.4 mm row spacing, USB-C left, antenna right)",
+    )
+
+    # 13. ESP32-CAM 16-pin socket (F2: left row 08B..15B, right row 08K..15K, spacing 9*2.54 = 22.86 mm)
+    # Origin at 08B: active pins of ESP32_CAM_OV2640 are 1(5V)=15B(0, 7P), 4(GND)=14B(0, 6P), 2(U0R)=10K(9P, 2P), 3(U0T)=09K(9P, 1P)
+    cam_pads = []
+    for r_off in range(8):
+        p_l = "1" if r_off == 7 else ("4" if r_off == 6 else "")
+        p_r = "2" if r_off == 2 else ("3" if r_off == 1 else "")
+        cam_pads.append((p_l, 0.0, r_off * P, "rect" if r_off == 7 else "circle", 1.6, 0.95))
+        cam_pads.append((p_r, 9 * P, r_off * P, "circle", 1.6, 0.95))
+    write_footprint(
+        "ESP32_CAM_Socket", "U",
+        (-1.1, -4.5 * P, 9 * P + 1.1, 9.5 * P),
+        cam_pads,
+        height_mm=14.0, gap_mm=8.5, color=(0.16, 0.18, 0.22, 1.0),
+        descr="AI-Thinker ESP32-CAM 2x8 socket (08B..15K, body 03B..18L)",
+    )
+
+    # 14. OLED 0.96" SSD1306 4-pin header (02C..02F: 1=GND, 2=VCC, 3=SCL, 4=SDA; display body 01A..11I)
+    write_footprint(
+        "OLED_096_SSD1306_4P", "U",
+        (-2 * P - 0.8, -1 * P - 0.8, 6 * P + 0.8, 9 * P + 0.8),
+        [
+            ("1", 0.0, 0.0, "rect", 1.6, 0.95),
+            ("2", 1 * P, 0.0, "circle", 1.6, 0.95),
+            ("3", 2 * P, 0.0, "circle", 1.6, 0.95),
+            ("4", 3 * P, 0.0, "circle", 1.6, 0.95),
+        ],
+        height_mm=11.5, gap_mm=8.5, color=(0.08, 0.10, 0.14, 1.0),
+        descr="OLED 0.96 inch SSD1306 I2C V2 (GND-VCC-SCL-SDA at 02C..02F, body 01A..11I)",
+    )
+
+    # 15. Compact I2C / analog / digital sensor headers (exact pin order matching symbols)
+    # 1x5 horizontal (VL53L0X_ToF & I2C_Sensor_5P: 1=VCC, 5=GND, 2=SCL, 3=SDA, 4=XSHUT/INT -> 01E..01I order: 3V3, GND, SCL, SDA, XSH!)
+    write_footprint(
+        "Header_1x5_ToF", "U",
+        (-1.2, -1.2, 4 * P + 1.2, 2 * P + 1.2),
+        [
+            ("1", 0 * P, 0.0, "rect", 1.6, 0.95),
+            ("5", 1 * P, 0.0, "circle", 1.6, 0.95),
+            ("2", 2 * P, 0.0, "circle", 1.6, 0.95),
+            ("3", 3 * P, 0.0, "circle", 1.6, 0.95),
+            ("4", 4 * P, 0.0, "circle", 1.6, 0.95),
+        ],
+        height_mm=10.5, gap_mm=8.0, color=(0.10, 0.52, 0.25, 1.0),
+        descr="1x5 2.54 mm sensor socket (VCC-GND-SCL-SDA-XSHUT/INT)",
+    )
+    write_footprint(
+        "Header_1x4_I2C", "U",
+        (-1.2, -1.2, 3 * P + 1.2, 2 * P + 1.2),
+        [
+            ("4", 0 * P, 0.0, "circle", 1.6, 0.95),
+            ("1", 1 * P, 0.0, "rect", 1.6, 0.95),
+            ("2", 2 * P, 0.0, "circle", 1.6, 0.95),
+            ("3", 3 * P, 0.0, "circle", 1.6, 0.95),
+        ],
+        height_mm=10.0, gap_mm=8.0, color=(0.12, 0.42, 0.72, 1.0),
+        descr="1x4 2.54 mm I2C sensor socket (GND-VCC-SCL-SDA)",
+    )
+    write_footprint(
+        "Header_1x3_Sensor_H", "U",
+        (-1.2, -1.2, 2 * P + 1.2, 1.8),
+        [
+            ("1", 0 * P, 0.0, "rect", 1.6, 0.95),
+            ("2", 1 * P, 0.0, "circle", 1.6, 0.95),
+            ("3", 2 * P, 0.0, "circle", 1.6, 0.95),
+        ],
+        height_mm=10.0, gap_mm=8.0, color=(0.68, 0.46, 0.08, 1.0),
+        descr="1x3 2.54 mm horizontal sensor header (1-2-3)",
+    )
+    write_footprint(
+        "Header_1x3_SR505_V", "U",
+        (-1.2, -1.2, 1 * P + 1.2, 2 * P + 1.2),
+        [
+            ("3", 0.0, 0 * P, "circle", 1.6, 0.95), # 07A GND
+            ("2", 0.0, 1 * P, "circle", 1.6, 0.95), # 08A OUT
+            ("1", 0.0, 2 * P, "rect", 1.6, 0.95),   # 09A +5V
+        ],
+        height_mm=11.0, gap_mm=6.0, color=(0.78, 0.56, 0.08, 1.0),
+        descr="1x3 vertical SR-505 PIR sensor header (07A=GND, 08A=OUT, 09A=+5V)",
+    )
+    write_footprint(
+        "Header_1x3_SG90", "M",
+        (-1.2, -1.2, 2 * P + 1.2, 1.2),
+        [
+            ("1", 0 * P, 0.0, "rect", 1.6, 0.95),   # 01F GND
+            ("2", 1 * P, 0.0, "circle", 1.6, 0.95), # 01G +5V_CAM
+            ("3", 2 * P, 0.0, "circle", 1.6, 0.95), # 01H PWM
+        ],
+        height_mm=8.5, gap_mm=0.0, color=(0.28, 0.24, 0.72, 1.0),
+        descr="1x3 2.54 mm SG90 servo pin header (GND-+5V-PWM)",
+    )
+
+    # 16. Passive THT components on exact 2.54 mm perfboard holes!
+    # Electrolytic cap 470 uF / 100 uF / 10 uF (vertical, pin 1 (+) at bottom or top, pin 2 (-) 1 hole apart = 2.54 mm)
+    write_footprint(
+        "Cap_El_P2.54_PlusBot", "C",
+        (-1.15, -3.4, 1.15, 0.9),
+        [("1", 0.0, 0.0, "rect", 1.6, 0.90), ("2", 0.0, -P, "circle", 1.6, 0.90)],
+        height_mm=12.5, gap_mm=0.0, color=(0.10, 0.14, 0.24, 1.0),
+        descr="Radial electrolytic capacitor on 2.54 mm pitch (pin 1 + at origin, pin 2 - one row up)",
+    )
+    write_footprint(
+        "Cap_El_P2.54_PlusTop", "C",
+        (-1.15, -0.9, 1.15, 3.4),
+        [("1", 0.0, 0.0, "rect", 1.6, 0.90), ("2", 0.0, P, "circle", 1.6, 0.90)],
+        height_mm=12.5, gap_mm=0.0, color=(0.10, 0.14, 0.24, 1.0),
+        descr="Radial electrolytic capacitor on 2.54 mm pitch (pin 1 + at origin, pin 2 - one row down)",
+    )
+    write_footprint(
+        "Cap_Cer_P2.54", "C",
+        (-1.10, -0.9, 1.10, 3.44),
+        [("1", 0.0, 0.0, "circle", 1.5, 0.85), ("2", 0.0, P, "circle", 1.5, 0.85)],
+        height_mm=5.0, gap_mm=0.0, color=(0.82, 0.62, 0.18, 1.0),
+        descr="Ceramic 100 nF capacitor on 2.54 mm pitch",
+    )
+    write_footprint(
+        "Res_THT_V_P5.08", "R",
+        (-1.3, -0.9, 1.3, 2 * P + 0.9),
+        [("1", 0.0, 0.0, "circle", 1.55, 0.85), ("2", 0.0, 2 * P, "circle", 1.55, 0.85)],
+        height_mm=3.5, gap_mm=0.5, color=(0.24, 0.56, 0.78, 1.0),
+        descr="Axial metal-film resistor on 5.08 mm (2-hole) vertical pitch",
+    )
+    write_footprint(
+        "Res_THT_H_P7.62", "R",
+        (-0.9, -1.2, 3 * P + 0.9, 1.2),
+        [("1", 0.0, 0.0, "circle", 1.55, 0.85), ("2", 3 * P, 0.0, "circle", 1.55, 0.85)],
+        height_mm=3.5, gap_mm=0.5, color=(0.24, 0.56, 0.78, 1.0),
+        descr="Axial metal-film resistor on 7.62 mm (3-hole) horizontal pitch",
+    )
+    write_footprint(
+        "Diode_DO41_H_P5.08", "VD",
+        (-0.9, -1.3, 2 * P + 0.9, 1.3),
+        [("2", 0.0, 0.0, "circle", 1.6, 0.95), ("1", 2 * P, 0.0, "rect", 1.6, 0.95)],
+        height_mm=3.8, gap_mm=0.5, color=(0.12, 0.12, 0.14, 1.0),
+        descr="Schottky diode 1N5819 DO-41 (pin 2 anode left, pin 1 cathode right, 5.08 mm pitch)",
+    )
+    write_footprint(
+        "LED_5mm_P2.54", "HL",
+        (-1.4, -1.4, P + 1.4, 1.4),
+        [("2", 0.0, 0.0, "circle", 1.6, 0.90), ("1", P, 0.0, "rect", 1.6, 0.90)],
+        height_mm=8.0, gap_mm=0.0, color=(0.95, 0.92, 0.65, 1.0),
+        descr="5 mm headlight LED (pin 2 anode left, pin 1 cathode right)",
+    )
+    write_footprint(
+        "Jumper_1x2_V", "JP",
+        (-1.2, -1.2, 1.2, P + 1.2),
+        [("1", 0.0, 0.0, "rect", 1.6, 0.95), ("2", 0.0, P, "circle", 1.6, 0.95)],
+        height_mm=8.5, gap_mm=0.0, color=(0.75, 0.12, 0.16, 1.0),
+        descr="1x2 2.54 mm service jumper JP_VIN",
+    )
+    write_footprint(
+        "TestPoint_1P_2.54", "TP",
+        (-0.9, -0.9, 0.9, 0.9),
+        [("1", 0.0, 0.0, "circle", 1.6, 0.95)],
+        height_mm=4.0, gap_mm=0.0, color=(0.85, 0.15, 0.15, 1.0),
+        descr="Single-pin 2.54 mm multimeter test point",
+    )
+    write_footprint(
+        "MountingHole_M2.5_FR4", "H",
+        (-1.7, -1.7, 1.7, 1.7),
+        [("NP", 0.0, 0.0, "circle", 2.7, 2.7)],
+        height_mm=4.0, gap_mm=0.0, color=(0.82, 0.68, 0.18, 1.0),
+        descr="Corner M2.5 mounting hole (2.7 mm drill + brass knurled sleeve visual)",
+    )
+
+    mods = sorted(PRETTY_DIR.glob("*.kicad_mod"))
+    print(f"[OK] Generated {PRETTY_DIR} ({len(mods)} footprints with Extruded 3D Bodies)")
+
+
+if __name__ == "__main__":
+    build_symbol_library()
+    build_footprint_library()

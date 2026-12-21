@@ -1,0 +1,58 @@
+# Native KiCad 11 (kicad11-cli + headless kipy) build & verification pipeline for CaDA Car
+# Do NOT use system KiCad 10 (/usr/bin/kicad-cli) or removed pcbnew SWIG bindings.
+
+KICAD11_CLI ?= /home/mfedchyk/.local/bin/kicad11-cli
+KIPY_PYTHON ?= /home/mfedchyk/opt/kicad-11/venv/bin/python
+EXPORT_VIEWS ?= ./export_views.py
+
+OUT_DIR ?= ../docs/kicad11
+KICAD10_DIST ?= dist-kicad10
+
+PROJECTS := \
+	floor1-power-drives \
+	floor2-esp32-sensors \
+	poc-main-m1 \
+	poc-main-m2 \
+	front-f1-sensors \
+	front-f2-camera \
+	stock-chassis \
+	poc-bench \
+	poc-autonomous
+
+.PHONY: all libs generate verify downgrade-kicad10 clean
+
+all: libs generate verify
+
+libs:
+	$(KIPY_PYTHON) build_cadacar_libs.py
+
+generate: libs
+	$(KIPY_PYTHON) generate_cada_kicad11.py
+
+verify:
+	@set -e; \
+	for p in $(PROJECTS); do \
+		echo "=== [kicad-11] Verifying & exporting $$p ==="; \
+		$(KIPY_PYTHON) $(EXPORT_VIEWS) "$$p" --out-dir "$(OUT_DIR)/$$p" --cli "$(KICAD11_CLI)"; \
+	done
+
+# Optional KiCad 10.0 compatible snapshot for readers running stable KiCad 10
+downgrade-kicad10:
+	@set -e; \
+	rm -rf "$(KICAD10_DIST)"; \
+	for p in $(PROJECTS); do \
+		pro=$$(ls "$$p"/*.kicad_pro | head -n 1); \
+		echo "=== [kicad-11] Downgrading $$pro -> $(KICAD10_DIST)/$$p ==="; \
+		mkdir -p "$(KICAD10_DIST)/$$p"; \
+		$(KICAD11_CLI) project downgrade --target 10.0 --force -o "$(KICAD10_DIST)/$$p" "$$pro"; \
+	done
+
+# Visual Git diff helper: make diff-sch OLD=old.kicad_sch NEW=new.kicad_sch OUT=diff-sch.svg
+diff-sch:
+	$(KICAD11_CLI) sch diff --format svg -o "$(OUT)" "$(OLD)" "$(NEW)"
+
+diff-pcb:
+	$(KICAD11_CLI) pcb diff --format svg -o "$(OUT)" "$(OLD)" "$(NEW)"
+
+clean:
+	rm -rf "$(KICAD10_DIST)" __pycache__

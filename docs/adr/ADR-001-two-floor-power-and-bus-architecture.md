@@ -23,7 +23,7 @@
 
 ## Схема енергетичного та інформаційного розподілу між поверхами
 
-Повні принципові електричні схеми та монтажні карти обох ярусів наведено у [`../wiring-and-layout.md`](../wiring-and-layout.md) ([схема Плати № 1](../img/cada-floor1-power-drives-schematic.png) та [схема Плати № 2](../img/cada-floor2-esp32-sensors-schematic.png)).
+Повні принципові електричні схеми та двосторонні макетні плати обох ярусів наведено у [`../wiring-and-layout.md`](../wiring-and-layout.md) ([схема Плати № 2](../kicad11/floor2-esp32-sensors/cada-floor2-esp32-sensors-schematic-sch-svg/cada-floor2-esp32-sensors-schematic.svg) та [схема Плати № 1](../kicad11/floor1-power-drives/cada-floor1-power-drives-schematic-sch-svg/cada-floor1-power-drives-schematic.svg)).
 
 ```mermaid
 flowchart LR
