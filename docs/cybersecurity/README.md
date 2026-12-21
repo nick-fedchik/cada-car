@@ -27,9 +27,11 @@
 
 | Файл | Work Products ISO/SAE 21434 | Для чого потрібен і що містить |
 | :--- | :--- | :--- |
+| [`CybersecurityPlan.md`](CybersecurityPlan.md) | **Cybersecurity Plan (Clause 6, WP-06-02)** | Керуючий план кібербезпеки: адаптація під CAL 1, ролі, графік по віхах, правила роботи із секретами та SBOM. |
 | [`01-item-and-cil.md`](01-item-and-cil.md) | **Item Definition (WP-09-01)** + **CIL** *(Cybersecurity Interface & Implementation List)* | Описує межі системи, усі цифрові активи (ключі Wi-Fi, прошивка, UDP-канал), зовнішні інтерфейси атаки та розподіл відповідальності. |
 | [`02-tara.md`](02-tara.md) | **TARA (Clause 15: WP-15-01..08)** | Систематичний аналіз загроз і ризиків: від активів і сценаріїв шкоди до шляхів атаки, оцінки складності, матриці ризику (1–5), рішень щодо ризику та цілей кібербезпеки CSG-01..04. |
 | [`03-cybersecurity-concept-and-controls.md`](03-cybersecurity-concept-and-controls.md) | **Cybersecurity Concept (WP-09-03)** + **Verification & Cybersecurity Case (WP-10-02, WP-11-01)** | Конкретні технічні вимоги CSR-01..06, які реально застосовуються в репозиторії (примусовий WPA2-PSK без секретів у Git, захищений парсинг C11 і анти-replay, безпечний OTA у DISARMED, SBOM), і чеклист їхньої перевірки. |
+| [`04-car-cybersecurity-assessment-report.md`](04-car-cybersecurity-assessment-report.md) | **CAR — Cybersecurity Assessment Report (WP-06-04)** | Незалежний підсумковий звіт оцінки кібербезпеки (вердикт Conditional на етапі M2, Finding-01 по `rover_main.c` та критерії релізу). |
 
 ---
 

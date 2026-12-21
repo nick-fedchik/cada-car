@@ -22,10 +22,14 @@
 
 | Документ | Частина ISO 26262 | Зміст |
 | :--- | :---: | :--- |
-| [`01-item-definition-and-hara.md`](01-item-definition-and-hara.md) | Part 3 (Concept Phase) | Визначення об'єкта (Item Definition), аналіз небезпек і ризиків **HARA** (`H-01..H-06`), цілі безпеки **SG-01..SG-04** та безпечний стан (**Safe State**) |
-| [`02-functional-and-technical-safety-concept.md`](02-functional-and-technical-safety-concept.md) | Part 3 & Part 4 | Функціональна (**FSC**, `FSR-01..06`) і технічна (**TSC**, `TSR-01..08`) концепції безпеки, розподіл механізмів на HW та SW, інтервали **FTTI** |
+| [`SafetyPlan.md`](SafetyPlan.md) | Part 2 (Management) | Керуючий **Safety Plan** — ролі, адаптація (tailoring), графік робіт по віхах M0..M5 та підтверджувальні заходи |
+| [`01-item-definition-and-hara.md`](01-item-definition-and-hara.md) | Part 3 (Concept Phase) | Визначення об'єкта (Item Definition), аналіз небезпек і ризиків **HARA** (H-01..H-06), цілі безпеки SG-01..SG-04 та безпечний стан (Safe State) |
+| [`02-functional-and-technical-safety-concept.md`](02-functional-and-technical-safety-concept.md) | Part 3 & Part 4 | Функціональна (FSC, FSR-01..06) і технічна (TSC, TSR-01..08) концепції безпеки, розподіл механізмів на HW та SW, інтервали FTTI |
 | [`03-safety-analysis-fmea-and-fta.md`](03-safety-analysis-fmea-and-fta.md) | Part 9 (Safety Analyses) | Аналіз видів і наслідків відмов **FMEA** для реальних вузлів CaDA Rover та якісне дерево відмов **FTA** |
 | [`04-safety-verification-and-case.md`](04-safety-verification-and-case.md) | Part 2, 4, 5, 6 | План верифікації безпеки та **Safety Case** — трасування доказів до `ctest`, KiCad 11, мультиметра й логічного аналізатора Pico + LogicTracer |
+| [`05-dfar-dependent-failure-analysis.md`](05-dfar-dependent-failure-analysis.md) | Part 9, Clause 7 | **DFAR** — аналіз залежних відмов (CCF/CF/FFI) для спільного живлення +5V, шини I²C0, Ядер 0/1 ESP32 та шлейфа XP1 |
+| [`06-sw-seooc-cada-fsm.md`](06-sw-seooc-cada-fsm.md) | Part 10, Clause 9 | **SW-SEooC (SWEooC)** — специфікація повторно використовуваного ядра `core/cada_fsm.c` і припущення використання (AoU-01..07) |
+| [`07-sar-safety-assessment-report.md`](07-sar-safety-assessment-report.md) | Part 2, Clause 6.4.12 | **SAR** — звіт незалежної оцінки функціональної безпеки (статус Conditional на етапі M2 та умови релізу M5) |
 
 ---
 
