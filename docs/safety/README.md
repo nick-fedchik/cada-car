@@ -20,6 +20,8 @@
 
 ## Склад комплекту документів Automotive Safety (`docs/safety/`)
 
+**Таблиця 1. Склад комплекту документів Automotive Safety за ISO 26262**
+
 | Документ | Частина ISO 26262 | Зміст |
 | :--- | :---: | :--- |
 | [`SafetyPlan.md`](SafetyPlan.md) | Part 2 (Management) | Керуючий **Safety Plan** — ролі, адаптація (tailoring), графік робіт по віхах M0..M5 та підтверджувальні заходи |

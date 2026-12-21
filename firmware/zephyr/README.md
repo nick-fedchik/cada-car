@@ -14,6 +14,8 @@
 
 ## Карта відповідності підсистем FreeRTOS → Zephyr
 
+**Таблиця 1. Карта відповідності підсистем FreeRTOS та Zephyr RTOS**
+
 | Підсистема ровера | Поточна реалізація (`firmware/freertos/`) | Цільовий API (`firmware/zephyr/`) |
 | :--- | :--- | :--- |
 | Цикл безпеки 200 Гц (5 мс) | `xTaskCreatePinnedToCore(..., 1)` + `vTaskDelayUntil` | `K_THREAD_DEFINE` + `k_timer` / `k_sleep(K_MSEC(5))` |
