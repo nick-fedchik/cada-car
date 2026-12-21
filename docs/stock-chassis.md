@@ -56,7 +56,7 @@
 ## Принципова схема початкового стану (до переробки)
 
 ![Принципова схема початкового стану шасі CaDA SY-C51001R-DL](kicad11/stock-chassis/cada-stock-chassis-schematic-sch-svg/cada-stock-chassis-schematic.svg)
-*Рис. 2. Принципова схема початкового стану шасі CaDA SY-C51001R-DL.*
+*Рис. 2. Схема принципова. Початковий стан шасі CaDA SY-C51001R-DL.*
 
 Схема згенерована нативним API KiCad 11 (`kipy` + `kicad11-cli`) і перевірена правилами ERC з результатом 0 порушень (вихідний файл: `schematics/stock-chassis/cada-stock-chassis-schematic.kicad_sch`, PDF-версія: [cada-stock-chassis-schematic-schematic.pdf](kicad11/stock-chassis/cada-stock-chassis-schematic-schematic.pdf)). Штатну плату керування подано на Рис. 2 як умовний блок **A1 (SY-C51001R-DL)** із зовнішніми виводами живлення та обох двигунів:
 
