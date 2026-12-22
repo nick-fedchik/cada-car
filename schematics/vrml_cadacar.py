@@ -724,42 +724,204 @@ def _seg_dist_2d(a1: Tuple[float, float], a2: Tuple[float, float], b1: Tuple[flo
     )
 
 
-def _assign_wire_z_levels(
-    side_pts: Dict[str, List[Tuple[int, str]]],
-    z_pool: Sequence[float],
-) -> Dict[str, float]:
-    keys = list(side_pts.keys())
-    assigned: Dict[str, float] = {}
-    for i, ki in enumerate(keys):
-        pts_i = [f1_rc_xy(r, c) for r, c in side_pts[ki]]
-        segs_i = list(zip(pts_i, pts_i[1:]))
-        forbidden = set()
-        for j in range(i):
-            kj = keys[j]
-            pts_j = [f1_rc_xy(r, c) for r, c in side_pts[kj]]
-            segs_j = list(zip(pts_j, pts_j[1:]))
-            min_d = 999.0
-            for s1 in segs_i:
-                for s2 in segs_j:
-                    def shrink(p: Tuple[float, float], q: Tuple[float, float]) -> Tuple[Tuple[float, float], Tuple[float, float]]:
-                        d = math.hypot(q[0] - p[0], q[1] - p[1])
-                        if d < 1.6:
-                            return p, q
-                        u = ((q[0] - p[0]) / d, (q[1] - p[1]) / d)
-                        return (p[0] + 0.72 * u[0], p[1] + 0.72 * u[1]), (q[0] - 0.72 * u[0], q[1] - 0.72 * u[1])
-
-                    p1a, p1b = shrink(*s1)
-                    p2a, p2b = shrink(*s2)
-                    min_d = min(min_d, _seg_dist_2d(p1a, p1b, p2a, p2b))
-            if min_d < 1.05:
-                forbidden.add(assigned[kj])
-        for zl in z_pool:
-            if zl not in forbidden:
-                assigned[ki] = zl
-                break
+def _seg_dist_3d(
+    a1: Tuple[float, float, float],
+    a2: Tuple[float, float, float],
+    b1: Tuple[float, float, float],
+    b2: Tuple[float, float, float],
+) -> float:
+    """Exact minimum Euclidean distance between two 3D line segments."""
+    ux, uy, uz = a2[0] - a1[0], a2[1] - a1[1], a2[2] - a1[2]
+    vx, vy, vz = b2[0] - b1[0], b2[1] - b1[1], b2[2] - b1[2]
+    wx, wy, wz = a1[0] - b1[0], a1[1] - b1[1], a1[2] - b1[2]
+    a = ux * ux + uy * uy + uz * uz
+    b = ux * vx + uy * vy + uz * vz
+    c = vx * vx + vy * vy + vz * vz
+    d = ux * wx + uy * wy + uz * wz
+    e = vx * wx + vy * wy + vz * wz
+    D = a * c - b * b
+    sD, tD = D, D
+    if D < 1e-9:
+        sN, sD = 0.0, 1.0
+        tN, tD = e, c
+    else:
+        sN = b * e - c * d
+        tN = a * e - b * d
+        if sN < 0.0:
+            sN = 0.0
+            tN, tD = e, c
+        elif sN > sD:
+            sN = sD
+            tN, tD = e + b, c
+    if tN < 0.0:
+        tN = 0.0
+        if -d < 0.0:
+            sN = 0.0
+        elif -d > a:
+            sN = sD
         else:
-            assigned[ki] = z_pool[-1]
-    return assigned
+            sN, sD = -d, a
+    elif tN > tD:
+        tN = tD
+        if (-d + b) < 0.0:
+            sN = 0.0
+        elif (-d + b) > a:
+            sN = sD
+        else:
+            sN, sD = -d + b, a
+    sc = 0.0 if abs(sN) < 1e-9 else sN / sD
+    tc = 0.0 if abs(tN) < 1e-9 else tN / tD
+    dx = wx + sc * ux - tc * vx
+    dy = wy + sc * uy - tc * vy
+    dz = wz + sc * uz - tc * vz
+    return math.sqrt(dx * dx + dy * dy + dz * dz)
+
+
+def _compute_auto_bow(
+    p0_xy: Tuple[float, float],
+    p1_xy: Tuple[float, float],
+    pad_xy_list: Sequence[Tuple[float, float]],
+) -> float:
+    """If straight chord p0->p1 passes right over an intermediate solder pad (<0.70 mm), bow gently by 1.65 mm."""
+    dx, dy = p1_xy[0] - p0_xy[0], p1_xy[1] - p0_xy[1]
+    L = math.hypot(dx, dy)
+    if L < 3.0:
+        return 0.0
+    nx, ny = -dy / L, dx / L
+
+    def hits_pad(bow: float) -> bool:
+        for px, py in pad_xy_list:
+            if math.hypot(px - p0_xy[0], py - p0_xy[1]) < 0.65 or math.hypot(px - p1_xy[0], py - p1_xy[1]) < 0.65:
+                continue
+            t = ((px - p0_xy[0]) * dx + (py - p0_xy[1]) * dy) / (L * L)
+            if 0.05 < t < 0.95:
+                s = math.sin(math.pi * t)
+                cx = p0_xy[0] + t * dx + bow * s * nx
+                cy = p0_xy[1] + t * dy + bow * s * ny
+                if math.hypot(px - cx, py - cy) < 0.78:
+                    return True
+        return False
+
+    if not hits_pad(0.0):
+        return 0.0
+    for b_cand in (1.65, -1.65, 2.30, -2.30):
+        if not hits_pad(b_cand):
+            return b_cand
+    return 1.65
+
+
+def _sample_direct_bezier_3d(
+    p0_xy: Tuple[float, float],
+    p1_xy: Tuple[float, float],
+    z0: float,
+    z1: float,
+    z_peak: float,
+    bow_mm: float = 0.0,
+    n_steps: int = 20,
+) -> List[Tuple[float, float, float]]:
+    """Sample a direct point-to-point 3D wire (with optional gentle lateral bow around inline header pins)."""
+    dx_p, dy_p = p1_xy[0] - p0_xy[0], p1_xy[1] - p0_xy[1]
+    L = math.hypot(dx_p, dy_p)
+    if L < 1e-4:
+        return [(p0_xy[0], -p0_xy[1], z0), (p1_xy[0], -p1_xy[1], z1)]
+    nx_p, ny_p = -dy_p / L, dx_p / L
+    ramp_u = min(0.28, 0.95 / L)
+    sign_z = 1.0 if z_peak >= 0.5 * (z0 + z1) else -1.0
+    slack = 0.06 * sign_z * min(1.0, L / 25.0)
+    pts: List[Tuple[float, float, float]] = []
+    for k in range(n_steps + 1):
+        u = k / n_steps
+        lat = bow_mm * math.sin(math.pi * u)
+        px = p0_xy[0] + u * dx_p + lat * nx_p
+        py = p0_xy[1] + u * dy_p + lat * ny_p
+        bx, by = px, -py
+        if u < ramp_u:
+            s = u / ramp_u
+            h = s * s * (3.0 - 2.0 * s)
+            bz = z0 + h * (z_peak - z0)
+        elif u > 1.0 - ramp_u:
+            s = (1.0 - u) / ramp_u
+            h = s * s * (3.0 - 2.0 * s)
+            bz = z1 + h * (z_peak - z1)
+        else:
+            bz = z_peak + slack * math.sin(math.pi * u)
+        pts.append((round(bx, 4), round(by, 4), round(bz, 4)))
+    return pts
+
+
+def _assign_direct_3d_z_peaks(
+    chords: Dict[str, Tuple[Tuple[float, float], Tuple[float, float], float, float]],
+    z_pool: Sequence[float],
+    pin_obstacles_xy: Sequence[Tuple[float, float]],
+    wire_pads_xy: Sequence[Tuple[float, float]],
+    pin_clear_tier: int = 1,
+    min_3d_sep: float = 0.54,
+) -> Tuple[Dict[str, float], Dict[str, float]]:
+    """Assign collision-free (z_peak, bow_mm) to direct point-to-point 3D wires."""
+    ordered = sorted(
+        chords.keys(),
+        key=lambda k: math.hypot(chords[k][1][0] - chords[k][0][0], chords[k][1][1] - chords[k][0][1]),
+    )
+    assigned_z: Dict[str, float] = {}
+    assigned_bow: Dict[str, float] = {}
+    placed_curves: Dict[str, List[Tuple[float, float, float]]] = {}
+
+    for ki in ordered:
+        p0, p1, z0, z1 = chords[ki]
+        bow = _compute_auto_bow(p0, p1, wire_pads_xy)
+        assigned_bow[ki] = bow
+
+        # Check if bowed XY curve still passes over any intermediate THT component pin
+        min_tier = 0
+        dx_c, dy_c = p1[0] - p0[0], p1[1] - p0[1]
+        Lc = max(1e-4, math.hypot(dx_c, dy_c))
+        nx_c, ny_c = -dy_c / Lc, dx_c / Lc
+        for ox, oy in pin_obstacles_xy:
+            if math.hypot(ox - p0[0], oy - p0[1]) < 0.65 or math.hypot(ox - p1[0], oy - p1[1]) < 0.65:
+                continue
+            t = ((ox - p0[0]) * dx_c + (oy - p0[1]) * dy_c) / (Lc * Lc)
+            if 0.04 < t < 0.96:
+                cx = p0[0] + t * dx_c + bow * math.sin(math.pi * t) * nx_c
+                cy = p0[1] + t * dy_c + bow * math.sin(math.pi * t) * ny_c
+                if math.hypot(ox - cx, oy - cy) < 0.80:
+                    min_tier = max(min_tier, pin_clear_tier)
+                    break
+
+        chosen_z = z_pool[-1]
+        for tidx in range(min_tier, len(z_pool)):
+            cand_z = z_pool[tidx]
+            cand_pts = _sample_direct_bezier_3d(p0, p1, z0, z1, cand_z, bow_mm=bow, n_steps=16)
+            segs_i = list(zip(cand_pts, cand_pts[1:]))
+            ok = True
+            for kj, pts_j in placed_curves.items():
+                q0, q1, _, _ = chords[kj]
+                segs_j = list(zip(pts_j, pts_j[1:]))
+                for a1, a2 in segs_i:
+                    for b1, b2 in segs_j:
+                        amx, amy = 0.5 * (a1[0] + a2[0]), -0.5 * (a1[1] + a2[1])
+                        bmx, bmy = 0.5 * (b1[0] + b2[0]), -0.5 * (b1[1] + b2[1])
+                        near_shared = False
+                        for sp in (p0, p1):
+                            for sq in (q0, q1):
+                                if math.hypot(sp[0] - sq[0], sp[1] - sq[1]) < 0.25:
+                                    if math.hypot(amx - sp[0], amy - sp[1]) < 3.20 and math.hypot(bmx - sq[0], bmy - sq[1]) < 3.20:
+                                        near_shared = True
+                        if near_shared:
+                            continue
+                        if _seg_dist_3d(a1, a2, b1, b2) < min_3d_sep:
+                            ok = False
+                            break
+                    if not ok:
+                        break
+                if not ok:
+                    break
+            if ok:
+                chosen_z = cand_z
+                break
+
+        assigned_z[ki] = chosen_z
+        placed_curves[ki] = _sample_direct_bezier_3d(p0, p1, z0, z1, chosen_z, bow_mm=bow, n_steps=16)
+    return assigned_z, assigned_bow
 
 
 def build_floor1_perfboard_and_jumpers(
@@ -931,15 +1093,66 @@ def build_floor1_perfboard_and_jumpers(
     ]) + "\n"
     (PRETTY_DIR / "Perfboard_FR4_Floor1.kicad_mod").write_text(pb_mod, encoding="utf-8")
 
-    # 3. Assign tight flush collision-free 3D Z heights & build 35 `Jumper_f1_JW*` footprints + `.wrl` models
-    top_z_map = _assign_wire_z_levels(
-        {w[0]: w[3] for w in FLOOR1_WIRE_SPECS if w[3]},
-        [0.48, 0.82],
+    # 3. Assign collision-free direct point-to-point 3D Bezier arches (0 sharp 90-deg corners in 3D!)
+    # Short wires sit closest to the FR4 surface; longer cross-wires arch smoothly over them.
+    comp_pins_xy = [f1_rc_xy(r, COL_LETTERS[ci]) for r, ci in comp_hole_set]
+    xp2_pins_xy = [f1_rc_xy(r, c) for r in (1, 2) for c in "JKLMNOP"]
+
+    top_chords_3d: Dict[str, Tuple[Tuple[float, float], Tuple[float, float], float, float]] = {}
+    bot_chords_3d: Dict[str, Tuple[Tuple[float, float], Tuple[float, float], float, float]] = {}
+    for wref, _, mode, tpts, bpts in FLOOR1_WIRE_SPECS:
+        if mode == "TOP":
+            top_chords_3d[wref] = (f1_rc_xy(*tpts[0]), f1_rc_xy(*tpts[-1]), 0.24, 0.24)
+        elif mode == "BOT":
+            bot_chords_3d[wref] = (f1_rc_xy(*bpts[0]), f1_rc_xy(*bpts[-1]), -PCB_THICK_MM - 0.22, -PCB_THICK_MM - 0.22)
+        else:  # THRU: Bottom pad -> feedthrough hole -> Top XP2 pad
+            bot_chords_3d[wref] = (f1_rc_xy(*bpts[0]), f1_rc_xy(*tpts[0]), -PCB_THICK_MM - 0.22, -PCB_THICK_MM - 0.06)
+            top_chords_3d[wref] = (f1_rc_xy(*tpts[0]), f1_rc_xy(*tpts[-1]), 0.06, 0.34)
+
+    # All occupied THT pins + all wire solder/feedthrough endpoints must be cleared if passed over!
+    all_wire_pts = list({(round(x, 2), round(y, 2)) for x, y in ([p0 for p0, _, _, _ in bot_chords_3d.values()] + [p1 for _, p1, _, _ in bot_chords_3d.values()])})
+    bot_obstacles_xy = list({(round(x, 2), round(y, 2)) for x, y in (comp_pins_xy + all_wire_pts)})
+    all_top_pts = list({(round(x, 2), round(y, 2)) for x, y in ([p0 for p0, _, _, _ in top_chords_3d.values()] + [p1 for _, p1, _, _ in top_chords_3d.values()])})
+    top_obstacles_xy = list({(round(x, 2), round(y, 2)) for x, y in (xp2_pins_xy + all_top_pts)})
+
+    top_z_map, top_bow_map = _assign_direct_3d_z_peaks(
+        top_chords_3d,
+        [0.72, 1.32, 2.38, 2.94, 3.50],
+        top_obstacles_xy,
+        all_top_pts,
+        pin_clear_tier=2,  # >= +2.38 mm clears +1.85 mm XP2 gold pin tips cleanly!
+        min_3d_sep=0.54,
     )
-    bot_z_map = _assign_wire_z_levels(
-        {w[0]: w[4] for w in FLOOR1_WIRE_SPECS if w[4]},
-        [-1.82, -2.10, -2.38],
+    bot_z_map, bot_bow_map = _assign_direct_3d_z_peaks(
+        bot_chords_3d,
+        [-1.98, -2.52, -3.06, -3.60, -4.14, -4.68],
+        bot_obstacles_xy,
+        all_wire_pts,
+        pin_clear_tier=1,  # <= -2.52 mm clears -2.10 mm THT component solder cones!
+        min_3d_sep=0.54,
     )
+
+    def _emit_direct_arch_3d(
+        vb_target: VrmlBuilder,
+        p0_loc: Tuple[float, float],
+        p1_loc: Tuple[float, float],
+        z0: float,
+        z1: float,
+        z_pk: float,
+        bow_val: float,
+        w_rad: float,
+        ins_rgb: Tuple[float, float, float],
+        strip_start: bool,
+        strip_end: bool,
+    ) -> None:
+        pts = _sample_direct_bezier_3d(p0_loc, p1_loc, z0, z1, z_pk, bow_mm=bow_val, n_steps=20)
+        i0 = 1 if strip_start else 0
+        i1 = len(pts) - 2 if strip_end else len(pts) - 1
+        if strip_start:
+            vb_target.add_polyline(pts[:2], 0.17, CLR_TIN, specular=(0.75, 0.78, 0.82), shininess=0.68)
+        if strip_end:
+            vb_target.add_polyline(pts[-2:], 0.17, CLR_TIN, specular=(0.75, 0.78, 0.82), shininess=0.68)
+        vb_target.add_polyline(pts[i0 : i1 + 1], w_rad, ins_rgb, shininess=0.22)
 
     out_jumpers: Dict[str, Tuple[str, Tuple[int, str]]] = {}
     for wref, clr_key, mode, tpts, bpts in FLOOR1_WIRE_SPECS:
@@ -953,22 +1166,20 @@ def build_floor1_perfboard_and_jumpers(
 
         vb_w = VrmlBuilder()
         gfx_lines: List[str] = []
-        wire_r = 0.30 if clr_key in ("RED", "MOTOR") else 0.26
-        solder_tin_rgb = (0.74, 0.77, 0.81)
+        wire_r = 0.29 if clr_key in ("RED", "MOTOR") else 0.25
+        solder_tin_rgb = (0.52, 0.56, 0.61)
 
-        def rel_xy(rc_pt: Tuple[float, str]) -> Tuple[float, float]:
+        def rel_xy(rc_pt: Tuple[float, str | float]) -> Tuple[float, float]:
             px, py = f1_rc_xy(*rc_pt)
             return (round(px - sx, 4), round(py - sy, 4))
 
         if mode == "TOP":
             zt = top_z_map[wref]
+            bt_bow = top_bow_map[wref]
             rpts = [rel_xy(p) for p in tpts]
-            vb_w.add_cone_z(0.0, 0.0, 0.0, 0.36, 0.58, 0.26, solder_tin_rgb, specular=(0.42, 0.44, 0.46), shininess=0.50)
-            vb_w.add_cone_z(dx_end, -dy_end, 0.0, 0.36, 0.58, 0.26, solder_tin_rgb, specular=(0.42, 0.44, 0.46), shininess=0.50)
-            vb_w.add_cylinder_z(0.0, 0.0, 0.0, zt, 0.24, CLR_TIN, shininess=0.55)
-            vb_w.add_cylinder_z(dx_end, -dy_end, 0.0, zt, 0.24, CLR_TIN, shininess=0.55)
-            pts_3d = [(rx, -ry, zt) for rx, ry in rpts]
-            vb_w.add_polyline(pts_3d, wire_r, rgb_3d, shininess=0.20)
+            vb_w.add_cone_z(0.0, 0.0, 0.0, 0.34, 0.56, 0.22, solder_tin_rgb, specular=(0.80, 0.83, 0.86), shininess=0.70)
+            vb_w.add_cone_z(dx_end, -dy_end, 0.0, 0.34, 0.56, 0.22, solder_tin_rgb, specular=(0.80, 0.83, 0.86), shininess=0.70)
+            _emit_direct_arch_3d(vb_w, rpts[0], rpts[-1], 0.24, 0.24, zt, bt_bow, wire_r, rgb_3d, True, True)
             for (x0, y0), (x1, y1) in zip(rpts, rpts[1:]):
                 gfx_lines.append(f'  (fp_line (start {x0:.3f} {y0:.3f}) (end {x1:.3f} {y1:.3f}) (stroke (width {w_2d:.2f}) (type solid)) (layer "User.1"))')
             for cx_d, cy_d in (rpts[0], rpts[-1]):
@@ -977,35 +1188,30 @@ def build_floor1_perfboard_and_jumpers(
 
         elif mode == "BOT":
             zb = bot_z_map[wref]
+            bb_bow = bot_bow_map[wref]
             rpts = [rel_xy(p) for p in bpts]
-            vb_w.add_cone_z(0.0, 0.0, -PCB_THICK_MM, -PCB_THICK_MM - 0.32, 0.60, 0.26, solder_tin_rgb, specular=(0.42, 0.44, 0.46), shininess=0.50)
-            vb_w.add_cone_z(dx_end, -dy_end, -PCB_THICK_MM, -PCB_THICK_MM - 0.32, 0.60, 0.26, solder_tin_rgb, specular=(0.42, 0.44, 0.46), shininess=0.50)
-            vb_w.add_cylinder_z(0.0, 0.0, zb, -PCB_THICK_MM, 0.24, CLR_TIN, shininess=0.55)
-            vb_w.add_cylinder_z(dx_end, -dy_end, zb, -PCB_THICK_MM, 0.24, CLR_TIN, shininess=0.55)
-            pts_3d = [(rx, -ry, zb) for rx, ry in rpts]
-            vb_w.add_polyline(pts_3d, wire_r, rgb_3d, shininess=0.20)
+            vb_w.add_cone_z(0.0, 0.0, -PCB_THICK_MM, -PCB_THICK_MM - 0.30, 0.58, 0.22, solder_tin_rgb, specular=(0.80, 0.83, 0.86), shininess=0.70)
+            vb_w.add_cone_z(dx_end, -dy_end, -PCB_THICK_MM, -PCB_THICK_MM - 0.30, 0.58, 0.22, solder_tin_rgb, specular=(0.80, 0.83, 0.86), shininess=0.70)
+            _emit_direct_arch_3d(vb_w, rpts[0], rpts[-1], -PCB_THICK_MM - 0.22, -PCB_THICK_MM - 0.22, zb, bb_bow, wire_r, rgb_3d, True, True)
             for (x0, y0), (x1, y1) in zip(rpts, rpts[1:]):
                 gfx_lines.append(f'  (fp_line (start {x0:.3f} {y0:.3f}) (end {x1:.3f} {y1:.3f}) (stroke (width {w_2d:.2f}) (type solid)) (layer "User.2"))')
             for cx_d, cy_d in (rpts[0], rpts[-1]):
                 gfx_lines.append(f'  (fp_circle (center {cx_d:.3f} {cy_d:.3f}) (end {cx_d + 0.22:.3f} {cy_d:.3f}) (stroke (width {w_2d:.2f}) (type solid)) (fill none) (layer "User.2"))')
             pad1_lyr, pad2_lyr = '"B.Cu"', '"B.Cu"'
 
-        else:  # mode == "THRU": Bottom pad -> free FR4 feedthrough hole -> Top XP2 pad
+        else:  # mode == "THRU": Direct Bottom arch -> through FR4 feedthrough hole -> Direct Top arch onto XP2!
             zt = top_z_map[wref]
             zb = bot_z_map[wref]
+            bt_bow = top_bow_map[wref]
+            bb_bow = bot_bow_map[wref]
             rpts_b = [rel_xy(p) for p in bpts]
             rpts_t = [rel_xy(p) for p in tpts]
             ft_x, ft_y = rpts_t[0]
-            vb_w.add_cone_z(0.0, 0.0, -PCB_THICK_MM, -PCB_THICK_MM - 0.32, 0.60, 0.26, solder_tin_rgb, specular=(0.42, 0.44, 0.46), shininess=0.50)
-            vb_w.add_cylinder_z(0.0, 0.0, zb, -PCB_THICK_MM, 0.24, CLR_TIN, shininess=0.55)
-            vb_w.add_cone_z(dx_end, -dy_end, 0.0, 0.36, 0.58, 0.26, solder_tin_rgb, specular=(0.42, 0.44, 0.46), shininess=0.50)
-            vb_w.add_cylinder_z(dx_end, -dy_end, 0.0, zt, 0.24, CLR_TIN, shininess=0.55)
-            pts_3d = (
-                [(rx, -ry, zb) for rx, ry in rpts_b]
-                + [(ft_x, -ft_y, zt)]
-                + [(rx, -ry, zt) for rx, ry in rpts_t[1:]]
-            )
-            vb_w.add_polyline(pts_3d, wire_r, rgb_3d, shininess=0.20)
+            vb_w.add_cone_z(0.0, 0.0, -PCB_THICK_MM, -PCB_THICK_MM - 0.30, 0.58, 0.22, solder_tin_rgb, specular=(0.80, 0.83, 0.86), shininess=0.70)
+            vb_w.add_cone_z(dx_end, -dy_end, 0.0, 0.38, 0.56, 0.22, solder_tin_rgb, specular=(0.80, 0.83, 0.86), shininess=0.70)
+            _emit_direct_arch_3d(vb_w, rpts_b[0], (ft_x, ft_y), -PCB_THICK_MM - 0.22, -PCB_THICK_MM - 0.06, zb, bb_bow, wire_r, rgb_3d, True, False)
+            vb_w.add_segment((ft_x, -ft_y, -PCB_THICK_MM - 0.06), (ft_x, -ft_y, 0.06), wire_r, rgb_3d, shininess=0.22, cap_spheres=True)
+            _emit_direct_arch_3d(vb_w, (ft_x, ft_y), rpts_t[-1], 0.06, 0.34, zt, bt_bow, wire_r, rgb_3d, False, True)
             for (x0, y0), (x1, y1) in zip(rpts_b, rpts_b[1:]):
                 gfx_lines.append(f'  (fp_line (start {x0:.3f} {y0:.3f}) (end {x1:.3f} {y1:.3f}) (stroke (width {w_2d:.2f}) (type solid)) (layer "User.2"))')
             gfx_lines.append(f'  (fp_circle (center {rpts_b[0][0]:.3f} {rpts_b[0][1]:.3f}) (end {rpts_b[0][0] + 0.22:.3f} {rpts_b[0][1]:.3f}) (stroke (width {w_2d:.2f}) (type solid)) (fill none) (layer "User.2"))')
