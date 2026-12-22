@@ -426,13 +426,17 @@ def build_component_3d_models() -> Dict[str, str]:
         vb.save(SHAPES_DIR / wrl)
         mapping[fp_name] = wrl
 
-    # 1. M2.5 Mounting hole with outward-normal gleaming brass standoff below & brass nut on top
+    # 1. M2.5 corner mounting assembly: Ø2.5 mm stainless M2.5x40 stud + nylon washers + 4.0 mm M2.5x4x3.5 knurled sleeves
     vb = VrmlBuilder()
-    vb.add_cylinder_z(0.0, 0.0, 0.0, 3.20, 2.10, (0.42, 0.46, 0.52), specular=(0.55, 0.58, 0.62), shininess=0.65)
-    vb.add_cylinder_z(0.0, 0.0, 3.20, 3.65, 1.30, CLR_STEEL, specular=(0.75, 0.78, 0.82), shininess=0.75)
-    vb.add_cylinder_z(0.0, 0.0, 3.65, 3.72, 0.75, (0.16, 0.17, 0.20), shininess=0.2)
-    vb.add_cylinder_z(0.0, 0.0, -PCB_THICK_MM - 9.20, -PCB_THICK_MM, 2.10, (0.42, 0.46, 0.52), specular=(0.55, 0.58, 0.62), shininess=0.65)
-    vb.add_cylinder_z(0.0, 0.0, -PCB_THICK_MM - 9.30, -PCB_THICK_MM - 9.20, 1.15, (0.16, 0.17, 0.20), shininess=0.2)
+    # Ø2.5 mm (r=1.25 mm) stainless steel M2.5x40 vertical stud protruding above & below
+    vb.add_cylinder_z(0.0, 0.0, -PCB_THICK_MM - 9.50, 6.20, 1.25, CLR_STEEL, specular=(0.75, 0.78, 0.82), shininess=0.75)
+    # Dielectric nylon washers (dz=0.50 mm, r=2.20 mm) hugging top & bottom of FR4
+    vb.add_ring_z(0.0, 0.0, 0.25, 1.26, 2.20, 0.50, CLR_SILK_WHITE, shininess=0.20, n_sides=20)
+    vb.add_ring_z(0.0, 0.0, -PCB_THICK_MM - 0.25, 1.26, 2.20, 0.50, CLR_SILK_WHITE, shininess=0.20, n_sides=20)
+    # Upper & lower M2.5x4x3.5 knurled sleeves (4.0 mm height, Ø2.5 mm inner bore r=1.25, Ø3.5 mm outer r=1.75)
+    vb.add_ring_z(0.0, 0.0, 2.50, 1.25, 1.75, 4.00, (0.68, 0.56, 0.26), specular=(0.72, 0.62, 0.30), shininess=0.62, n_sides=20)
+    vb.add_ring_z(0.0, 0.0, -PCB_THICK_MM - 2.50, 1.25, 1.75, 4.00, (0.68, 0.56, 0.26), specular=(0.72, 0.62, 0.30), shininess=0.62, n_sides=20)
+    vb.add_ring_z(0.0, 0.0, -PCB_THICK_MM - 6.60, 1.25, 1.75, 4.00, (0.68, 0.56, 0.26), specular=(0.72, 0.62, 0.30), shininess=0.62, n_sides=20)
     reg("MountingHole_M2.5_FR4", vb)
 
     # 2. Screw terminals (DG301 3P right, DT166 2P left/rear/WPT, DC308 2P rear)

@@ -16,9 +16,12 @@ PROJECTS := \
 	front-f2-camera \
 	front-f1-sensors
 
-.PHONY: all libs generate verify downgrade-kicad10 clean
+.PHONY: all libs generate verify verify-3d chassis-3d downgrade-kicad10 clean
 
 all: libs generate verify
+
+chassis-3d:
+	python3 ./render_chassis_stacks_3d.py
 
 libs:
 	$(KIPY_PYTHON) build_cadacar_libs.py

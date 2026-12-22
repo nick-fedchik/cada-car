@@ -817,7 +817,7 @@
       {
         "filename": "cada-floor1-power-drives-schematic.kicad_sch",
         "name": "",
-        "uuid": "ed25ccca-ee2c-4966-9df2-ec471a8bc458"
+        "uuid": "b52bdf67-6593-48ea-acfe-b80cfb91afc7"
       }
     ],
     "used_designators": "",
@@ -825,7 +825,7 @@
   },
   "sheets": [
     [
-      "ed25ccca-ee2c-4966-9df2-ec471a8bc458",
+      "b52bdf67-6593-48ea-acfe-b80cfb91afc7",
       ""
     ]
   ],

@@ -1123,11 +1123,11 @@ def build_footprint_library() -> None:
     )
     write_footprint(
         "MountingHole_M2.5_FR4", "H",
-        (-1.7, -1.7, 1.7, 1.7),
-        [("NP", 0.0, 0.0, "circle", 2.7, 2.7)],
+        (-1.75, -1.75, 1.75, 1.75),
+        [("NP", 0.0, 0.0, "circle", 2.5, 2.5)],
         height_mm=4.0, gap_mm=0.0, color=(0.82, 0.68, 0.18, 1.0),
         show_b_fab_text=False,
-        descr="Corner M2.5 mounting hole (2.7 mm drill + brass knurled sleeve visual)",
+        descr="Corner M2.5 mounting hole (2.5 mm drill + M2.5x4x3.5 brass knurled sleeve)",
     )
 
     mods = sorted(PRETTY_DIR.glob("*.kicad_mod"))
