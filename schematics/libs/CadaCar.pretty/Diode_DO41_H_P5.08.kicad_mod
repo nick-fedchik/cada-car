@@ -12,11 +12,9 @@
   (fp_rect (start -0.850 -1.250) (end 5.930 1.250) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd"))
   (pad "2" thru_hole circle (at 0.000 0.000) (size 1.600 1.600) (drill 0.950) (layers "*.Cu" "*.Mask"))
   (pad "1" thru_hole rect (at 5.080 0.000) (size 1.600 1.600) (drill 0.950) (layers "*.Cu" "*.Mask"))
-  (model
-    (type extruded)
-    (overall_height 3.80)
-    (body_pcb_gap 0.50)
-    (layer "F.Fab")
-    (color 0.120 0.120 0.140 1.000)
+  (model "${KIPRJMOD}/../libs/CadaCar.3dshapes/Diode_DO41_H_P5.08.wrl"
+    (offset (xyz 0 0 0))
+    (scale (xyz 0.3937008 0.3937008 0.3937008))
+    (rotate (xyz 0 0 0))
   )
 )

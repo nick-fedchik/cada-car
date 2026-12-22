@@ -10,10 +10,13 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Iterable
 
+from vrml_cadacar import SHAPES_REL, VRML_MM_SCALE, build_component_3d_models
+
 ROOT = Path(__file__).resolve().parent
 LIBS_DIR = ROOT / "libs"
 SYM_PATH = LIBS_DIR / "CadaCar.kicad_sym"
 PRETTY_DIR = LIBS_DIR / "CadaCar.pretty"
+WRL_MODELS: dict[str, str] = {}
 
 P = 2.54  # 100 mil perfboard pitch
 
@@ -146,7 +149,7 @@ def build_symbol_library() -> None:
     ))
 
     symbols.append(make_box_symbol(
-        "Conn_J_NOSE_14P", "XP", 25.40, 40.64,
+        "Conn_J_NOSE_14P", "XP", 30.48, 40.64,
         [
             ("1", "1: GND (02P/W1)", "passive", "L", 16.51),
             ("2", "2: CAM_TX (01P/W2)", "passive", "L", 13.97),
@@ -373,6 +376,114 @@ def build_symbol_library() -> None:
         ],
     ))
 
+    # Inline schematic-transparent insulated wire jumper (total span 5.08 mm: Pin 1 at -2.54, Pin 2 at +2.54)
+    symbols.append(
+        '\t(symbol "WireJumper"\n'
+        '\t\t(pin_numbers (hide yes))\n'
+        '\t\t(pin_names (offset 0) (hide yes))\n'
+        '\t\t(exclude_from_sim no)\n'
+        '\t\t(in_bom no)\n'
+        '\t\t(on_board yes)\n'
+        '\t\t(property "Reference" "JW" (at 0 1.27 0) (effects (font (size 1.0 1.0)) (hide yes)))\n'
+        '\t\t(property "Value" "WireJumper" (at 0 -1.27 0) (effects (font (size 1.0 1.0)) (hide yes)))\n'
+        '\t\t(property "Footprint" "" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))\n'
+        '\t\t(property "Datasheet" "" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))\n'
+        '\t\t(symbol "WireJumper_0_1"\n'
+        '\t\t\t(polyline (pts (xy -1.27 0) (xy 1.27 0)) (stroke (width 0.1524) (type default)) (fill (type none)))\n'
+        '\t\t)\n'
+        '\t\t(symbol "WireJumper_1_1"\n'
+        '\t\t\t(pin passive line (at -2.54 0 0) (length 1.27) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))\n'
+        '\t\t\t(pin passive line (at 2.54 0 180) (length 1.27) (name "2" (effects (font (size 1.0 1.0)))) (number "2" (effects (font (size 1.0 1.0)))))\n'
+        '\t\t)\n'
+        '\t\t(embedded_fonts no)\n'
+        '\t)'
+    )
+
+    symbols.append(
+        '\t(symbol "WireJumper_Pwr"\n'
+        '\t\t(pin_numbers (hide yes))\n'
+        '\t\t(pin_names (offset 0) (hide yes))\n'
+        '\t\t(exclude_from_sim no)\n'
+        '\t\t(in_bom no)\n'
+        '\t\t(on_board yes)\n'
+        '\t\t(property "Reference" "JW" (at 0 1.27 0) (effects (font (size 1.0 1.0)) (hide yes)))\n'
+        '\t\t(property "Value" "WireJumper" (at 0 -1.27 0) (effects (font (size 1.0 1.0)) (hide yes)))\n'
+        '\t\t(property "Footprint" "" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))\n'
+        '\t\t(property "Datasheet" "" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))\n'
+        '\t\t(symbol "WireJumper_Pwr_0_1"\n'
+        '\t\t\t(polyline (pts (xy -1.27 0) (xy 1.27 0)) (stroke (width 0.1524) (type default)) (fill (type none)))\n'
+        '\t\t)\n'
+        '\t\t(symbol "WireJumper_Pwr_1_1"\n'
+        '\t\t\t(pin passive line (at -2.54 0 0) (length 1.27) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))\n'
+        '\t\t\t(pin power_out line (at 2.54 0 180) (length 1.27) (name "2" (effects (font (size 1.0 1.0)))) (number "2" (effects (font (size 1.0 1.0)))))\n'
+        '\t\t)\n'
+        '\t\t(embedded_fonts no)\n'
+        '\t)'
+    )
+
+    # Native horizontal resistor symbol (0 deg orientation -> strictly horizontal Reference above & Value below!)
+    symbols.append(
+        '\t(symbol "R_H"\n'
+        '\t\t(pin_numbers (hide yes))\n'
+        '\t\t(pin_names (offset 0) (hide yes))\n'
+        '\t\t(exclude_from_sim no)\n'
+        '\t\t(in_bom yes)\n'
+        '\t\t(on_board yes)\n'
+        '\t\t(property "Reference" "R" (at 0 3.2 0) (effects (font (size 1.27 1.27) bold)))\n'
+        '\t\t(property "Value" "R" (at 0 -3.4 0) (effects (font (size 1.15 1.15))))\n'
+        '\t\t(property "Footprint" "" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))\n'
+        '\t\t(property "Datasheet" "" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))\n'
+        '\t\t(symbol "R_H_0_1"\n'
+        '\t\t\t(rectangle (start -2.54 1.016) (end 2.54 -1.016) (stroke (width 0.254) (type default)) (fill (type none)))\n'
+        '\t\t)\n'
+        '\t\t(symbol "R_H_1_1"\n'
+        '\t\t\t(pin passive line (at -5.08 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))\n'
+        '\t\t\t(pin passive line (at 5.08 0 180) (length 2.54) (name "2" (effects (font (size 1.0 1.0)))) (number "2" (effects (font (size 1.0 1.0)))))\n'
+        '\t\t)\n'
+        '\t\t(embedded_fonts no)\n'
+        '\t)'
+    )
+
+    # Right-facing multimeter test point (circle on left, Pin 1 exiting cleanly to the right at +2.54)
+    symbols.append(
+        '\t(symbol "TestPoint_R"\n'
+        '\t\t(pin_numbers (hide yes))\n'
+        '\t\t(pin_names (offset 0) (hide yes))\n'
+        '\t\t(exclude_from_sim no)\n'
+        '\t\t(in_bom yes)\n'
+        '\t\t(on_board yes)\n'
+        '\t\t(property "Reference" "TP" (at -1.0 2.4 0) (effects (font (size 1.27 1.27) bold)))\n'
+        '\t\t(property "Value" "TP" (at -1.0 -2.4 0) (effects (font (size 1.0 1.0)) (hide yes)))\n'
+        '\t\t(property "Footprint" "" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))\n'
+        '\t\t(property "Datasheet" "" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))\n'
+        '\t\t(symbol "TestPoint_R_0_1"\n'
+        '\t\t\t(circle (center -0.889 0) (radius 0.889) (stroke (width 0.254) (type default)) (fill (type none)))\n'
+        '\t\t)\n'
+        '\t\t(symbol "TestPoint_R_1_1"\n'
+        '\t\t\t(pin passive line (at 2.54 0 180) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))\n'
+        '\t\t)\n'
+        '\t\t(embedded_fonts no)\n'
+        '\t)'
+    )
+
+    # Zero-pin mechanical perfboard carrier sync symbol
+    symbols.append(
+        '\t(symbol "Mechanical_Sync"\n'
+        '\t\t(pin_numbers (hide yes))\n'
+        '\t\t(pin_names (offset 0))\n'
+        '\t\t(exclude_from_sim yes)\n'
+        '\t\t(in_bom no)\n'
+        '\t\t(on_board yes)\n'
+        '\t\t(property "Reference" "H" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))\n'
+        '\t\t(property "Value" "Perfboard" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))\n'
+        '\t\t(property "Footprint" "" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))\n'
+        '\t\t(property "Datasheet" "" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))\n'
+        '\t\t(symbol "Mechanical_Sync_0_1")\n'
+        '\t\t(symbol "Mechanical_Sync_1_1")\n'
+        '\t\t(embedded_fonts no)\n'
+        '\t)'
+    )
+
     content = (
         "(kicad_symbol_lib\n"
         "\t(version 20251024)\n"
@@ -472,7 +583,15 @@ def write_footprint(
                 f'(drill {drill:.3f}) (layers "*.Cu" "*.Mask"))'
             )
 
-    if height_mm > 0:
+    if name in WRL_MODELS:
+        lines.extend([
+            f'  (model "{SHAPES_REL}/{WRL_MODELS[name]}"',
+            "    (offset (xyz 0 0 0))",
+            f"    (scale (xyz {VRML_MM_SCALE} {VRML_MM_SCALE} {VRML_MM_SCALE}))",
+            "    (rotate (xyz 0 0 0))",
+            "  )",
+        ])
+    elif height_mm > 0:
         cr, cg, cb, ca = color
         lines.extend([
             "  (model",
@@ -489,9 +608,12 @@ def write_footprint(
 
 
 def build_footprint_library() -> None:
+    global WRL_MODELS
     PRETTY_DIR.mkdir(parents=True, exist_ok=True)
     for old in PRETTY_DIR.glob("*.kicad_mod"):
-        old.unlink()
+        if not old.stem.startswith(("Jumper_f1_", "Perfboard_FR4_")):
+            old.unlink()
+    WRL_MODELS = build_component_3d_models()
 
     # 1. 3-pin blue screw terminal DG301-5.0-3P12 (vertical on right edge: pin 1 top, pin 2 mid, pin 3 bot; pitch 5.08 mm = 2x2.54)
     # Origin at pin 1 (19R): pins at (0,0), (0,5.08), (0,10.16); body extends left (-3.5) to right (+2.2) with wire mouth on +X!
@@ -504,6 +626,7 @@ def build_footprint_library() -> None:
             ("3", 0.0, 4 * P, "circle", 1.8, 1.1),
         ],
         height_mm=10.2, gap_mm=0.0, color=(0.12, 0.36, 0.85, 1.0),
+        ref_pos=(-1.0, -2.5),
         fab_extra=[
             '(fp_line (start -3.2 2.54) (end 2.0 2.54) (stroke (width 0.14) (type solid)) (layer "F.Fab"))',
             '(fp_line (start -3.2 7.62) (end 2.0 7.62) (stroke (width 0.14) (type solid)) (layer "F.Fab"))',
@@ -583,6 +706,7 @@ def build_footprint_library() -> None:
             ("2", P, 0.0, "circle", 1.6, 0.95),
         ],
         height_mm=8.5, gap_mm=0.0, color=(0.85, 0.55, 0.08, 1.0),
+        ref_pos=(1.27, -4.3),
         descr="2-pin 2.54 mm compact rear terminal DC308-2.54-02P (pin 1 left, pin 2 right)",
     )
     write_footprint(
@@ -607,7 +731,7 @@ def build_footprint_library() -> None:
         (-1.1, -1.3, 10.5, 7 * P + 1.3),
         xp1_pads,
         height_mm=9.0, gap_mm=0.0, color=(0.14, 0.16, 0.20, 1.0),
-        ref_pos=(1.27, -2.2),
+        ref_pos=(6.6, 3.5 * P),
         val_pos=(1.27, 7 * P + 2.3),
         val_size=0.75,
         descr="Right-angle shrouded IDC 2x8 box header ZL231-16KG (mouth +X, pin 1 at 03Q)",
@@ -632,7 +756,8 @@ def build_footprint_library() -> None:
         "IDC_RA_2x7_ZL231_14KG_M1", "XP",
         (-4.5, -11.2, 6 * P + 4.5, 1.2),
         xp2_m1_pads,
-        height_mm=9.0, gap_mm=0.0, color=(0.14, 0.16, 0.20, 1.0),
+        height_mm=0.0, gap_mm=0.0, color=(0.14, 0.16, 0.20, 1.0),
+        ref_pos=(3.0 * P, -7.8),
         descr="Right-angle IDC 2x7 ZL231-14KG for M1 front under-board (flip to B.Cu -> pin 1 at 02P, pin 14 at 01J, mouth -Y)",
     )
 
@@ -908,6 +1033,8 @@ def build_footprint_library() -> None:
         (-1.15, -3.4, 1.15, 0.9),
         [("1", 0.0, 0.0, "rect", 1.6, 0.90), ("2", 0.0, -P, "circle", 1.6, 0.90)],
         height_mm=12.5, gap_mm=0.0, color=(0.10, 0.14, 0.24, 1.0),
+        ref_pos=(-2.15, -0.5 * P),
+        ref_size=0.80,
         descr="Radial electrolytic capacitor on 2.54 mm pitch (pin 1 + at origin, pin 2 - one row up)",
     )
     write_footprint(
@@ -915,6 +1042,8 @@ def build_footprint_library() -> None:
         (-1.15, -0.9, 1.15, 3.4),
         [("1", 0.0, 0.0, "rect", 1.6, 0.90), ("2", 0.0, P, "circle", 1.6, 0.90)],
         height_mm=12.5, gap_mm=0.0, color=(0.10, 0.14, 0.24, 1.0),
+        ref_pos=(-2.15, 0.5 * P),
+        ref_size=0.80,
         val_size=0.56,
         descr="Radial electrolytic capacitor on 2.54 mm pitch (pin 1 + at origin, pin 2 - one row down)",
     )
@@ -932,7 +1061,7 @@ def build_footprint_library() -> None:
         (-1.1, -0.9, 1.1, P + 0.9),
         [("1", 0.0, 0.0, "circle", 1.50, 0.85), ("2", 0.0, P, "circle", 1.50, 0.85)],
         height_mm=8.5, gap_mm=0.0, color=(0.24, 0.56, 0.78, 1.0),
-        ref_pos=(0.0, P / 2.0),
+        ref_pos=(0.0, -1.75),
         ref_size=0.72,
         descr="Standing 0.25 W metal-film resistor on 2.54 mm (1-hole) vertical pitch",
     )
@@ -988,6 +1117,8 @@ def build_footprint_library() -> None:
         (-0.9, -0.9, 0.9, 0.9),
         [("1", 0.0, 0.0, "circle", 1.6, 0.95)],
         height_mm=4.0, gap_mm=0.0, color=(0.85, 0.15, 0.15, 1.0),
+        ref_pos=(2.05, 0.0),
+        ref_size=0.78,
         descr="Single-pin 2.54 mm multimeter test point",
     )
     write_footprint(

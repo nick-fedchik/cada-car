@@ -22,7 +22,7 @@
       "mpn": "",
       "net_names": "",
       "ref_des": "",
-      "sch_revision": "",
+      "sch_revision": "1.1",
       "sections": ""
     },
     "layer_pairs": [],
@@ -488,7 +488,7 @@
       {
         "filename": "cada-poc-bench-schematic.kicad_sch",
         "name": "",
-        "uuid": "7e9b8102-ae96-4dd5-8ba9-f51c4289e2e6"
+        "uuid": "e6174332-3309-403b-a202-e876ae9bcbf6"
       }
     ],
     "used_designators": "",
@@ -496,7 +496,7 @@
   },
   "sheets": [
     [
-      "7e9b8102-ae96-4dd5-8ba9-f51c4289e2e6",
+      "e6174332-3309-403b-a202-e876ae9bcbf6",
       ""
     ]
   ],

@@ -22,7 +22,7 @@
       "mpn": "",
       "net_names": "",
       "ref_des": "",
-      "sch_revision": "",
+      "sch_revision": "1.1",
       "sections": ""
     },
     "layer_pairs": [],
@@ -488,7 +488,7 @@
       {
         "filename": "cada-stock-chassis-schematic.kicad_sch",
         "name": "",
-        "uuid": "8c74a80d-0c11-4f85-9818-817db27ba1fd"
+        "uuid": "a7515434-52e3-4592-bfea-4dafb9bfe1f1"
       }
     ],
     "used_designators": "",
@@ -496,7 +496,7 @@
   },
   "sheets": [
     [
-      "8c74a80d-0c11-4f85-9818-817db27ba1fd",
+      "a7515434-52e3-4592-bfea-4dafb9bfe1f1",
       ""
     ]
   ],

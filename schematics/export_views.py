@@ -62,30 +62,76 @@ def normalize_svg_for_web(
             txt = txt[: svg_end + 1] + bg_rect + txt[svg_end + 1 :]
 
     if kind == "pcb":
+        # Map 2D insulated hookup wire strokes (User.1 Top / User.2 Bottom, widths 0.34..0.41 mm)
+        wire_width_colors = [
+            ("0.3400", "#C8372D"),  # Red: +BAT / V_SYS / +5V_LOGIC / +5V_CAM / WPT_P
+            ("0.3500", "#D96B16"),  # Orange: 3V3_IO
+            ("0.3600", "#D49B0B"),  # Gold-yellow: PWM DRV/STR
+            ("0.3700", "#1D63B8"),  # Royal blue: I2C_SDA / I2C_SCL / INA_ALERT
+            ("0.3800", "#19824C"),  # Emerald green: CAM_TX / CAM_RX / CAM_SERVO
+            ("0.3900", "#7B39B2"),  # Violet: HL1_CTRL / XSHUT_FRONT / SR505_OUT
+            ("0.4000", "#5C3317"),  # Dark espresso brown (DIN 72552 Kl.31): GND jumpers
+            ("0.4100", "#0D7A75"),  # Distinct teal: M2 steering motor leads
+        ]
+        for w_str, w_hex in wire_width_colors:
+            txt = re.sub(
+                rf'(stroke:)#(?:[0-9A-Fa-f]{{6}})(;[^"]*stroke-width:{re.escape(w_str)})',
+                rf"\1{w_hex}\2",
+                txt,
+            )
+
         # Soften empty FR4 hole matrix circles (0.05 mm stroke) first before recoloring fab outlines
         txt = re.sub(
             r'(stroke:)#(?:AFAFAF|afafaf|585D84|585d84)(;[^"]*stroke-width:0\.0500)',
             r'\1#B8C4D0\2',
             txt,
         )
-        # Calm, low-fatigue engineering palette (muted copper, steel blue, warm charcoal)
+        # Calm engineering palette: B.Cu solder buses in cool metallic tin-silver (#8FA8BE)
+        # contrasting sharply with yellow (#D49B0B), brown (#5C3317), royal blue (#1D63B8) & slate outlines!
         palette = [
             ("#C83434", "#B45D47"),
             ("#c83434", "#B45D47"),
-            ("#4D7FC4", "#3D6E9E"),
-            ("#4d7fc4", "#3D6E9E"),
+            ("#4D7FC4", "#8FA8BE"),
+            ("#4d7fc4", "#8FA8BE"),
             ("#000000", "#334155"),
             ("#AFAFAF", "#475569"),
             ("#afafaf", "#475569"),
             ("#585D84", "#4B5972"),
             ("#585d84", "#4B5972"),
-            ("#D0D2CD", "#94A3B8"),
-            ("#d0d2cd", "#94A3B8"),
+            ("#D0D2CD", "#1E293B"),
+            ("#d0d2cd", "#1E293B"),
         ]
         for old_c, new_c in palette:
             txt = txt.replace(old_c, new_c)
         # Make pad drill centers match the soft paper background rather than stark white
         txt = txt.replace('fill:#FFFFFF', f'fill:{bg_color}').replace('fill="#FFFFFF"', f'fill="{bg_color}"')
+
+        # Promote ALL User.3 / User.4 Reference callouts (stroke-width:0.1950) to topmost Z-layer
+        # using exact ElementTree XML handling (preserves nested <g class="stroked-text">!) + #FAF9F5 halo knockout!
+        import copy as _copy
+        import xml.etree.ElementTree as _ET
+        _ET.register_namespace("", "http://www.w3.org/2000/svg")
+        _ET.register_namespace("xlink", "http://www.w3.org/1999/xlink")
+        root_el = _ET.fromstring(txt)
+        callout_pairs = [
+            (parent, ch)
+            for parent in root_el.iter()
+            for ch in list(parent)
+            if "stroke-width:0.1950" in ch.attrib.get("style", "")
+        ]
+        if callout_pairs:
+            for parent, ce in callout_pairs:
+                parent.remove(ce)
+            for _, ce in callout_pairs:
+                halo_el = _copy.deepcopy(ce)
+                st_h = re.sub(r"stroke:#[0-9A-Fa-f]{6}", f"stroke:{bg_color}", halo_el.attrib.get("style", ""))
+                st_h = st_h.replace("stroke-width:0.1950", "stroke-width:1.1500")
+                halo_el.set("style", st_h)
+                st_i = re.sub(r"stroke:#[0-9A-Fa-f]{6}", "stroke:#0F172A", ce.attrib.get("style", ""))
+                ce.set("style", st_i)
+                root_el.append(halo_el)
+                root_el.append(ce)
+            txt = '<?xml version="1.0" standalone="no"?>\n' + _ET.tostring(root_el, encoding="unicode") + "\n"
 
     svg_path.write_text(txt, encoding="utf-8")
 
@@ -221,7 +267,7 @@ def main() -> None:
                 "--drill-shape-opt",
                 "2",
                 "--layers",
-                "F.Cu,F.SilkS,F.Fab,Edge.Cuts",
+                "F.Cu,User.1,F.SilkS,F.Fab,Edge.Cuts,User.3",
                 "-o",
                 str(top_svg),
                 str(pcb),
@@ -248,7 +294,7 @@ def main() -> None:
                 "--drill-shape-opt",
                 "2",
                 "--layers",
-                "B.Cu,B.SilkS,B.Fab,Edge.Cuts",
+                "B.Cu,User.2,B.SilkS,B.Fab,Edge.Cuts,User.4",
                 "-o",
                 str(bot_svg),
                 str(pcb),
@@ -259,42 +305,59 @@ def main() -> None:
         else:
             normalize_svg_for_web(bot_svg, target_width_px=1000, pad_mm=10.5)
         if not args.skip_3d:
-            if not run_step(
-                [
-                    cli,
-                    "pcb",
-                    "render",
-                    "--side",
-                    "top",
-                    "--width",
-                    str(args.width),
-                    "--height",
-                    str(args.height),
-                    "-o",
-                    str(out_dir / f"{stem}-top-3d.png"),
-                    str(pcb),
-                ],
-                "PCB Top 3D Render",
+            import tempfile
+            # High-quality 3D raytraced isometric renders (full-frame zoom=0.68 on 2200x1900 so
+            # outer A..R / 01..24 coordinate bars and overhanging XP2/J2/XS2 are never clipped!)
+            for side_name, rot_str, out_suffix in (
+                ("top", "-30,0,22", "top-3d.png"),
+                ("bottom", "-30,0,-22", "bottom-3d.png"),
             ):
-                failures.append("PCB Top 3D Render")
-            if not run_step(
-                [
-                    cli,
-                    "pcb",
-                    "render",
-                    "--side",
-                    "bottom",
-                    "--width",
-                    str(args.width),
-                    "--height",
-                    str(args.height),
-                    "-o",
-                    str(out_dir / f"{stem}-bottom-3d.png"),
-                    str(pcb),
-                ],
-                "PCB Bottom 3D Render",
-            ):
-                failures.append("PCB Bottom 3D Render")
+                out_3d = out_dir / f"{stem}-{out_suffix}"
+                with tempfile.TemporaryDirectory() as td:
+                    raw_png = Path(td) / "raw3d.png"
+                    ok = run_step(
+                        [
+                            cli,
+                            "pcb",
+                            "render",
+                            "--quality",
+                            "high",
+                            "--preset",
+                            "follow_pcb_editor",
+                            "--background",
+                            "transparent",
+                            "--perspective",
+                            "--floor",
+                            "--side",
+                            side_name,
+                            "--rotate",
+                            rot_str,
+                            "--zoom",
+                            "0.50",
+                            "--width",
+                            "2400",
+                            "--height",
+                            "2000",
+                            "-o",
+                            str(raw_png),
+                            str(pcb),
+                        ],
+                        f"PCB {side_name.capitalize()} 3D Render",
+                    )
+                    if not ok:
+                        failures.append(f"PCB {side_name.capitalize()} 3D Render")
+                    else:
+                        crop_code = (
+                            "import sys; from PIL import Image; "
+                            "im = Image.open(sys.argv[1]).convert('RGBA'); "
+                            "bb = im.getchannel('A').getbbox(); "
+                            "im = im.crop(bb) if bb else im; "
+                            "p = 36; "
+                            "cv = Image.new('RGBA', (im.width + 2*p, im.height + 2*p), (250, 249, 245, 255)); "
+                            "cv.alpha_composite(im, (p, p)); "
+                            "cv.convert('RGB').save(sys.argv[2], dpi=(300, 300))"
+                        )
+                        subprocess.run(["/usr/bin/python3", "-c", crop_code, str(raw_png), str(out_3d)], check=True)
 
     if failures:
         raise SystemExit(f"[kicad-11] Completed exports in {out_dir} with failures: {', '.join(failures)}")

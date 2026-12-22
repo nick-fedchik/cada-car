@@ -18,11 +18,9 @@
   (pad "1" thru_hole rect (at 0.000 12.700) (size 1.600 1.600) (drill 0.950) (layers "*.Cu" "*.Mask"))
   (pad "4" thru_hole circle (at 7.620 7.620) (size 1.600 1.600) (drill 0.950) (layers "*.Cu" "*.Mask"))
   (pad "3" thru_hole circle (at 7.620 10.160) (size 1.600 1.600) (drill 0.950) (layers "*.Cu" "*.Mask"))
-  (model
-    (type extruded)
-    (overall_height 12.50)
-    (body_pcb_gap 8.50)
-    (layer "F.Fab")
-    (color 0.420 0.160 0.720 1.000)
+  (model "${KIPRJMOD}/../libs/CadaCar.3dshapes/INA226_Compact_6x4.wrl"
+    (offset (xyz 0 0 0))
+    (scale (xyz 0.3937008 0.3937008 0.3937008))
+    (rotate (xyz 0 0 0))
   )
 )

@@ -351,7 +351,7 @@
       "mpn": "",
       "net_names": "",
       "ref_des": "",
-      "sch_revision": "",
+      "sch_revision": "1.1",
       "sections": ""
     },
     "layer_pairs": [],
@@ -817,7 +817,7 @@
       {
         "filename": "cada-front-f2-camera.kicad_sch",
         "name": "",
-        "uuid": "619feca1-af99-4505-befd-e63a96a3510d"
+        "uuid": "f7172688-d1ad-4997-a5dd-7a5348193cf6"
       }
     ],
     "used_designators": "",
@@ -825,7 +825,7 @@
   },
   "sheets": [
     [
-      "619feca1-af99-4505-befd-e63a96a3510d",
+      "f7172688-d1ad-4997-a5dd-7a5348193cf6",
       ""
     ]
   ],

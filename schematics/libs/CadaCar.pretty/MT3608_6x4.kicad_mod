@@ -14,11 +14,9 @@
   (pad "4" thru_hole circle (at 7.620 0.000) (size 1.700 1.700) (drill 1.000) (layers "*.Cu" "*.Mask"))
   (pad "1" thru_hole circle (at 2.540 12.700) (size 1.700 1.700) (drill 1.000) (layers "*.Cu" "*.Mask"))
   (pad "2" thru_hole circle (at 7.620 12.700) (size 1.700 1.700) (drill 1.000) (layers "*.Cu" "*.Mask"))
-  (model
-    (type extruded)
-    (overall_height 8.80)
-    (body_pcb_gap 2.50)
-    (layer "F.Fab")
-    (color 0.100 0.280 0.720 1.000)
+  (model "${KIPRJMOD}/../libs/CadaCar.3dshapes/MT3608_6x4.wrl"
+    (offset (xyz 0 0 0))
+    (scale (xyz 0.3937008 0.3937008 0.3937008))
+    (rotate (xyz 0 0 0))
   )
 )

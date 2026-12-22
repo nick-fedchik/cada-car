@@ -13,11 +13,9 @@
   (pad "1" thru_hole rect (at 0.000 0.000) (size 1.550 1.550) (drill 0.900) (layers "*.Cu" "*.Mask"))
   (pad "2" thru_hole circle (at 2.540 0.000) (size 1.550 1.550) (drill 0.900) (layers "*.Cu" "*.Mask"))
   (pad "3" thru_hole circle (at 5.080 0.000) (size 1.550 1.550) (drill 0.900) (layers "*.Cu" "*.Mask"))
-  (model
-    (type extruded)
-    (overall_height 8.50)
-    (body_pcb_gap 0.00)
-    (layer "F.Fab")
-    (color 0.780 0.160 0.160 1.000)
+  (model "${KIPRJMOD}/../libs/CadaCar.3dshapes/Header_1x3_Rear_Light.wrl"
+    (offset (xyz 0 0 0))
+    (scale (xyz 0.3937008 0.3937008 0.3937008))
+    (rotate (xyz 0 0 0))
   )
 )

@@ -12,11 +12,9 @@
   (fp_rect (start -1.150 -3.150) (end 3.690 1.950) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd"))
   (pad "2" thru_hole circle (at 0.000 0.000) (size 1.600 1.600) (drill 0.950) (layers "*.Cu" "*.Mask"))
   (pad "1" thru_hole rect (at 2.540 0.000) (size 1.600 1.600) (drill 0.950) (layers "*.Cu" "*.Mask"))
-  (model
-    (type extruded)
-    (overall_height 8.50)
-    (body_pcb_gap 0.00)
-    (layer "F.Fab")
-    (color 0.850 0.550 0.080 1.000)
+  (model "${KIPRJMOD}/../libs/CadaCar.3dshapes/DC308_2.54_2P_Rear_Rev.wrl"
+    (offset (xyz 0 0 0))
+    (scale (xyz 0.3937008 0.3937008 0.3937008))
+    (rotate (xyz 0 0 0))
   )
 )

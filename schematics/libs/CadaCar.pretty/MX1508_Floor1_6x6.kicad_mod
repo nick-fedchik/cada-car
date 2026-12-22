@@ -16,11 +16,9 @@
   (pad "4" thru_hole circle (at 12.700 7.620) (size 1.650 1.650) (drill 0.950) (layers "*.Cu" "*.Mask"))
   (pad "2" thru_hole circle (at 12.700 5.080) (size 1.650 1.650) (drill 0.950) (layers "*.Cu" "*.Mask"))
   (pad "3" thru_hole circle (at 12.700 2.540) (size 1.650 1.650) (drill 0.950) (layers "*.Cu" "*.Mask"))
-  (model
-    (type extruded)
-    (overall_height 11.00)
-    (body_pcb_gap 8.50)
-    (layer "F.Fab")
-    (color 0.820 0.300 0.080 1.000)
+  (model "${KIPRJMOD}/../libs/CadaCar.3dshapes/MX1508_Floor1_6x6.wrl"
+    (offset (xyz 0 0 0))
+    (scale (xyz 0.3937008 0.3937008 0.3937008))
+    (rotate (xyz 0 0 0))
   )
 )
