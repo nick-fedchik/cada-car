@@ -2,7 +2,7 @@
 	(version 20261130)
 	(generator "eeschema")
 	(generator_version "11.0")
-	(uuid "d8f093fe-493b-4a47-9e3c-279ca347f66f")
+	(uuid "a0f0192a-7095-4383-89df-38c2de4e3753")
 	(paper "A4")
 	(title_block
 		(title "CaDA v2.0 - Плата F2 (ESP32-CAM)")
@@ -1106,77 +1106,7 @@
 		(at 38.1 86.36)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "00bef928-ba94-4022-a0c9-129ea414cdaf")
-	)
-	(wire
-		(pts
-			(xy 127 99.06) (xy 119.38 99.06)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "0d9fa3c3-6b26-4339-aeb4-1795ace9be85")
-	)
-	(wire
-		(pts
-			(xy 48.26 104.14) (xy 35.56 104.14)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "12756f7f-7703-49fa-8cb8-f09058d5e657")
-	)
-	(wire
-		(pts
-			(xy 48.26 96.52) (xy 43.18 96.52)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "1f20d7aa-b2b5-428a-a51e-14f7cd6cef82")
-	)
-	(wire
-		(pts
-			(xy 43.18 96.52) (xy 43.18 86.36)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "2b2fc4e8-a847-40d3-9727-66a612930ebb")
-	)
-	(wire
-		(pts
-			(xy 38.1 86.36) (xy 38.1 83.82)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "363940e5-2cb4-49a4-bb92-fba7a6c55195")
-	)
-	(wire
-		(pts
-			(xy 142.24 54.61) (xy 147.32 49.53)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "4cea7436-90f5-4617-a9ed-53ed44eeffda")
-	)
-	(wire
-		(pts
-			(xy 48.26 106.68) (xy 35.56 106.68)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "517b1d04-58f1-48c4-b987-c75ac9a0da85")
+		(uuid "6da321a5-a7a5-4f8b-be1f-1d1353935c06")
 	)
 	(wire
 		(pts
@@ -1186,27 +1116,37 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "60a337c8-22fd-4514-8ca5-d3b7132ba2b0")
+		(uuid "01df284e-d4b1-4657-96bc-6998552c18e1")
 	)
 	(wire
 		(pts
-			(xy 177.8 138.43) (xy 172.72 138.43)
+			(xy 127 99.06) (xy 119.38 99.06)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "638e021d-c6f3-4c9b-b7eb-7c8859915f54")
+		(uuid "0e1e8b22-68ef-4683-ac18-db25c255069f")
 	)
 	(wire
 		(pts
-			(xy 43.18 86.36) (xy 33.02 86.36)
+			(xy 38.1 86.36) (xy 38.1 83.82)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "69d9a866-3aa1-4e04-b80b-e1e60a9ccebe")
+		(uuid "0ed942c5-6273-4069-8a51-0e8d5247216b")
+	)
+	(wire
+		(pts
+			(xy 48.26 104.14) (xy 35.56 104.14)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1700a340-1d7c-4d63-9f22-1d1c412f76ab")
 	)
 	(wire
 		(pts
@@ -1216,57 +1156,17 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "6a4849d7-2691-424f-9fcf-382ee756206f")
+		(uuid "18936b30-e9f8-406e-915c-02154f052005")
 	)
 	(wire
 		(pts
-			(xy 137.16 99.06) (xy 144.78 99.06)
+			(xy 43.18 86.36) (xy 33.02 86.36)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "70dbcf88-b0ba-4ff4-8dcf-8aaba0cc4739")
-	)
-	(wire
-		(pts
-			(xy 142.24 62.23) (xy 142.24 67.31)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "7f6ba68e-7fa4-4e31-8b2f-223be903d6f7")
-	)
-	(wire
-		(pts
-			(xy 168.91 99.06) (xy 168.91 104.14)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "8b1634c0-c521-4115-a5eb-0055dff5ca5c")
-	)
-	(wire
-		(pts
-			(xy 173.99 99.06) (xy 168.91 99.06)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a1f06255-2b25-461c-b89e-5a66f3f553c4")
-	)
-	(wire
-		(pts
-			(xy 173.99 83.82) (xy 166.37 83.82)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a451e1d5-c739-469c-a834-84db7815cdee")
+		(uuid "256377c1-4782-4654-a2fb-896f981348aa")
 	)
 	(wire
 		(pts
@@ -1276,27 +1176,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "b1238a66-7c30-4dde-bb5a-78cb7592f5a7")
-	)
-	(wire
-		(pts
-			(xy 48.26 101.6) (xy 35.56 101.6)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "cb457b18-9e22-4764-92a5-bf795113ad4d")
-	)
-	(wire
-		(pts
-			(xy 127 88.9) (xy 119.38 88.9)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "cbc27dc4-eb20-43bd-bcad-a41992af6404")
+		(uuid "3a260c7d-f6d5-4352-85cf-86a834e1b57e")
 	)
 	(wire
 		(pts
@@ -1306,37 +1186,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "e2af8604-62b7-42ef-b9f8-0c796850ab07")
-	)
-	(wire
-		(pts
-			(xy 48.26 99.06) (xy 35.56 99.06)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e708f8f4-2662-4940-9387-9796b11317ab")
-	)
-	(wire
-		(pts
-			(xy 33.02 86.36) (xy 33.02 88.9)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e73526dd-480f-482b-afd4-ec40466981ce")
-	)
-	(wire
-		(pts
-			(xy 144.78 99.06) (xy 144.78 93.98)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "eaae167a-f766-4106-8bc6-d248e27b641b")
+		(uuid "4d50b35d-731a-4829-90a2-6d8ac8471c9e")
 	)
 	(wire
 		(pts
@@ -1346,17 +1196,157 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "ecc13ccc-3d64-456a-8c33-73eacdbe8fcd")
+		(uuid "64658dc6-6e7d-4960-b521-0731258f9b8b")
 	)
-	(label "+5V_CAM"
-		(at 170.18 130.81 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
+	(wire
+		(pts
+			(xy 137.16 99.06) (xy 144.78 99.06)
 		)
-		(uuid "6d2917fc-bfb5-4de1-848d-0b9328ee4083")
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6a726d48-2470-450f-af6b-67e63663612c")
+	)
+	(wire
+		(pts
+			(xy 177.8 138.43) (xy 172.72 138.43)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6b48648f-f482-41da-8946-484bb40dbaf1")
+	)
+	(wire
+		(pts
+			(xy 33.02 86.36) (xy 33.02 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "88e829fa-151d-4a65-8c1b-ce2ec09cea44")
+	)
+	(wire
+		(pts
+			(xy 127 88.9) (xy 119.38 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "976d40da-62fe-4c55-91a5-b2b616fa023b")
+	)
+	(wire
+		(pts
+			(xy 43.18 96.52) (xy 43.18 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a47dfe6d-a390-463e-808b-b0d5c03f405e")
+	)
+	(wire
+		(pts
+			(xy 48.26 96.52) (xy 43.18 96.52)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b16874f0-1e54-43f0-836e-39d7e439c15a")
+	)
+	(wire
+		(pts
+			(xy 48.26 99.06) (xy 35.56 99.06)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b88b08ea-24a9-44db-887c-5bceca963707")
+	)
+	(wire
+		(pts
+			(xy 173.99 83.82) (xy 166.37 83.82)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "baa48672-0812-4d40-b2bd-074ac91065b5")
+	)
+	(wire
+		(pts
+			(xy 168.91 99.06) (xy 168.91 104.14)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c6d013a0-39cd-4ae5-82fa-614397ddf191")
+	)
+	(wire
+		(pts
+			(xy 48.26 101.6) (xy 35.56 101.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d2bd1745-c95c-4e86-aec9-46669d62234a")
+	)
+	(wire
+		(pts
+			(xy 173.99 99.06) (xy 168.91 99.06)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e3b9b92b-a482-4ac6-8eb1-055f6a3f8006")
+	)
+	(wire
+		(pts
+			(xy 144.78 99.06) (xy 144.78 93.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "eefd7a68-d128-4c7f-98fc-810287737321")
+	)
+	(wire
+		(pts
+			(xy 48.26 106.68) (xy 35.56 106.68)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f6d859e0-85b6-4c91-b2bd-19e98093f5e3")
+	)
+	(wire
+		(pts
+			(xy 142.24 54.61) (xy 147.32 49.53)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f7292fc1-8eb6-409a-987a-faa528ad9420")
+	)
+	(wire
+		(pts
+			(xy 142.24 62.23) (xy 142.24 67.31)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fa2f8802-af5a-45bf-8581-19b01b92b736")
 	)
 	(label "CAM_RX"
 		(at 35.56 106.68 0)
@@ -1366,37 +1356,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "7ee984a2-c823-494c-842a-773c22bd2328")
-	)
-	(label "CAM_SERVO"
-		(at 35.56 99.06 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "817cdd92-a2d5-4954-8c49-9f50230b4ff4")
-	)
-	(label "+5V_CAM"
-		(at 166.37 83.82 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "818f6470-5f06-45e5-8dce-d5e8eaa4dbb8")
-	)
-	(label "CAM_TX"
-		(at 119.38 88.9 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "aa03c39d-21a4-4ae2-99ca-0018c6cdd57c")
+		(uuid "1dd7d1a7-1d66-4b66-8b91-720cae54edd3")
 	)
 	(label "CAM_TX"
 		(at 35.56 104.14 0)
@@ -1406,7 +1366,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "ac199422-2444-4624-8e67-7adc02486c63")
+		(uuid "36202cfd-2a0a-4d70-8ba3-2942d5abf937")
 	)
 	(label "CAM_SERVO"
 		(at 170.18 134.62 0)
@@ -1416,27 +1376,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "bf17445b-2d40-455e-b09b-1d882a8b8e2d")
-	)
-	(label "+5V_CAM"
-		(at 147.32 49.53 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "bffd68e6-70bb-4d3f-a308-b1af8db2b2ef")
-	)
-	(label "CAM_RX"
-		(at 119.38 99.06 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "eaf6c085-5163-4f82-a56b-834f3da96b01")
+		(uuid "3ebdddf2-d187-40af-a391-839fa38f3217")
 	)
 	(label "+5V_CAM"
 		(at 35.56 101.6 0)
@@ -1446,476 +1386,67 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "fcd3a02a-b2cf-429d-ba81-0a1b39dc4462")
+		(uuid "4f8b55ad-ff51-40c5-8b75-430c3bf16f4a")
 	)
-	(symbol
-		(lib_id "CadaCar:ESP32_CAM_OV2640")
-		(at 190.5 91.44 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "06c557f2-0d0d-4d86-8120-5a6edc3acd28")
-		(property "Reference" "U16"
-			(at 190.5 78.74 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
+	(label "CAM_TX"
+		(at 119.38 88.9 0)
+		(effects
+			(font
+				(size 1.27 1.27)
 			)
+			(justify left bottom)
 		)
-		(property "Value" "ESP32-CAM"
-			(at 190.5 104.14 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "CadaCar:ESP32_CAM_Socket"
-			(at 190.5 91.44 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 190.5 91.44 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 190.5 91.44 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "9e7c9171-551c-4ff5-8f89-927ebfc7b0ea")
-		)
-		(pin "2"
-			(uuid "f52f299c-e887-4a9a-8051-71ebf6f8335c")
-		)
-		(pin "3"
-			(uuid "b6c3fc36-3064-4ce4-993a-5d48e3084529")
-		)
-		(pin "4"
-			(uuid "cf2868e9-e129-46f5-a4e3-4a668781cb44")
-		)
-		(instances
-			(project "cada-front-f2-camera"
-				(path "/d8f093fe-493b-4a47-9e3c-279ca347f66f"
-					(reference "U16")
-					(unit 1)
-				)
-			)
-		)
+		(uuid "5c7183b9-329e-4de7-a928-f5367fbb74f8")
 	)
-	(symbol
-		(lib_id "CadaCar:Conn_Front_5P")
-		(at 63.5 101.6 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "22a5ed61-0e3d-4843-a1ff-6ff946d68de7")
-		(property "Reference" "XF1"
-			(at 63.5 90.17 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
+	(label "CAM_SERVO"
+		(at 35.56 99.06 0)
+		(effects
+			(font
+				(size 1.27 1.27)
 			)
+			(justify left bottom)
 		)
-		(property "Value" "ZL263-5SG / XH-5P"
-			(at 63.5 113.03 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "CadaCar:Conn_Front_5P_Right"
-			(at 63.5 101.6 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 63.5 101.6 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 63.5 101.6 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "b56cbb07-a7ca-4624-b544-8c32f57875e8")
-		)
-		(pin "2"
-			(uuid "26a752b9-97c2-4e03-b650-675a97725efa")
-		)
-		(pin "3"
-			(uuid "ee5fb7e8-43e7-40b3-b16b-cf878f3c353f")
-		)
-		(pin "4"
-			(uuid "85753312-a97b-4807-b036-73efc94c9776")
-		)
-		(pin "5"
-			(uuid "7bd16be9-c89f-4137-861f-2848cba11563")
-		)
-		(instances
-			(project "cada-front-f2-camera"
-				(path "/d8f093fe-493b-4a47-9e3c-279ca347f66f"
-					(reference "XF1")
-					(unit 1)
-				)
-			)
-		)
+		(uuid "a6aff75f-3d7f-4199-8b05-9f16cffb4292")
 	)
-	(symbol
-		(lib_id "power:GND")
-		(at 172.72 143.51 0)
-		(unit 1)
-		(body_style 0)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "48e375b2-00d3-4a21-9478-36a6e4263d79")
-		(property "Reference" "#PWR006"
-			(at 172.72 149.86 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
+	(label "+5V_CAM"
+		(at 170.18 130.81 0)
+		(effects
+			(font
+				(size 1.27 1.27)
 			)
+			(justify left bottom)
 		)
-		(property "Value" "GND"
-			(at 172.72 147.32 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 172.72 143.51 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 172.72 143.51 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 172.72 143.51 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "df94267f-82aa-4c5e-8141-5e07551c4eae")
-		)
-		(instances
-			(project "cada-front-f2-camera"
-				(path "/d8f093fe-493b-4a47-9e3c-279ca347f66f"
-					(reference "#PWR006")
-					(unit 1)
-				)
-			)
-		)
+		(uuid "cad1842b-2eb6-4698-b4b7-b5c57efc480b")
 	)
-	(symbol
-		(lib_id "Mechanical:MountingHole")
-		(at 38.1 177.8 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "509ddb60-b99a-41a2-9e29-5d30a0c17f65")
-		(property "Reference" "H1"
-			(at 38.1 172.72 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
+	(label "+5V_CAM"
+		(at 166.37 83.82 0)
+		(effects
+			(font
+				(size 1.27 1.27)
 			)
+			(justify left bottom)
 		)
-		(property "Value" "M2.5"
-			(at 38.1 174.625 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "CadaCar:MountingHole_M2.5_FR4"
-			(at 38.1 177.8 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 38.1 177.8 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Mounting Hole without connection"
-			(at 38.1 177.8 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "cada-front-f2-camera"
-				(path "/d8f093fe-493b-4a47-9e3c-279ca347f66f"
-					(reference "H1")
-					(unit 1)
-				)
-			)
-		)
+		(uuid "cd37953c-0cf8-4e16-93a6-2e95cf2fc825")
 	)
-	(symbol
-		(lib_id "Mechanical:MountingHole")
-		(at 53.34 177.8 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "580678b7-394a-4807-8aff-dc00fca6f96b")
-		(property "Reference" "H3"
-			(at 53.34 172.72 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
+	(label "CAM_RX"
+		(at 119.38 99.06 0)
+		(effects
+			(font
+				(size 1.27 1.27)
 			)
+			(justify left bottom)
 		)
-		(property "Value" "M2.5"
-			(at 53.34 174.625 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "CadaCar:MountingHole_M2.5_FR4"
-			(at 53.34 177.8 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 53.34 177.8 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Mounting Hole without connection"
-			(at 53.34 177.8 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "cada-front-f2-camera"
-				(path "/d8f093fe-493b-4a47-9e3c-279ca347f66f"
-					(reference "H3")
-					(unit 1)
-				)
-			)
-		)
+		(uuid "d8fd03d1-2f9a-41c8-8f83-346497576015")
 	)
-	(symbol
-		(lib_id "Mechanical:MountingHole")
-		(at 45.72 177.8 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "64a37197-34db-44b0-96fc-d1e3abbde9e2")
-		(property "Reference" "H2"
-			(at 45.72 172.72 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
+	(label "+5V_CAM"
+		(at 147.32 49.53 180)
+		(effects
+			(font
+				(size 1.27 1.27)
 			)
+			(justify right bottom)
 		)
-		(property "Value" "M2.5"
-			(at 45.72 174.625 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "CadaCar:MountingHole_M2.5_FR4"
-			(at 45.72 177.8 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 45.72 177.8 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Mounting Hole without connection"
-			(at 45.72 177.8 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "cada-front-f2-camera"
-				(path "/d8f093fe-493b-4a47-9e3c-279ca347f66f"
-					(reference "H2")
-					(unit 1)
-				)
-			)
-		)
+		(uuid "f302c9ab-bce3-48b4-8d3e-c767146d44b7")
 	)
 	(symbol
 		(lib_id "CadaCar:R_H")
@@ -1927,7 +1458,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "727383e4-8ca8-4133-9a4a-2aa2ff97af48")
+		(uuid "03c5f320-07df-4691-b2e2-fa3ee716baeb")
 		(property "Reference" "R5"
 			(at 132.08 85.7 0)
 			(show_name no)
@@ -1983,14 +1514,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "d3205be9-25d3-415f-afe1-815d5d868437")
+			(uuid "9f31b0fd-eb76-462e-842a-47ed834237ea")
 		)
 		(pin "2"
-			(uuid "97386471-c166-4d9a-a443-eea482234333")
+			(uuid "14ed582b-1869-48f7-9acf-3f0100eb66b5")
 		)
 		(instances
 			(project "cada-front-f2-camera"
-				(path "/d8f093fe-493b-4a47-9e3c-279ca347f66f"
+				(path "/a0f0192a-7095-4383-89df-38c2de4e3753"
 					(reference "R5")
 					(unit 1)
 				)
@@ -1998,8 +1529,8 @@
 		)
 	)
 	(symbol
-		(lib_id "power:GND")
-		(at 142.24 67.31 0)
+		(lib_id "power:PWR_FLAG")
+		(at 38.1 83.82 0)
 		(unit 1)
 		(body_style 0)
 		(exclude_from_sim no)
@@ -2007,9 +1538,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "8761fd12-fd93-4e74-8f72-b7c2dec35578")
-		(property "Reference" "#PWR005"
-			(at 142.24 73.66 0)
+		(uuid "1c52783d-c9ef-4bac-92ae-ac372465bd04")
+		(property "Reference" "#FLG002"
+			(at 38.1 81.915 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2019,8 +1550,8 @@
 				)
 			)
 		)
-		(property "Value" "GND"
-			(at 142.24 71.12 0)
+		(property "Value" "PWR_FLAG"
+			(at 38.1 80.01 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2030,7 +1561,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 142.24 67.31 0)
+			(at 38.1 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2041,7 +1572,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 142.24 67.31 0)
+			(at 38.1 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2051,8 +1582,8 @@
 				)
 			)
 		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 142.24 67.31 0)
+		(property "Description" "Special symbol for telling ERC where power comes from"
+			(at 38.1 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2063,12 +1594,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "50b1ebb0-e0c5-4917-bf38-c7e3ede8902b")
+			(uuid "0bc0a5b3-7eb8-4c8e-bcd8-e6adf1eb0155")
 		)
 		(instances
 			(project "cada-front-f2-camera"
-				(path "/d8f093fe-493b-4a47-9e3c-279ca347f66f"
-					(reference "#PWR005")
+				(path "/a0f0192a-7095-4383-89df-38c2de4e3753"
+					(reference "#FLG002")
 					(unit 1)
 				)
 			)
@@ -2084,7 +1615,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "8bb7cb1f-087f-4915-ae18-87fa776c68fd")
+		(uuid "217788b3-d947-4379-8c6c-7282e4018d2b")
 		(property "Reference" "H4"
 			(at 60.96 172.72 0)
 			(show_name no)
@@ -2140,7 +1671,7 @@
 		)
 		(instances
 			(project "cada-front-f2-camera"
-				(path "/d8f093fe-493b-4a47-9e3c-279ca347f66f"
+				(path "/a0f0192a-7095-4383-89df-38c2de4e3753"
 					(reference "H4")
 					(unit 1)
 				)
@@ -2157,7 +1688,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "92bf5a8e-e257-4221-a492-bfd389df9490")
+		(uuid "252de6d8-83ac-4703-9801-94eeb9688b18")
 		(property "Reference" "#FLG004"
 			(at 147.32 47.625 0)
 			(hide yes)
@@ -2213,12 +1744,482 @@
 			)
 		)
 		(pin "1"
-			(uuid "a2fe6420-e7e6-47f1-91b4-d0746991812b")
+			(uuid "c193331d-98e3-4fd6-9d0d-3c7d32a2a270")
 		)
 		(instances
 			(project "cada-front-f2-camera"
-				(path "/d8f093fe-493b-4a47-9e3c-279ca347f66f"
+				(path "/a0f0192a-7095-4383-89df-38c2de4e3753"
 					(reference "#FLG004")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Mechanical:MountingHole")
+		(at 38.1 177.8 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "289ebf63-dd2c-49e1-a6a8-9916151d650d")
+		(property "Reference" "H1"
+			(at 38.1 172.72 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "M2.5"
+			(at 38.1 174.625 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "CadaCar:MountingHole_M2.5_FR4"
+			(at 38.1 177.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 38.1 177.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Mounting Hole without connection"
+			(at 38.1 177.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "cada-front-f2-camera"
+				(path "/a0f0192a-7095-4383-89df-38c2de4e3753"
+					(reference "H1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "CadaCar:SG90_Servo")
+		(at 190.5 134.62 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "2e46a885-4e84-4b60-9c31-e0567a1f7789")
+		(property "Reference" "M3"
+			(at 190.5 125.73 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "J_SG90"
+			(at 190.5 143.51 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "CadaCar:Header_1x3_SG90"
+			(at 190.5 134.62 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 190.5 134.62 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 190.5 134.62 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "58fb2a6d-4821-48d3-8400-b4117b58074f")
+		)
+		(pin "2"
+			(uuid "19bcdce2-3df9-430e-a65d-5accaa07f094")
+		)
+		(pin "3"
+			(uuid "771e59f6-9866-4432-a65e-58b692eb9c49")
+		)
+		(instances
+			(project "cada-front-f2-camera"
+				(path "/a0f0192a-7095-4383-89df-38c2de4e3753"
+					(reference "M3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 172.72 143.51 0)
+		(unit 1)
+		(body_style 0)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "3a015b22-8120-453a-b43f-0b5d01b074ab")
+		(property "Reference" "#PWR006"
+			(at 172.72 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 172.72 147.32 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 172.72 143.51 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 172.72 143.51 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 172.72 143.51 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "718847bc-d57e-4fd4-8ecc-4009f3ea2b5e")
+		)
+		(instances
+			(project "cada-front-f2-camera"
+				(path "/a0f0192a-7095-4383-89df-38c2de4e3753"
+					(reference "#PWR006")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 142.24 67.31 0)
+		(unit 1)
+		(body_style 0)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "4502db3a-bf5d-4cfa-95fc-7cdb5558469a")
+		(property "Reference" "#PWR005"
+			(at 142.24 73.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 142.24 71.12 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 142.24 67.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 142.24 67.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 142.24 67.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7dfcd224-c803-49b6-b43d-e2fb8b6ee926")
+		)
+		(instances
+			(project "cada-front-f2-camera"
+				(path "/a0f0192a-7095-4383-89df-38c2de4e3753"
+					(reference "#PWR005")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Mechanical:MountingHole")
+		(at 53.34 177.8 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "6a032209-73b4-474e-9c99-62ae16d1547b")
+		(property "Reference" "H3"
+			(at 53.34 172.72 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "M2.5"
+			(at 53.34 174.625 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "CadaCar:MountingHole_M2.5_FR4"
+			(at 53.34 177.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 53.34 177.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Mounting Hole without connection"
+			(at 53.34 177.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "cada-front-f2-camera"
+				(path "/a0f0192a-7095-4383-89df-38c2de4e3753"
+					(reference "H3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "CadaCar:Conn_Front_5P")
+		(at 63.5 101.6 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "6a86a832-eac5-405a-b886-a91b6bf7cf9b")
+		(property "Reference" "XF1"
+			(at 63.5 90.17 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "ZL263-5SG / XH-5P"
+			(at 63.5 113.03 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "CadaCar:Conn_Front_5P_Right"
+			(at 63.5 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 63.5 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 63.5 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "640a3b41-e189-4006-9014-b55a2056d972")
+		)
+		(pin "2"
+			(uuid "5801a88c-22ba-490c-837e-5f2394fd7fe3")
+		)
+		(pin "3"
+			(uuid "203072a3-acea-4140-b6f1-fe12344daf78")
+		)
+		(pin "4"
+			(uuid "87604995-3aac-4167-9ec3-ee01b633a020")
+		)
+		(pin "5"
+			(uuid "91b4743c-8fd3-4c5e-8d4c-601b87adcde3")
+		)
+		(instances
+			(project "cada-front-f2-camera"
+				(path "/a0f0192a-7095-4383-89df-38c2de4e3753"
+					(reference "XF1")
 					(unit 1)
 				)
 			)
@@ -2234,7 +2235,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "9354b2ff-aeb4-4b85-907f-6582bd5034d4")
+		(uuid "830fe091-6c8a-4742-affe-a47a6330cc7a")
 		(property "Reference" "#PWR003"
 			(at 168.91 110.49 0)
 			(hide yes)
@@ -2290,11 +2291,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "559d62c8-471a-411b-9683-193a78d07169")
+			(uuid "f8e27a98-1e05-4e70-bf55-3c3936eacc42")
 		)
 		(instances
 			(project "cada-front-f2-camera"
-				(path "/d8f093fe-493b-4a47-9e3c-279ca347f66f"
+				(path "/a0f0192a-7095-4383-89df-38c2de4e3753"
 					(reference "#PWR003")
 					(unit 1)
 				)
@@ -2302,8 +2303,8 @@
 		)
 	)
 	(symbol
-		(lib_id "CadaCar:SG90_Servo")
-		(at 190.5 134.62 0)
+		(lib_id "CadaCar:ESP32_CAM_OV2640")
+		(at 190.5 91.44 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2311,9 +2312,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "a9db81e2-94d2-4843-9c1a-ecffd115c474")
-		(property "Reference" "M3"
-			(at 190.5 125.73 0)
+		(uuid "8aacc9a9-32f6-4235-8c0e-1085c7615b4f")
+		(property "Reference" "U16"
+			(at 190.5 78.74 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2322,8 +2323,8 @@
 				)
 			)
 		)
-		(property "Value" "J_SG90"
-			(at 190.5 143.51 0)
+		(property "Value" "ESP32-CAM"
+			(at 190.5 104.14 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2332,8 +2333,8 @@
 				)
 			)
 		)
-		(property "Footprint" "CadaCar:Header_1x3_SG90"
-			(at 190.5 134.62 0)
+		(property "Footprint" "CadaCar:ESP32_CAM_Socket"
+			(at 190.5 91.44 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2344,7 +2345,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 190.5 134.62 0)
+			(at 190.5 91.44 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2355,7 +2356,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 190.5 134.62 0)
+			(at 190.5 91.44 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2366,98 +2367,21 @@
 			)
 		)
 		(pin "1"
-			(uuid "e77ce7a3-19ce-416d-887a-c216d33a363f")
+			(uuid "fdf9886d-5dd9-41cb-8f2a-1f16ed63a1ae")
 		)
 		(pin "2"
-			(uuid "9ba2e216-a862-4a66-81aa-1107e8e6f3d6")
+			(uuid "114a7952-5266-4d6c-9f60-cd0e7592949c")
 		)
 		(pin "3"
-			(uuid "7d894d2a-fd3a-4e2f-9fab-1bb0bb9afb88")
+			(uuid "df2f0b94-df92-46a4-89db-705527318d61")
+		)
+		(pin "4"
+			(uuid "c8464720-00e1-4312-92af-f99459aa634d")
 		)
 		(instances
 			(project "cada-front-f2-camera"
-				(path "/d8f093fe-493b-4a47-9e3c-279ca347f66f"
-					(reference "M3")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "CadaCar:R_H")
-		(at 132.08 99.06 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "bd97a738-129a-451e-a8e4-c4386793494b")
-		(property "Reference" "R6"
-			(at 132.08 95.86 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-					(bold yes)
-				)
-			)
-		)
-		(property "Value" "330 Ом"
-			(at 132.08 102.46 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.15 1.15)
-				)
-			)
-		)
-		(property "Footprint" "CadaCar:Res_THT_H_P7.62"
-			(at 132.08 99.06 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1 1)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 132.08 99.06 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1 1)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 132.08 99.06 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "9b639d3f-8b66-40fd-b29f-df4ead47124a")
-		)
-		(pin "2"
-			(uuid "b9be4fba-178d-424c-8e34-1f6ac54f2d70")
-		)
-		(instances
-			(project "cada-front-f2-camera"
-				(path "/d8f093fe-493b-4a47-9e3c-279ca347f66f"
-					(reference "R6")
+				(path "/a0f0192a-7095-4383-89df-38c2de4e3753"
+					(reference "U16")
 					(unit 1)
 				)
 			)
@@ -2473,7 +2397,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "d87bf7ec-de65-4565-ac0b-de2c94c87a4e")
+		(uuid "b152c847-c275-4824-801e-af210ff11538")
 		(property "Reference" "#PWR001"
 			(at 33.02 95.25 0)
 			(hide yes)
@@ -2529,11 +2453,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "7ec2bdc8-a895-4b48-b673-3590d74d8cb9")
+			(uuid "50c75107-cb00-4415-99d8-54c40a275249")
 		)
 		(instances
 			(project "cada-front-f2-camera"
-				(path "/d8f093fe-493b-4a47-9e3c-279ca347f66f"
+				(path "/a0f0192a-7095-4383-89df-38c2de4e3753"
 					(reference "#PWR001")
 					(unit 1)
 				)
@@ -2550,7 +2474,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "ea4513b6-18b5-406e-8dce-7d089590b2af")
+		(uuid "c26b4b29-00de-4c23-86d2-d8442486047a")
 		(property "Reference" "C1"
 			(at 142.875 55.88 0)
 			(show_name no)
@@ -2607,14 +2531,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "0a0f05aa-3938-4b64-bed8-efd29767f981")
+			(uuid "00a2e427-1827-4585-8b89-ad89b71c099a")
 		)
 		(pin "2"
-			(uuid "15ab57a5-a102-4911-a633-b2570a98ffc2")
+			(uuid "77d4d8ef-1188-4e7b-ad2a-47a19fd98d8a")
 		)
 		(instances
 			(project "cada-front-f2-camera"
-				(path "/d8f093fe-493b-4a47-9e3c-279ca347f66f"
+				(path "/a0f0192a-7095-4383-89df-38c2de4e3753"
 					(reference "C1")
 					(unit 1)
 				)
@@ -2622,19 +2546,18 @@
 		)
 	)
 	(symbol
-		(lib_id "power:PWR_FLAG")
-		(at 38.1 83.82 0)
+		(lib_id "Mechanical:MountingHole")
+		(at 45.72 177.8 0)
 		(unit 1)
-		(body_style 0)
+		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "fcad9617-201d-436c-a1f0-6f4eddd19c23")
-		(property "Reference" "#FLG002"
-			(at 38.1 81.915 0)
-			(hide yes)
+		(uuid "d51c7f94-e499-4bd4-acb7-0b69424a9a4e")
+		(property "Reference" "H2"
+			(at 45.72 172.72 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2643,8 +2566,8 @@
 				)
 			)
 		)
-		(property "Value" "PWR_FLAG"
-			(at 38.1 80.01 0)
+		(property "Value" "M2.5"
+			(at 45.72 174.625 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2653,8 +2576,8 @@
 				)
 			)
 		)
-		(property "Footprint" ""
-			(at 38.1 83.82 0)
+		(property "Footprint" "CadaCar:MountingHole_M2.5_FR4"
+			(at 45.72 177.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2665,7 +2588,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 38.1 83.82 0)
+			(at 45.72 177.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2675,8 +2598,82 @@
 				)
 			)
 		)
-		(property "Description" "Special symbol for telling ERC where power comes from"
-			(at 38.1 83.82 0)
+		(property "Description" "Mounting Hole without connection"
+			(at 45.72 177.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "cada-front-f2-camera"
+				(path "/a0f0192a-7095-4383-89df-38c2de4e3753"
+					(reference "H2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "CadaCar:R_H")
+		(at 132.08 99.06 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f1f685fe-bb6a-4323-9fbd-4ab11147ff78")
+		(property "Reference" "R6"
+			(at 132.08 95.86 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+					(bold yes)
+				)
+			)
+		)
+		(property "Value" "330 Ом"
+			(at 132.08 102.46 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.15 1.15)
+				)
+			)
+		)
+		(property "Footprint" "CadaCar:Res_THT_H_P7.62"
+			(at 132.08 99.06 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 132.08 99.06 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 132.08 99.06 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2687,12 +2684,15 @@
 			)
 		)
 		(pin "1"
-			(uuid "0298d61e-2d2d-46de-8513-d9f1a1e8df07")
+			(uuid "3f4f6cda-35d2-493a-8541-ee43505c6b26")
+		)
+		(pin "2"
+			(uuid "dd7f16ad-a4c5-4ddf-aca2-891c8a329abc")
 		)
 		(instances
 			(project "cada-front-f2-camera"
-				(path "/d8f093fe-493b-4a47-9e3c-279ca347f66f"
-					(reference "#FLG002")
+				(path "/a0f0192a-7095-4383-89df-38c2de4e3753"
+					(reference "R6")
 					(unit 1)
 				)
 			)

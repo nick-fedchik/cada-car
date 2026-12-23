@@ -16,9 +16,12 @@ PROJECTS := \
 	front-f2-camera \
 	front-f1-sensors
 
-.PHONY: all libs generate verify verify-3d chassis-3d downgrade-kicad10 clean
+.PHONY: all libs generate verify stages verify-3d chassis-3d downgrade-kicad10 clean
 
-all: libs generate verify
+all: libs generate verify stages
+
+stages:
+	$(KIPY_PYTHON) ./export_assembly_stages.py
 
 chassis-3d:
 	python3 ./render_chassis_stacks_3d.py

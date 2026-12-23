@@ -1522,6 +1522,7 @@ def gen_floor2_project(kicad: KiCad) -> None:
     sb.nc(sb.pin(u6, "R1"))
     sb.stub_label(u6, "R9", "FRONT_TX", dx_mm=10.16)
     sb.stub_label(u6, "R10", "FRONT_RX", dx_mm=10.16)
+    sb.stub_gnd(u6, "R14", dx_mm=7.62, dy_mm=5.08)
 
     # C8 (10 uF) + C9 (100 nF) + TP4 on +3V3 near 23C/23D
     c8 = sb.place("Device:C_Polarized", "C8", "10 мкФ", 180.34, 35.56, fp="CadaCar:Cap_El_P2.54_PlusTop")

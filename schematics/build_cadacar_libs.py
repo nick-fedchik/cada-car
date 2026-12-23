@@ -270,7 +270,7 @@ def build_symbol_library() -> None:
             ("L7", "D33/STR4 [L7]", "output", "L", -12.70),
             ("L11", "D14/RSV [L11]", "output", "L", -15.24),
             ("L13", "D13/IMU_INT [L13]", "input", "L", -20.32),
-            ("L14", "GND [L14/R14]", "power_in", "L", -25.40),
+            ("L14", "GND [L14]", "power_in", "L", -25.40),
             ("R15", "3V3 [R15]", "power_out", "R", 25.40),
             ("R2", "D22/SCL [R2]", "output", "R", 17.78),
             ("R5", "D21/SDA [R5]", "bidirectional", "R", 15.24),
@@ -280,7 +280,8 @@ def build_symbol_library() -> None:
             ("R11", "D4/APDS_INT [R11]", "input", "R", -2.54),
             ("R1", "D23/RSV [R1]", "output", "R", -7.62),
             ("R9", "D17/FRONT_TX [R9]", "output", "R", -17.78),
-            ("R10", "D16/FRONT_RX [R10]", "input", "R", -22.86),
+            ("R10", "D16/FRONT_RX [R10]", "input", "R", -21.59),
+            ("R14", "GND [R14]", "power_in", "R", -25.40),
         ],
     ))
 
@@ -982,7 +983,7 @@ def build_footprint_library() -> None:
     # Origin at 13C (L15 = VIN). Active pins match ESP32_30Pin_Host; unused socket holes get ""!
     active_esp32 = {
         "L15", "L14", "L13", "L11", "L10", "L9", "L8", "L7", "L6", "L5", "L4", "L3", "L2",
-        "R15", "R11", "R10", "R9", "R8", "R7", "R6", "R5", "R2", "R1",
+        "R15", "R14", "R11", "R10", "R9", "R8", "R7", "R6", "R5", "R2", "R1",
     }
     esp_pads = []
     for idx in range(15):
