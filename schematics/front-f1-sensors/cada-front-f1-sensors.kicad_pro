@@ -817,7 +817,7 @@
       {
         "filename": "cada-front-f1-sensors.kicad_sch",
         "name": "",
-        "uuid": "e90ced84-4f3e-4cca-b511-1aefc38ed739"
+        "uuid": "dde5103c-b296-4dff-8dd6-2e33f6ec5bbb"
       }
     ],
     "used_designators": "",
@@ -825,7 +825,7 @@
   },
   "sheets": [
     [
-      "e90ced84-4f3e-4cca-b511-1aefc38ed739",
+      "dde5103c-b296-4dff-8dd6-2e33f6ec5bbb",
       ""
     ]
   ],

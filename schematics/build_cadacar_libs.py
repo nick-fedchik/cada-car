@@ -130,12 +130,12 @@ def build_symbol_library() -> None:
         "Conn_J_STACK_16P", "XP", 25.40, 45.72,
         [
             ("1", "1: GND (03Q)", "passive", "L", 19.05),
-            ("2", "2: HL1_CTRL (03R)", "passive", "L", 16.51),
-            ("3", "3: SR505_OUT (04Q)", "passive", "L", 13.97),
-            ("4", "4: CAM_SERVO (04R)", "passive", "L", 11.43),
-            ("5", "5: CAM_RX (05Q)", "passive", "L", 8.89),
-            ("6", "6: CAM_TX (05R)", "passive", "L", 6.35),
-            ("7", "7: XSHUT_FRONT (06Q)", "passive", "L", 3.81),
+            ("2", "2: RSV_D23 (03R)", "passive", "L", 16.51),
+            ("3", "3: RSV_D32 (04Q)", "passive", "L", 13.97),
+            ("4", "4: RSV_D14 (04R)", "passive", "L", 11.43),
+            ("5", "5: FRONT_RX (05Q)", "passive", "L", 8.89),
+            ("6", "6: FRONT_TX (05R)", "passive", "L", 6.35),
+            ("7", "7: TAIL_STOP (06Q)", "passive", "L", 3.81),
             ("8", "8: STR_IN4 (06R)", "passive", "L", 1.27),
             ("9", "9: STR_IN3 (07Q)", "passive", "L", -1.27),
             ("10", "10: DRV_IN2 (07R)", "passive", "L", -3.81),
@@ -145,6 +145,38 @@ def build_symbol_library() -> None:
             ("14", "14: I2C_SDA (09R)", "passive", "L", -13.97),
             ("15", "15: +3V3_IO (10Q)", "passive", "L", -16.51),
             ("16", "16: +5V_LOGIC (10R)", "passive", "L", -19.05),
+        ],
+    ))
+
+    # v2.0 4-pin inter-stack bridge XP2 (Floor 1 01L..01O) <-> XP2_IN (Front F1 20G..20J)
+    symbols.append(make_box_symbol(
+        "Conn_Bridge_4P_L", "XP", 25.40, 15.24,
+        [
+            ("1", "1: GND (01L)", "passive", "L", 3.81),
+            ("2", "2: +5V_CAM (01M)", "passive", "L", 1.27),
+            ("3", "3: FRONT_TX (01N)", "passive", "L", -1.27),
+            ("4", "4: FRONT_RX (01O)", "passive", "L", -3.81),
+        ],
+    ))
+    symbols.append(make_box_symbol(
+        "Conn_Bridge_4P_R", "XP", 25.40, 15.24,
+        [
+            ("1", "1: GND (20G)", "passive", "R", 3.81),
+            ("2", "2: +5V_CAM (20H)", "passive", "R", 1.27),
+            ("3", "3: FRONT_TX (20I)", "passive", "R", -1.27),
+            ("4", "4: FRONT_RX (20J)", "passive", "R", -3.81),
+        ],
+    ))
+
+    # v2.0 5-pin front inter-floor header XF1 (10N..14N right edge of F1 & F2, 1-to-1)
+    symbols.append(make_box_symbol(
+        "Conn_Front_5P", "XF", 25.40, 17.78,
+        [
+            ("1", "1: GND (10N)", "passive", "L", 5.08),
+            ("2", "2: CAM_SERVO (11N)", "passive", "L", 2.54),
+            ("3", "3: +5V_CAM (12N)", "passive", "L", 0.00),
+            ("4", "4: CAM_TX (13N)", "passive", "L", -2.54),
+            ("5", "5: CAM_RX (14N)", "passive", "L", -5.08),
         ],
     ))
 
@@ -231,23 +263,44 @@ def build_symbol_library() -> None:
             ("L3", "VN/GPIO39 [L3]", "input", "L", 15.24),
             ("L4", "D34/INA_ALE [L4]", "input", "L", 10.16),
             ("L5", "D35/RCWL [L5]", "input", "L", 5.08),
-            ("L6", "D32/SR505 [L6]", "bidirectional", "L", 0.00),
+            ("L6", "D32/RSV [L6]", "bidirectional", "L", 0.00),
             ("L8", "D25/DRV1 [L8]", "output", "L", -5.08),
             ("L9", "D26/DRV2 [L9]", "output", "L", -7.62),
             ("L10", "D27/STR3 [L10]", "output", "L", -10.16),
             ("L7", "D33/STR4 [L7]", "output", "L", -12.70),
-            ("L11", "D14/SERVO [L11]", "output", "L", -15.24),
+            ("L11", "D14/RSV [L11]", "output", "L", -15.24),
             ("L13", "D13/IMU_INT [L13]", "input", "L", -20.32),
             ("L14", "GND [L14/R14]", "power_in", "L", -25.40),
             ("R15", "3V3 [R15]", "power_out", "R", 25.40),
             ("R2", "D22/SCL [R2]", "output", "R", 17.78),
             ("R5", "D21/SDA [R5]", "bidirectional", "R", 15.24),
-            ("R7", "D18/XSH_F [R7]", "output", "R", 7.62),
+            ("R7", "D18/RSV [R7]", "output", "R", 7.62),
             ("R6", "D19/XSH_R [R6]", "output", "R", 5.08),
+            ("R8", "D5/TAIL_STOP [R8]", "output", "R", 1.27),
             ("R11", "D4/APDS_INT [R11]", "input", "R", -2.54),
-            ("R1", "D23/HL1 [R1]", "output", "R", -7.62),
-            ("R9", "D17/CAM_TX [R9]", "output", "R", -17.78),
-            ("R10", "D16/CAM_RX [R10]", "input", "R", -22.86),
+            ("R1", "D23/RSV [R1]", "output", "R", -7.62),
+            ("R9", "D17/FRONT_TX [R9]", "output", "R", -17.78),
+            ("R10", "D16/FRONT_RX [R10]", "input", "R", -22.86),
+        ],
+    ))
+
+    # v2.0 Front Nose I/O Co-Processor: ESP32-C3 SuperMini (transverse 2x8 sockets at 09C..09J & 15C..15J)
+    symbols.append(make_box_symbol(
+        "ESP32_C3_SuperMini", "U", 43.18, 43.18,
+        [
+            ("T1", "5V [09C]", "power_in", "L", 17.78),
+            ("T5", "IO3/SR505 [09G]", "input", "L", 7.62),
+            ("B7", "IO20/RX0 [15I]", "input", "L", -5.08),
+            ("B8", "IO21/TX0 [15J]", "output", "L", -10.16),
+            ("T2", "GND [09D]", "power_in", "L", -17.78),
+            ("T3", "3V3 [09E]", "power_out", "R", 17.78),
+            ("B5", "IO9/SCL [15G]", "output", "R", 10.16),
+            ("B4", "IO8/SDA [15F]", "bidirectional", "R", 7.62),
+            ("B2", "IO6/XSH_F [15D]", "output", "R", 5.08),
+            ("B6", "IO10/HL1 [15H]", "output", "R", -2.54),
+            ("B3", "IO7/SERVO [15E]", "output", "R", -7.62),
+            ("T7", "IO1/CAM_TX [09I]", "output", "R", -12.70),
+            ("T8", "IO0/CAM_RX [09J]", "input", "R", -15.24),
         ],
     ))
 
@@ -777,20 +830,46 @@ def build_footprint_library() -> None:
         descr="Right-angle IDC 2x7 ZL231-14KG for F1 rear under-board (flip to B.Cu -> pin 1 at 19D, pin 14 at 20J, mouth +Y)",
     )
 
-    # 8. Right-angle shrouded IDC box header XF1: ZL231-10KG (2x5, top right edge 10M..14N, mouth +X)
-    xf1_pads = []
-    for k in range(5):
-        xf1_pads.append((str(2 * k + 1), 0.0, k * P, "rect" if k == 0 else "circle", 1.65, 0.95))
-        xf1_pads.append((str(2 * k + 2), P, k * P, "circle", 1.65, 0.95))
+    # 8b. v2.0 4-pin right-angle inter-stack sockets (ZL263-4SG / XH2.54-4P) & 5-pin XF1 right-edge socket
     write_footprint(
-        "IDC_RA_2x5_ZL231_10KG", "XF",
-        (-1.2, -4.5, 11.2, 4 * P + 4.5),
-        xf1_pads,
-        height_mm=9.0, gap_mm=0.0, color=(0.14, 0.16, 0.20, 1.0),
-        ref_pos=(1.27, -5.4),
-        val_pos=(1.27, 4 * P + 5.5),
-        val_size=0.75,
-        descr="Right-angle shrouded IDC 2x5 box header ZL231-10KG (mouth +X, pin 1 at 10M)",
+        "Conn_Bridge_4P_Fwd", "XP",
+        (-1.2, -5.2, 3 * P + 1.2, 1.2),
+        [
+            ("1", 0 * P, 0.0, "rect", 1.6, 0.95),
+            ("2", 1 * P, 0.0, "circle", 1.6, 0.95),
+            ("3", 2 * P, 0.0, "circle", 1.6, 0.95),
+            ("4", 3 * P, 0.0, "circle", 1.6, 0.95),
+        ],
+        height_mm=5.5, gap_mm=0.0, color=(0.14, 0.16, 0.20, 1.0),
+        ref_pos=(1.5 * P, -6.2),
+        descr="4-pin 2.54 mm right-angle socket XP2 on Floor 1 front edge (01L..01O, mouth forward -Y)",
+    )
+    write_footprint(
+        "Conn_Bridge_4P_Rear", "XP",
+        (-1.2, -1.2, 3 * P + 1.2, 5.2),
+        [
+            ("1", 0 * P, 0.0, "rect", 1.6, 0.95),
+            ("2", 1 * P, 0.0, "circle", 1.6, 0.95),
+            ("3", 2 * P, 0.0, "circle", 1.6, 0.95),
+            ("4", 3 * P, 0.0, "circle", 1.6, 0.95),
+        ],
+        height_mm=5.5, gap_mm=0.0, color=(0.14, 0.16, 0.20, 1.0),
+        ref_pos=(1.5 * P, 6.2),
+        descr="4-pin 2.54 mm right-angle socket XP2_IN on Front F1 rear edge (20G..20J, mouth rear +Y)",
+    )
+    write_footprint(
+        "Conn_Front_5P_Right", "XF",
+        (-1.2, -1.2, 5.2, 4 * P + 1.2),
+        [
+            ("1", 0.0, 0 * P, "rect", 1.6, 0.95),
+            ("2", 0.0, 1 * P, "circle", 1.6, 0.95),
+            ("3", 0.0, 2 * P, "circle", 1.6, 0.95),
+            ("4", 0.0, 3 * P, "circle", 1.6, 0.95),
+            ("5", 0.0, 4 * P, "circle", 1.6, 0.95),
+        ],
+        height_mm=5.5, gap_mm=0.0, color=(0.14, 0.16, 0.20, 1.0),
+        ref_pos=(6.4, 2.0 * P),
+        descr="5-pin 2.54 mm right-angle socket XF1 on Front F1/F2 right edge (10N..14N, mouth +X)",
     )
 
     # 9. U1: INA226 (CJMCU-226) in ZL262-1x8 socket!
@@ -903,7 +982,7 @@ def build_footprint_library() -> None:
     # Origin at 13C (L15 = VIN). Active pins match ESP32_30Pin_Host; unused socket holes get ""!
     active_esp32 = {
         "L15", "L14", "L13", "L11", "L10", "L9", "L8", "L7", "L6", "L5", "L4", "L3", "L2",
-        "R15", "R11", "R10", "R9", "R7", "R6", "R5", "R2", "R1",
+        "R15", "R11", "R10", "R9", "R8", "R7", "R6", "R5", "R2", "R1",
     }
     esp_pads = []
     for idx in range(15):
@@ -929,6 +1008,30 @@ def build_footprint_library() -> None:
         # Physical sockets on PCB surface occupy 13C..23Q; full 52x29 mm PCB hovers 8.5 mm above on ZL262 headers
         crtyd_rect=(-1.0, -1.0, 14 * P + 1.0, 10 * P + 1.0),
         descr="ESP32-DOWD-V3 30-pin transverse module (52x29 mm body, sockets 13C..23Q, USB-C left, antenna right)",
+    )
+
+    # 12b. ESP32-C3 SuperMini 16-pin transverse socket (09C..09J top row T1..T8, 15C..15J bottom row B1..B8, spacing 6*P = 15.24 mm)
+    active_c3 = {"T1", "T2", "T3", "T5", "T7", "T8", "B2", "B3", "B4", "B5", "B6", "B7", "B8"}
+    c3_pads = []
+    for idx in range(8):
+        t_num = f"T{idx + 1}"
+        b_num = f"B{idx + 1}"
+        c3_pads.append((t_num if t_num in active_c3 else "", idx * P, 0.0, "rect" if idx == 0 else "circle", 1.6, 0.95))
+        c3_pads.append((b_num if b_num in active_c3 else "", idx * P, 6 * P, "circle", 1.6, 0.95))
+    write_footprint(
+        "ESP32_C3_SuperMini_Transverse", "U",
+        (-2.8, -1.4, 7 * P + 2.6, 6 * P + 1.4),
+        c3_pads,
+        height_mm=11.5, gap_mm=8.5, color=(0.14, 0.16, 0.20, 1.0),
+        fab_extra=[
+            '(fp_rect (start -4.2 3.2) (end -0.4 12.0) (stroke (width 0.16) (type solid)) (fill none) (layer "F.Fab"))',
+            '(fp_text user "USB" (at -2.3 7.62 90) (layer "F.Fab") (effects (font (size 0.85 0.85) (thickness 0.14))))',
+            '(fp_rect (start 17.2 1.8) (end 19.8 7.5) (stroke (width 0.16) (type dash)) (fill none) (layer "F.Fab"))',
+            '(fp_text user "ANT" (at 18.5 4.65 90) (layer "F.Fab") (effects (font (size 0.80 0.80) (thickness 0.14))))',
+        ],
+        ref_pos=(3.5 * P, 3.0 * P),
+        crtyd_rect=(-1.0, -1.0, 7 * P + 1.0, 6 * P + 1.0),
+        descr="ESP32-C3 SuperMini 16-pin transverse module (22.5x18 mm body, sockets 09C..09J & 15C..15J, USB-C left)",
     )
 
     # 13. ESP32-CAM 16-pin socket (F2: left row 08B..15B, right row 08K..15K, spacing 9*2.54 = 22.86 mm)
@@ -990,7 +1093,19 @@ def build_footprint_library() -> None:
             ("3", 3 * P, 0.0, "circle", 1.6, 0.95),
         ],
         height_mm=10.0, gap_mm=8.0, color=(0.12, 0.42, 0.72, 1.0),
-        descr="1x4 2.54 mm I2C sensor socket (GND-VCC-SCL-SDA)",
+        descr="1x4 2.54 mm I2C sensor socket (GND-VCC-SCL-SDA for I2C_Sensor_4P)",
+    )
+    write_footprint(
+        "Header_1x4_OLED", "U",
+        (-1.2, -1.2, 3 * P + 1.2, 1.8),
+        [
+            ("1", 0 * P, 0.0, "rect", 1.6, 0.95),
+            ("2", 1 * P, 0.0, "circle", 1.6, 0.95),
+            ("3", 2 * P, 0.0, "circle", 1.6, 0.95),
+            ("4", 3 * P, 0.0, "circle", 1.6, 0.95),
+        ],
+        height_mm=11.0, gap_mm=8.5, color=(0.08, 0.14, 0.24, 1.0),
+        descr="1x4 2.54 mm OLED SSD1306 socket (1=GND, 2=+3V3, 3=SCL, 4=SDA at 01B..01E)",
     )
     write_footprint(
         "Header_1x3_Sensor_H", "U",
