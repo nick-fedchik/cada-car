@@ -45,9 +45,9 @@
 | :---: | :---: | :--- | :--- |
 | **1** | SUP.8, SUP.10, SYS.3 | Тег `v1.0.0`, гілка `v2.0`, GitHub Change Request Issue, `ADR-010` | Розділені базові лінії v1.0.0 та v2.0, затверджений план змін |
 | **2** | SYS.2, HWE.1, SWE.1 | `docs/requirements/`, `docs/system-architecture-spec.md`, `docs/safety/`, `docs/cybersecurity/` | Оновлені вимоги до 4-провідного моста XP2, бюджету живлення та FTTI каналу UART |
-| **3** | HWE.2, HWE.3 | `schematics/floor1-power-drives/`, `floor2-esp32-sensors/`, `front-f1-sensors/`, `front-f2-camera/`, `docs/wiring-and-layout.md` | Спрощена Плата № 1 без 12 транзитних ліній, нова схема F1 із ESP32-C3 SuperMini та діодною розв'язкою 1N5819, `0 ERC / 0 DRC / 0 parity` |
+| **3** | HWE.2, HWE.3 | `schematics/floor1-power-drives/`, `floor2-esp32-sensors/`, `front-f1-sensors/`, `front-f2-camera/`, `docs/wiring-and-layout.md` | Спрощена Плата № 1 без 12 транзитних ліній, нова схема F1 із ESP32-C3 SuperMini та діодною розв'язкою 1N5819, нульові порушення ERC, DRC і відповідності схеми платі |
 | **4** | SWE.2–SWE.4 | `include/cada_front_link.h`, `core/cada_front_link.c`, `tests/`, `firmware/.../esp32c3_front/` | Бінарний протокол міжконтролерного UART із CRC-16, unit-тести `ctest` на обрив і спотворення кадрів та прошивка вузла F1 |
-| **5** | HWE.4, SYS.4 | `docs/board-assembly-and-unit-testing.md`, `docs/system-integration-and-testing.md` | Оновлені поплатні тести Плати № 1 і F1 та перевірка затримки `VL53L0X → ESP32-C3 → UART → ШІМ = 0` на LogicTracer |
+| **5** | HWE.4, SYS.4 | `docs/board-assembly-and-unit-testing.md`, `docs/system-integration-and-testing.md` | Оновлені поплатні тести Плати № 1 і F1 та перевірка затримки VL53L0X → ESP32-C3 → UART → ШІМ = 0 на LogicTracer |
 
 ## Наслідки
 

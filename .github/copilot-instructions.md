@@ -37,7 +37,7 @@
 
 - Робочий контур: чистий C11 (`include/`, `core/`, `client/`, `tools/`, `firmware/`) та чистий Kotlin (`android/`), **без Python у рантаймі** (Python лише для офлайн-скриптів і `kipy`).
 - Бортові прошивки розділено за RTOS: `firmware/common/` (спільні заголовки), `firmware/freertos/` (активний ESP-IDF), `firmware/zephyr/` (каркас міграції на Zephyr RTOS).
-- Вимоги кодифіковані у `docs/requirements/` (`STK`, `SYS`, `SW`, `HW`), рішення — в атомарних `docs/adr/ADR-001..009.md`, зведена специфікація — у `docs/system-architecture-spec.md`. Не додавати вигадані функції до вимог чи `ROADMAP.md` — ідеї на майбутнє фіксуються лише в розділі **Stakeholder Ideas** у `VISION.md`.
+- Вимоги кодифіковані у `docs/requirements/` (`STK`, `SYS`, `SW`, `HW`), рішення — в атомарних `docs/adr/ADR-001..010.md`, зведена специфікація — у `docs/system-architecture-spec.md`. Не додавати вигадані функції до вимог чи `ROADMAP.md` — ідеї на майбутнє фіксуються лише в розділі **Stakeholder Ideas** у `VISION.md`.
 - Після змін у C-коді обов'язково проганяти `cmake --build build -j && ctest --test-dir build --output-on-failure`.
 
 ## 4. Орієнтири вибору моделей у GitHub Copilot CLI (`/model`)
