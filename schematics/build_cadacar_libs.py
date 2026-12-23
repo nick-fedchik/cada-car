@@ -148,6 +148,27 @@ def build_symbol_library() -> None:
         ],
     ))
 
+    # v2.0 14-pin inter-floor header XP1 on LEFT edge (04A..10B on both Floor 1 & Floor 2, mouth facing -X, 1-to-1!)
+    symbols.append(make_box_symbol(
+        "Conn_J_STACK_14P", "XP", 27.94, 40.64,
+        [
+            ("1", "1: GND (04A)", "passive", "L", 16.51),
+            ("2", "2: GND (04B)", "passive", "L", 13.97),
+            ("3", "3: FRONT_RX (05A)", "passive", "L", 11.43),
+            ("4", "4: FRONT_TX (05B)", "passive", "L", 8.89),
+            ("5", "5: STR_IN4 (06A)", "passive", "L", 6.35),
+            ("6", "6: STR_IN3 (06B)", "passive", "L", 3.81),
+            ("7", "7: DRV_IN2 (07A)", "passive", "L", 1.27),
+            ("8", "8: DRV_IN1 (07B)", "passive", "L", -1.27),
+            ("9", "9: TAIL_STOP (08A)", "passive", "L", -3.81),
+            ("10", "10: INA_ALE (08B)", "passive", "L", -6.35),
+            ("11", "11: I2C_SCL (09A)", "passive", "L", -8.89),
+            ("12", "12: I2C_SDA (09B)", "passive", "L", -11.43),
+            ("13", "13: +3V3_IO (10A)", "passive", "L", -13.97),
+            ("14", "14: +5V_LOGIC (10B)", "passive", "L", -16.51),
+        ],
+    ))
+
     # v2.0 4-pin inter-stack bridge XP2 (Floor 1 01L..01O) <-> XP2_IN (Front F1 20G..20J)
     symbols.append(make_box_symbol(
         "Conn_Bridge_4P_L", "XP", 25.40, 15.24,
@@ -773,8 +794,72 @@ def build_footprint_library() -> None:
         height_mm=8.5, gap_mm=0.0, color=(0.85, 0.55, 0.08, 1.0),
         descr="2-pin 2.54 mm compact rear terminal DC308-2.54-02P (pin 2 GND left, pin 1 + right)",
     )
+    write_footprint(
+        "DC308_2.54_2P_Right", "XS",
+        (-2.0, -1.2, 3.2, P + 1.2),
+        [
+            ("2", 0.0, 0.0, "circle", 1.6, 0.95),
+            ("1", 0.0, P, "rect", 1.6, 0.95),
+        ],
+        height_mm=8.5, gap_mm=0.0, color=(0.85, 0.55, 0.08, 1.0),
+        crtyd_rect=(-1.5, -1.1, 2.8, P + 1.1),
+        descr="2-pin 2.54 mm right-edge manual charge terminal XS1 (20R=GND, 21R=CHG+, mouth facing +X)",
+    )
 
-    # 6. Right-angle shrouded IDC box header XP1: ZL231-16KG (2x8, top right edge 03Q..10R, mouth +X)
+    # 6. Right-angle shrouded IDC box header XP1: ZL231-16KG (03Q..10R) & v2.0 ZL231-14KG on LEFT edge (04A..10B, mouth -X)
+    xp1_14_pads = []
+    for k in range(7):
+        xp1_14_pads.append((str(2 * k + 1), 0.0, k * P, "rect" if k == 0 else "circle", 1.65, 0.95))
+        xp1_14_pads.append((str(2 * k + 2), P, k * P, "circle", 1.65, 0.95))
+    write_footprint(
+        "IDC_RA_2x7_ZL231_14KG_Left", "XP",
+        (-9.4, -3.8, P + 1.1, 6 * P + 3.8),
+        xp1_14_pads,
+        height_mm=9.0, gap_mm=0.0, color=(0.14, 0.16, 0.20, 1.0),
+        ref_pos=(-5.2, 3.0 * P),
+        crtyd_rect=(-9.5, -3.9, P + 1.0, 6 * P + 3.9),
+        descr="Right-angle shrouded IDC 2x7 box header ZL231-14KG on left edge (mouth -X, pin 1 at 04A)",
+    )
+
+    # 6b. Compact 2-pin 2.54 mm right-angle motor pairs (ZL263-2SG + ZL211-2KG) & vertical rear-facing 0.96" OLED (ZL263-4SG)
+    write_footprint(
+        "Conn_Motor_2P_Rear", "J",
+        (-1.1, -1.1, P + 1.1, 7.6),
+        [
+            ("1", 0.0, 0.0, "rect", 1.6, 0.95),
+            ("2", P, 0.0, "circle", 1.6, 0.95),
+        ],
+        height_mm=4.3, gap_mm=0.0, color=(0.14, 0.16, 0.20, 1.0),
+        crtyd_rect=(-1.0, -1.0, P + 1.0, 5.2),
+        descr="2-pin 2.54 mm right-angle motor pair J2 M1 (23E=M1+, 23F=M1-, mouth rear +Y over 24E..24F)",
+    )
+    write_footprint(
+        "Conn_Motor_2P_Fwd", "J",
+        (-1.1, -7.6, P + 1.1, 1.1),
+        [
+            ("1", 0.0, 0.0, "rect", 1.6, 0.95),
+            ("2", P, 0.0, "circle", 1.6, 0.95),
+        ],
+        height_mm=4.3, gap_mm=0.0, color=(0.14, 0.16, 0.20, 1.0),
+        crtyd_rect=(-1.0, -5.2, P + 1.0, 1.0),
+        descr="2-pin 2.54 mm right-angle motor pair J3 M2 (02H=MR, 02I=ML, mouth forward -Y over 01H..01I)",
+    )
+    write_footprint(
+        "OLED_096_Rear_ZL263_4P", "U",
+        (-1.15, -1.1, 3 * P + 1.15, 3 * P + 3.8),
+        [
+            ("4", 0 * P, 0.0, "circle", 1.6, 0.95),  # 21H = SDA
+            ("3", 1 * P, 0.0, "circle", 1.6, 0.95),  # 21I = SCL
+            ("2", 2 * P, 0.0, "circle", 1.6, 0.95),  # 21J = +3V3
+            ("1", 3 * P, 0.0, "rect",   1.6, 0.95),  # 21K = GND
+        ],
+        height_mm=27.0, gap_mm=0.0, color=(0.10, 0.24, 0.56, 1.0),
+        fab_extra=[
+            f'(fp_rect (start {1.5 * P - 13.6:.2f} 13.5) (end {1.5 * P + 13.6:.2f} 15.2) (stroke (width 0.20) (type solid)) (fill none) (layer "F.Fab"))',
+        ],
+        crtyd_rect=(-1.0, -1.0, 3 * P + 1.0, 3 * P + 1.4),
+        descr="Vertical rear-facing 0.96 inch OLED SSD1306 via ZL263-4SG socket (21H=SDA..21K=GND, covers 22H..24K)",
+    )
     # Origin at pin 1 (03Q): odd pins at x=0 (col Q), even pins at x=+2.54 (col R), rows y=0..7*2.54
     xp1_pads = []
     for k in range(8):
@@ -903,36 +988,79 @@ def build_footprint_library() -> None:
         height_mm=12.5, gap_mm=8.5, color=(0.42, 0.16, 0.72, 1.0),
         descr="INA226 module on ZL262 socket (Floor 1 compact 6x4 zone 12N..17Q)",
     )
+    # Direct-soldered INA226 (CJMCU-226 with blue screw terminal desoldered & replaced by 2 pins 6 cols = 15.24 mm right of 1x8 header!)
+    # Origin at 10K: left 1x8 row 10K..17K = [IN+(mech), IN-(mech), VBS(2), ALE(8), SCL(7), SDA(6), GND(4), VS(3)]; right shunt pins 13Q=1(IN+), 15Q=5(IN-)!
+    write_footprint(
+        "INA226_Direct_8plus2", "U",
+        (-1.2, -1.2, 6 * P + 1.2, 7 * P + 1.2),
+        [
+            ("",  0.0,   0 * P, "circle", 1.6, 0.95),  # 10K: IN+ header pin (internal to 13Q)
+            ("",  0.0,   1 * P, "circle", 1.6, 0.95),  # 11K: IN- header pin (internal to 15Q)
+            ("2", 0.0,   2 * P, "circle", 1.6, 0.95),  # 12K: VBS (VBUS)
+            ("8", 0.0,   3 * P, "circle", 1.6, 0.95),  # 13K: ALE (INA_ALERT)
+            ("7", 0.0,   4 * P, "circle", 1.6, 0.95),  # 14K: SCL
+            ("6", 0.0,   5 * P, "circle", 1.6, 0.95),  # 15K: SDA
+            ("4", 0.0,   6 * P, "circle", 1.6, 0.95),  # 16K: GND
+            ("3", 0.0,   7 * P, "rect",   1.6, 0.95),  # 17K: VS / VCC (+3V3)
+            ("1", 6 * P, 3 * P, "rect",   1.7, 1.00),  # 13Q: heavy shunt IN+ (+BAT)
+            ("5", 6 * P, 5 * P, "circle", 1.7, 1.00),  # 15Q: heavy shunt IN- (V_SYS)
+        ],
+        height_mm=5.2, gap_mm=2.5, color=(0.42, 0.16, 0.72, 1.0),
+        crtyd_rect=(-1.0, -1.0, 6 * P + 1.0, 7 * P + 1.0),
+        descr="Direct-soldered INA226 module (8-pin header 10K..17K + 2 shunt pins 13Q=IN+, 15Q=IN- 6 cols apart, R100 facing up)",
+    )
 
-    # 10. MX1508 motor driver modules on ZL262 sockets
-    # Floor 1 U2 (15F..20K, 6x6) & U3 (05G..10K, 6x5): 6-pin symbol (1=VDD, 2=IN1, 3=IN2, 4=GND, 5=OUT1, 6=OUT2)
+    # 10. MX1508 motor driver modules
+    # Direct-soldered single real MX1508 module (25x20 mm, chips facing UP, pins soldered DOWN into 03D..10K!)
+    # Matches symbol MX1508_PoC_Bench: 1=+(03D), 6=-(04D), 2..5=IN1..IN4(07E..10E), 7..8=Motor A(07K..08K), 9..10=Motor B(09K..10K)!
+    write_footprint(
+        "MX1508_Direct_8x8", "U",
+        (-1.4, -1.5, 7 * P + 1.4, 7 * P + 1.5),
+        [
+            ("1",  0 * P, 0 * P, "rect",   1.65, 0.95),  # 03D: + (VDD = V_SYS)
+            ("6",  0 * P, 1 * P, "circle", 1.65, 0.95),  # 04D: - (GND)
+            ("2",  1 * P, 4 * P, "circle", 1.65, 0.95),  # 07E: IN1 (DRV_IN1)
+            ("3",  1 * P, 5 * P, "circle", 1.65, 0.95),  # 08E: IN2 (DRV_IN2)
+            ("4",  1 * P, 6 * P, "circle", 1.65, 0.95),  # 09E: IN3 (STR_IN3)
+            ("5",  1 * P, 7 * P, "circle", 1.65, 0.95),  # 10E: IN4 (STR_IN4)
+            ("7",  7 * P, 4 * P, "rect",   1.65, 0.95),  # 07K: MOTOR_A1 (M1+)
+            ("8",  7 * P, 5 * P, "circle", 1.65, 0.95),  # 08K: MOTOR_A2 (M1-)
+            ("9",  7 * P, 6 * P, "circle", 1.65, 0.95),  # 09K: MOTOR_B1 (MR)
+            ("10", 7 * P, 7 * P, "circle", 1.65, 0.95),  # 10K: MOTOR_B2 (ML)
+        ],
+        height_mm=5.0, gap_mm=2.5, color=(0.82, 0.30, 0.08, 1.0),
+        crtyd_rect=(-1.0, -1.0, 7 * P + 1.0, 7 * P + 1.0),
+        descr="Direct-soldered MX1508 dual H-bridge module (chips UP, pins DOWN, 03D..10K: A->M1, B->M2)",
+    )
     write_footprint(
         "MX1508_Floor1_6x6", "U",
         (-1.2, -1.2, 5 * P + 1.2, 5 * P + 1.2),
         [
-            ("5", 0.0, 4 * P, "rect", 1.65, 0.95),   # 19F -> M1+
-            ("6", 0.0, 3 * P, "circle", 1.65, 0.95), # 18F -> M1-
-            ("1", 5 * P, 4 * P, "circle", 1.65, 0.95), # 19K VDD
-            ("4", 5 * P, 3 * P, "circle", 1.65, 0.95), # 18K GND
-            ("2", 5 * P, 2 * P, "circle", 1.65, 0.95), # 17K IN1+IN3
-            ("3", 5 * P, 1 * P, "circle", 1.65, 0.95), # 16K IN2+IN4
+            ("5", 0.0, 4 * P, "rect", 1.65, 0.95),   # 18E -> M1+
+            ("6", 0.0, 3 * P, "circle", 1.65, 0.95), # 17E -> M1-
+            ("1", 5 * P, 4 * P, "circle", 1.65, 0.95), # 18J VDD
+            ("4", 5 * P, 3 * P, "circle", 1.65, 0.95), # 17J GND
+            ("2", 5 * P, 2 * P, "circle", 1.65, 0.95), # 16J IN1+IN3
+            ("3", 5 * P, 1 * P, "circle", 1.65, 0.95), # 15J IN2+IN4
         ],
         height_mm=11.0, gap_mm=8.5, color=(0.82, 0.30, 0.08, 1.0),
-        descr="MX1508 dual-channel parallel traction driver on ZL262 sockets (15F..20K)",
+        crtyd_rect=(-1.0, -1.0, 5 * P + 1.0, 5 * P + 1.0),
+        descr="MX1508 dual-channel parallel traction driver on ZL262 sockets (14E..19J)",
     )
     write_footprint(
         "MX1508_Floor1_6x5", "U",
         (-1.2, -1.2, 4 * P + 1.2, 5 * P + 1.2),
         [
-            ("5", 0.0, 1 * P, "rect", 1.65, 0.95),   # 06G -> M2 MR
-            ("6", 0.0, 2 * P, "circle", 1.65, 0.95), # 07G -> M2 ML
-            ("1", 4 * P, 4 * P, "circle", 1.65, 0.95), # 09K VDD
-            ("4", 4 * P, 3 * P, "circle", 1.65, 0.95), # 08K GND+IN3/4
-            ("2", 4 * P, 2 * P, "circle", 1.65, 0.95), # 07K IN1
-            ("3", 4 * P, 1 * P, "circle", 1.65, 0.95), # 06K IN2
+            ("5", 0.0, 1 * P, "rect", 1.65, 0.95),   # 05E -> M2 MR
+            ("6", 0.0, 2 * P, "circle", 1.65, 0.95), # 06E -> M2 ML
+            ("1", 4 * P, 4 * P, "circle", 1.65, 0.95), # 08I VDD
+            ("4", 4 * P, 3 * P, "circle", 1.65, 0.95), # 07I GND+IN3/4
+            ("2", 4 * P, 2 * P, "circle", 1.65, 0.95), # 06I IN1
+            ("3", 4 * P, 1 * P, "circle", 1.65, 0.95), # 05I IN2
         ],
         height_mm=11.0, gap_mm=8.5, color=(0.82, 0.30, 0.08, 1.0),
-        descr="MX1508 steering driver on ZL262 sockets (05G..10K)",
+        crtyd_rect=(-1.0, -1.0, 4 * P + 1.0, 5 * P + 1.0),
+        descr="MX1508 steering driver on ZL262 sockets (04E..09I)",
     )
     # PoC M1 U3 (MX1508_PoC_Bench, 10 pins, 03G..10O: left col G 04G..09G, right col O = +8*P 04O..09O)
     write_footprint(
@@ -976,6 +1104,7 @@ def build_footprint_library() -> None:
                 ("2", xr, yb, "circle", 1.7, 1.0),
             ],
             height_mm=8.8, gap_mm=2.5, color=col_rgb,
+            crtyd_rect=(-1.0, -1.0, xr + 1.0, yb + 1.0),
             descr=f"MT3608 DC-DC Boost module ({ny}x{nx} perfboard holes)",
         )
 

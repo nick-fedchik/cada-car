@@ -373,27 +373,15 @@ def f1_stage1_seg(chunk: str) -> bool:
         if not c:
             return False
         x1, y1, x2, y2 = c
-        # Star GND main spine along Col L (x = 33.02 mm) + battery ground bridge 21R..23R..23L (y >= 58.4 mm, x >= 33.0 mm)
+        # Star GND main spine along Col L (x = 33.02 mm) + right-edge battery GND bridge 17R..19R..21R..23L
         if abs(x1 - 33.02) < 0.05 and abs(x2 - 33.02) < 0.05:
             return True
-        if min(x1, x2) >= 32.95 and min(y1, y2) >= 58.35:
+        if min(x1, x2) >= 32.95 and min(y1, y2) >= 48.20 and max(y1, y2) <= 63.55:
             return True
     return False
 
 
 def f1_stage2_seg(chunk: str) -> bool:
-    net = _seg_net(chunk)
-    if net in ("Net-(J2-1_(+))", "Net-(J2-2_(-))"):
-        return False
-    if net == "GND":
-        c = _seg_coords(chunk)
-        if c:
-            x1, y1, x2, y2 = c
-            # Exclude XP1:1 (03Q->03L at y=12.70, x=33.02..45.72) and rear XS1/XS2 GND stubs (y >= 63.45) until Stage 3
-            if abs(y1 - 12.70) < 0.05 and abs(y2 - 12.70) < 0.05 and max(x1, x2) > 44.0:
-                return False
-            if max(y1, y2) > 64.5:
-                return False
     return True
 
 
@@ -434,30 +422,31 @@ STAGES: Sequence[StageSpec] = [
     StageSpec(
         out_name="floor1-stage2.svg",
         pcb_rel="floor1-power-drives/cada-floor1-power-drives-schematic.kicad_pcb",
-        header_title="Плата № 1 — Етап 1.2: сокети U1..U3, перетворювачі MT3608 (U4, U5), буфери C1, C4..C7, J1 і силові дроти (калібрування 5,00 В)",
+        header_title="Плата № 1 — Етап 1.2: модулі U1 (INA226), U2 (MX1508), U4/U5 (MT3608), буфери C1, C4..C7, J1 і силові дроти (калібрування 5,00 В)",
         right_col_letter="R",
         keep_refs={
             "VD1", "R1", "R7", "R8",
-            "U1", "U2", "U3", "U4", "U5",
+            "U1", "U2", "U4", "U5",
             "C1", "C4", "C5", "C6", "C7",
             "J1", "TP1", "TP2", "TP3", "J5",
-            "JW17", "JW19", "JW20", "JW21", "JW22", "JW23", "JW24",
+            "JW17", "JW19", "JW20", "JW27",
         },
         keep_segment_pred=f1_stage2_seg,
         keep_via_pred=lambda _: False,
+        prune_dangling=True,
     ),
     StageSpec(
         out_name="floor1-stage3.svg",
         pcb_rel="floor1-power-drives/cada-floor1-power-drives-schematic.kicad_pcb",
-        header_title="Плата № 1 — Етап 1.3: клемники J2..J4, XS1, XS2, верхні роз'єми XP1, XP2 та всі 25 нижніх провідників JW1..JW25",
+        header_title="Плата № 1 — Етап 1.3: роз'єми J2..J4, XS1, XS2, XP1 (14P), XP2, кормовий дисплей U19 (OLED) та всі 27 провідників JW1..JW27",
         right_col_letter="R",
         keep_refs={
             "VD1", "R1", "R7", "R8",
-            "U1", "U2", "U3", "U4", "U5",
+            "U1", "U2", "U4", "U5", "U19",
             "C1", "C4", "C5", "C6", "C7",
             "J1", "J2", "J3", "J4", "J5", "XS1", "XS2",
             "TP1", "TP2", "TP3", "XP1", "XP2",
-            *(f"JW{k}" for k in range(1, 26)),
+            *(f"JW{k}" for k in range(1, 28)),
         },
         keep_segment_pred=lambda _: True,
         keep_via_pred=lambda _: True,
@@ -467,7 +456,7 @@ STAGES: Sequence[StageSpec] = [
     StageSpec(
         out_name="floor2-stage1.svg",
         pcb_rel="floor2-esp32-sensors/cada-floor2-esp32-sensors-schematic.kicad_pcb",
-        header_title="Плата № 2 — Етап 2.1: підтяжки R2, R3, джампер JP1, штир TP4, нижній фільтр C8/C9, сокети U6 (ESP32) і вилка XP1",
+        header_title="Плата № 2 — Етап 2.1: підтяжки R2, R3, джампер JP1, штир TP4, нижній фільтр C8/C9, сокети U6 (ESP32) і ліва вилка XP1 (14P)",
         right_col_letter="R",
         keep_refs={"R2", "R3", "JP1", "TP4", "C8", "C9", "U6", "XP1"},
         keep_segment_pred=lambda ch: _seg_net(ch) in F2_STAGE1_NETS,
@@ -477,11 +466,11 @@ STAGES: Sequence[StageSpec] = [
     StageSpec(
         out_name="floor2-stage2.svg",
         pcb_rel="floor2-esp32-sensors/cada-floor2-esp32-sensors-schematic.kicad_pcb",
-        header_title="Плата № 2 — Етап 2.2: гнізда екрана U19 (OLED) та всіх локальних датчиків (U7..U13, U15) і сигнальні лінії I²C",
+        header_title="Плата № 2 — Етап 2.2: гнізда всіх верхніх датчиків (U7..U13, U15) і сигнальні лінії I²C",
         right_col_letter="R",
         keep_refs={
             "R2", "R3", "JP1", "TP4", "C8", "C9", "U6", "XP1",
-            "U7", "U8", "U9", "U10", "U11", "U12", "U13", "U15", "U19",
+            "U7", "U8", "U9", "U10", "U11", "U12", "U13", "U15",
         },
         keep_segment_pred=lambda _: True,
         keep_via_pred=lambda _: True,
