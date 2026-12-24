@@ -268,6 +268,13 @@ def build_symbol_library() -> None:
         [("1", "1 (+)", "passive", "L", 2.54), ("2", "2 (-)", "passive", "L", -2.54)],
     ))
     symbols.append(make_box_symbol(
+        "Conn_2Pin_Bat", "J", 17.78, 10.16,
+        [
+            ("1", "1 (+BAT)", "passive", "R", 2.54),
+            ("2", "2 (GND)", "passive", "R", -2.54),
+        ],
+    ))
+    symbols.append(make_box_symbol(
         "Conn_3Pin_Bat", "J", 17.78, 12.70,
         [
             ("1", "1 (+BAT)", "passive", "R", 2.54),
@@ -747,6 +754,26 @@ def build_footprint_library() -> None:
         descr="3-pin 5.0 mm blue PCB screw terminal DG301-5.0-3P12 (starboard edge, wire mouth +X)",
     )
 
+    # 1b. 2-pin blue screw terminal DT-166-5,0-2P / ВП301-5.0-02P on RIGHT edge (origin at pin 1 top = 15R (+BAT), pin 2 = 17R (GND); wire mouth +X!)
+    write_footprint(
+        "DT166_5.0_2P_Right", "J",
+        (-3.2, -2.0, 2.0, 7.08),
+        [
+            ("1", 0.0, 0.0, "rect", 1.8, 1.1),
+            ("2", 0.0, 2 * P, "circle", 1.8, 1.1),
+        ],
+        height_mm=10.2, gap_mm=0.0, color=(0.12, 0.36, 0.85, 1.0),
+        ref_pos=(-1.0, -3.0),
+        crtyd_rect=(-3.3, -2.1, 2.1, 7.18),
+        fab_extra=[
+            '(fp_line (start -3.2 2.54) (end 2.0 2.54) (stroke (width 0.14) (type solid)) (layer "F.Fab"))',
+            '(fp_line (start 1.8 -2.0) (end 1.8 7.08) (stroke (width 0.35) (type solid)) (layer "F.Fab"))',
+            '(fp_circle (center -1.8 0.0) (end -1.0 0.0) (stroke (width 0.12) (type solid)) (fill none) (layer "F.Fab"))',
+            '(fp_circle (center -1.8 5.08) (end -1.0 5.08) (stroke (width 0.12) (type solid)) (fill none) (layer "F.Fab"))',
+        ],
+        descr="2-pin 5.0 mm blue PCB screw terminal DT-166-5.0-2P (starboard edge 15R..17R, wire mouth +X)",
+    )
+
     # 2. 2-pin blue screw terminal DT-166-5,0-2P on LEFT edge (origin at pin 1 top = 11A, pin 2 = 13A; wire mouth -X!)
     write_footprint(
         "DT166_5.0_2P_Left", "J",
@@ -874,9 +901,9 @@ def build_footprint_library() -> None:
             ("1", 0.0, 0.0, "rect",   1.6, 0.95),
             ("2", -P,  0.0, "circle", 1.6, 0.95),
         ],
-        height_mm=4.3, gap_mm=0.0, color=(0.14, 0.16, 0.20, 1.0),
+        height_mm=0.0, gap_mm=0.0, color=(0.14, 0.16, 0.20, 1.0),
         crtyd_rect=(-(P + 1.0), -1.0, 1.0, 5.2),
-        descr="Bottom-mounted 2-pin 2.54 mm right-angle motor pair J2 M1 (flip to B.Cu at 23E -> 23E=M1+, 23F=M1-, mouth rear +Y)",
+        descr="Bottom-mounted 2-pin 2.54 mm right-angle motor pair J2 M1 (flip to B.Cu at 23O -> 23O=M1+, 23P=M1-, mouth rear +Y)",
     )
     write_footprint(
         "Conn_Motor_2P_Fwd", "J",
@@ -887,7 +914,7 @@ def build_footprint_library() -> None:
         ],
         height_mm=4.3, gap_mm=0.0, color=(0.14, 0.16, 0.20, 1.0),
         crtyd_rect=(-1.0, -5.2, P + 1.0, 1.0),
-        descr="2-pin 2.54 mm right-angle motor pair J3 M2 (02H=MR, 02I=ML, mouth forward -Y over 01H..01I)",
+        descr="2-pin 2.54 mm right-angle motor pair J3 M2 (01H=MR, 01I=ML, mouth forward -Y)",
     )
     write_footprint(
         "OLED_096_Rear_ZL263_4P", "U",
@@ -901,9 +928,10 @@ def build_footprint_library() -> None:
         height_mm=27.0, gap_mm=0.0, color=(0.10, 0.24, 0.56, 1.0),
         fab_extra=[
             f'(fp_rect (start {1.5 * P - 13.6:.2f} 13.5) (end {1.5 * P + 13.6:.2f} 15.2) (stroke (width 0.20) (type solid)) (fill none) (layer "F.Fab"))',
+            f'(fp_rect (start {1.5 * P - 13.6:.2f} 13.5) (end {1.5 * P + 13.6:.2f} 15.2) (stroke (width 0.16) (type dash)) (fill none) (layer "B.Fab"))',
         ],
         crtyd_rect=(-1.0, -1.0, 3 * P + 1.0, 3 * P + 1.4),
-        descr="Vertical rear-facing 0.96 inch OLED SSD1306 via ZL263-4SG socket (21H=SDA..21K=GND, covers 22H..24K)",
+        descr="Vertical rear-facing 0.96 inch OLED SSD1306 via ZL263-4SG socket (21H=SDA..21K=GND, centered over D..O)",
     )
     # Origin at pin 1 (03Q): odd pins at x=0 (col Q), even pins at x=+2.54 (col R), rows y=0..7*2.54
     xp1_pads = []

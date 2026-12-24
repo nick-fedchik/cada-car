@@ -420,13 +420,13 @@ STAGES: Sequence[StageSpec] = [
     StageSpec(
         out_name="floor1-stage2.svg",
         pcb_rel="floor1-power-drives/cada-floor1-power-drives-schematic.kicad_pcb",
-        header_title="Плата № 1 — Етап 1.2: модулі U1 (INA226), U2 (MX1508), U4/U5 (MT3608), буфери C1, C4..C7 і силові перемички (калібрування 5,00 В)",
+        header_title="Плата № 1 — Етап 1.2: модулі U1 (INA226), U2 (MX1508), U4/U5 (MT3608), буфери C1, C4..C7 і силові провідники (калібрування 5,00 В)",
         right_col_letter="R",
         keep_refs={
             "U1", "U2", "U4", "U5",
             "C1", "C4", "C5", "C6", "C7",
             "J1", "TP1", "TP2", "TP3",
-            "JW18", "JW19", "JW20", "JW21",
+            "JW17", "JW18", "JW19", "JW20",
         },
         keep_segment_pred=f1_stage2_seg,
         keep_via_pred=lambda _: False,
@@ -435,14 +435,14 @@ STAGES: Sequence[StageSpec] = [
     StageSpec(
         out_name="floor1-stage3.svg",
         pcb_rel="floor1-power-drives/cada-floor1-power-drives-schematic.kicad_pcb",
-        header_title="Плата № 1 — Етап 1.3: роз'єми двигунів J2 (знизу B.Cu), J3 (зверху), XP1 (14P), XP2 (4P), кормовий U19 (OLED) та всі 24 провідники JW1..JW24",
+        header_title="Плата № 1 — Етап 1.3: роз'єми двигунів J2 (23O..23P знизу B.Cu), J3 (зверху), XP1 (14P), XP2 (4P), кормовий U19 (OLED) і всі 22 провідники JW1..JW22",
         right_col_letter="R",
         keep_refs={
             "U1", "U2", "U4", "U5", "U19",
             "C1", "C4", "C5", "C6", "C7",
             "J1", "J2", "J3",
             "TP1", "TP2", "TP3", "XP1", "XP2",
-            *(f"JW{k}" for k in range(1, 25)),
+            *(f"JW{k}" for k in range(1, 23)),
         },
         keep_segment_pred=lambda _: True,
         keep_via_pred=lambda _: True,

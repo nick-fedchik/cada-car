@@ -62,16 +62,17 @@ def normalize_svg_for_web(
             txt = txt[: svg_end + 1] + bg_rect + txt[svg_end + 1 :]
 
     if kind == "pcb":
-        # Map 2D insulated hookup wire strokes (User.1 Top / User.2 Bottom, widths 0.34..0.41 mm)
+        # Strict 6-color AF-200 (RCS 219763..219768) 2D wire stroke mapping (Floor 1 User.2 + Floor 2/F1 Cu):
+        # RED (0.34), YELLOW (0.36 / 0.26), BLUE (0.37 / 0.24), GREEN (0.38 / 0.22), BLACK (0.40), WHITE (0.39 / 0.28 double-cased)
         wire_width_colors = [
-            ("0.3400", "#C8372D"),  # Red: +BAT / V_SYS / +5V_LOGIC / +5V_CAM / WPT_P
-            ("0.3500", "#D96B16"),  # Orange: 3V3_IO
-            ("0.3600", "#D49B0B"),  # Gold-yellow: PWM DRV/STR
-            ("0.3700", "#1D63B8"),  # Royal blue: I2C_SDA / I2C_SCL / INA_ALERT
-            ("0.3800", "#19824C"),  # Emerald green: CAM_TX / CAM_RX / CAM_SERVO
-            ("0.3900", "#7B39B2"),  # Violet: HL1_CTRL / XSHUT_FRONT / SR505_OUT
-            ("0.4000", "#5C3317"),  # Dark espresso brown (DIN 72552 Kl.31): GND jumpers
-            ("0.4100", "#0D7A75"),  # Distinct teal: M2 steering motor leads
+            ("0.3400", "#C8372D"),  # Червоний AF-200: +BAT / V_SYS / +5V_LOGIC / +5V_CAM / +3V3
+            ("0.3600", "#D49B0B"),  # Жовтий AF-200: ШІМ приводів + M1+/MR (Floor 1)
+            ("0.2600", "#D49B0B"),  # Жовтий AF-200: ШІМ приводів і зумера (Floor 2)
+            ("0.3700", "#1D63B8"),  # Синій AF-200: I2C_SCL / INA_ALERT / FRONT_RX (Floor 1)
+            ("0.2400", "#1D63B8"),  # Синій AF-200: I2C_SCL / переривання / UART RX (Floor 2, F1)
+            ("0.3800", "#19824C"),  # Зелений AF-200: I2C_SDA / FRONT_TX (Floor 1)
+            ("0.2200", "#19824C"),  # Зелений AF-200: I2C_SDA / UART TX / CAM_BOOT (Floor 2, F1)
+            ("0.4000", "#1E293B"),  # Чорний AF-200: ізольована перемичка маси GND
         ]
         for w_str, w_hex in wire_width_colors:
             txt = re.sub(
@@ -87,7 +88,7 @@ def normalize_svg_for_web(
             txt,
         )
         # Calm engineering palette: B.Cu solder buses in cool metallic tin-silver (#8FA8BE)
-        # contrasting sharply with yellow (#D49B0B), brown (#5C3317), royal blue (#1D63B8) & slate outlines!
+        # contrasting sharply with yellow (#D49B0B), black (#1E293B), royal blue (#1D63B8), green (#19824C) & white-cased wires!
         palette = [
             ("#C83434", "#B45D47"),
             ("#c83434", "#B45D47"),
@@ -106,13 +107,29 @@ def normalize_svg_for_web(
         # Make pad drill centers match the soft paper background rather than stark white
         txt = txt.replace('fill:#FFFFFF', f'fill:{bg_color}').replace('fill="#FFFFFF"', f'fill="{bg_color}"')
 
-        # Promote ALL User.3 / User.4 Reference callouts (stroke-width:0.1950) to topmost Z-layer
-        # using exact ElementTree XML handling (preserves nested <g class="stroked-text">!) + #FAF9F5 halo knockout!
+        # Render WHITE AF-200 wires (0.3900 mm on Floor 1, 0.2800 mm on Floor 2/F1) with dark slate casing + pure #FFFFFF core,
+        # and promote ALL User.3 / User.4 Reference callouts (stroke-width:0.1950) to topmost Z-layer!
         import copy as _copy
         import xml.etree.ElementTree as _ET
         _ET.register_namespace("", "http://www.w3.org/2000/svg")
         _ET.register_namespace("xlink", "http://www.w3.org/1999/xlink")
         root_el = _ET.fromstring(txt)
+
+        for parent in root_el.iter():
+            children_snap = list(parent)
+            for ch in children_snap:
+                st = ch.attrib.get("style", "")
+                for w_src, w_case, w_core in (("0.3900", "0.6000", "0.3100"), ("0.2800", "0.4800", "0.2400")):
+                    if f"stroke-width:{w_src}" in st:
+                        core_el = _copy.deepcopy(ch)
+                        st_case = re.sub(r"stroke:#[0-9A-Fa-f]{6}", "stroke:#334155", st).replace(f"stroke-width:{w_src}", f"stroke-width:{w_case}")
+                        st_core = re.sub(r"stroke:#[0-9A-Fa-f]{6}", "stroke:#FFFFFF", st).replace(f"stroke-width:{w_src}", f"stroke-width:{w_core}")
+                        ch.set("style", st_case)
+                        core_el.set("style", st_core)
+                        idx_c = list(parent).index(ch)
+                        parent.insert(idx_c + 1, core_el)
+                        break
+
         callout_pairs = [
             (parent, ch)
             for parent in root_el.iter()
@@ -131,7 +148,7 @@ def normalize_svg_for_web(
                 ce.set("style", st_i)
                 root_el.append(halo_el)
                 root_el.append(ce)
-            txt = '<?xml version="1.0" standalone="no"?>\n' + _ET.tostring(root_el, encoding="unicode") + "\n"
+        txt = '<?xml version="1.0" standalone="no"?>\n' + _ET.tostring(root_el, encoding="unicode") + "\n"
 
     svg_path.write_text(txt, encoding="utf-8")
 
@@ -307,10 +324,11 @@ def main() -> None:
         if not args.skip_3d:
             import tempfile
             # High-quality 3D raytraced isometric renders (full-frame zoom=0.68 on 2200x1900 so
-            # outer A..R / 01..24 coordinate bars and overhanging XP2/J2/XS2 are never clipped!)
+            # Orthographic isometric 3D raytraced renders (zero perspective parallax so U19 OLED
+            # and tall modules align 1:1 with outer A..R / 01..24 coordinate rulers!)
             for side_name, rot_str, out_suffix in (
-                ("top", "-30,0,22", "top-3d.png"),
-                ("bottom", "-30,0,-22", "bottom-3d.png"),
+                ("top", "-28,0,15", "top-3d.png"),
+                ("bottom", "-28,0,-15", "bottom-3d.png"),
             ):
                 out_3d = out_dir / f"{stem}-{out_suffix}"
                 with tempfile.TemporaryDirectory() as td:
@@ -326,14 +344,13 @@ def main() -> None:
                             "follow_pcb_editor",
                             "--background",
                             "transparent",
-                            "--perspective",
                             "--floor",
                             "--side",
                             side_name,
                             "--rotate",
                             rot_str,
                             "--zoom",
-                            "0.50",
+                            "0.58",
                             "--width",
                             "2400",
                             "--height",
