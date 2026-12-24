@@ -588,11 +588,20 @@ def build_component_3d_models() -> Dict[str, str]:
         px = k * P
         _add_solder_joint_bottom(vb, px, 0.0, -2.1)
         vb.add_polyline([(px, 0.0, 0.0), (px, 0.0, 2.15), (px, -14.0, 2.15)], 0.32, CLR_GOLD, shininess=0.78)
-    # Vertical 0.96" OLED blue PCB (27.3 mm wide x 27.0 mm tall x 1.5 mm thick) standing clear behind Row 24!
-    vb.add_box(cx_oled, -14.2, 13.5, 27.3, 1.5, 27.0, CLR_PCB_BLUE, shininess=0.38)
-    # Active dark OLED glass panel facing rear (-vy = -15.25 mm)
-    vb.add_box(cx_oled, -15.25, 15.2, 26.2, 0.8, 19.0, (0.05, 0.06, 0.08), shininess=0.82)
-    vb.add_box(cx_oled, -15.70, 15.8, 22.4, 0.15, 12.0, (0.06, 0.22, 0.32), shininess=0.90)
+    # Photo-realistic vertical 0.96" OLED (27.0 x 27.0 x 1.4 mm dark-blue PCB from boards12 scan, 4 corner M2 rings, amber FPC & rear SMD bank)
+    vb.add_box(cx_oled, -14.2, 13.5, 27.0, 1.4, 27.0, (0.07, 0.16, 0.34), shininess=0.36)
+    for ox_m in (-11.4, 11.4):
+        for oz_m in (2.2, 24.8):
+            vb.add_box(cx_oled + ox_m, -14.2, oz_m, 3.2, 1.48, 3.2, CLR_TIN, shininess=0.72)
+            vb.add_box(cx_oled + ox_m, -14.2, oz_m, 1.8, 1.54, 1.8, (0.08, 0.10, 0.12), shininess=0.10)
+    # Rear OLED glass bezel + active 128x64 screen + bottom amber Kapton FPC flex ribbon
+    vb.add_box(cx_oled, -15.20, 14.8, 26.4, 0.75, 16.4, (0.04, 0.05, 0.07), shininess=0.84)
+    vb.add_box(cx_oled, -15.62, 15.6, 21.8, 0.14, 11.2, (0.05, 0.18, 0.28), shininess=0.92)
+    vb.add_box(cx_oled, -15.10, 5.4, 12.0, 0.45, 3.6, (0.78, 0.50, 0.12), shininess=0.48)
+    # Front-facing rear SMD passives (C1..C9, R5..R12, SOT-23 LDO U2) visible on back of OLED PCB (+vy side)
+    vb.add_box(cx_oled - 4.5, -13.25, 11.0, 2.8, 0.7, 1.6, CLR_IC_BLACK, shininess=0.30)
+    for k_smd in range(8):
+        vb.add_box(cx_oled + 2.2, -13.25, 5.5 + k_smd * 2.3, 2.0, 0.65, 1.0, (0.68, 0.54, 0.32), shininess=0.35)
     reg("OLED_096_Rear_ZL263_4P", vb)
 
     # 4b. v2.0 4-pin right-angle inter-stack sockets (ZL263-4SG / XH2.54-4P) & 5-pin XF1 right-edge socket
@@ -627,24 +636,36 @@ def build_component_3d_models() -> Dict[str, str]:
         vb.add_polyline([(0.0, py, 0.0), (0.0, py, 2.75), (4.6, py, 2.75)], 0.32, CLR_GOLD, shininess=0.78)
     reg("Conn_Front_5P_Right", vb)
 
-    # ESP32_30Pin_Transverse (Floor 2 main controller: two 15-pin ZL262 sockets at y=0 and y=-10*P, USB-C left -X, antenna right +X)
+    # ESP32_30Pin_Transverse (Caliper & Component_Vision/models/esp32_devkit30.py:
+    # 51.0 x 28.5 mm black PCB, FIRST_PIN=9.3 mm -> vx=[-9.30..+41.70], USB-C overhangs 2.3 mm to -11.60 -> 53.3 mm total, 25.4 mm row spacing!)
     vb = VrmlBuilder()
     _add_zl262_female_socket_strip(vb, [(i * P, 0.0) for i in range(15)])
     _add_zl262_female_socket_strip(vb, [(i * P, -10 * P) for i in range(15)])
-    cx_e32 = 7.0 * P + 0.7
+    cx_e32 = 16.20   # (-9.30 + 41.70) / 2 = +16.20 mm
     cy_e32 = -5.0 * P
-    vb.add_box(cx_e32, cy_e32, 9.25, 51.4, 28.4, 1.5, CLR_IC_BLACK, shininess=0.36)
-    # Left USB-C port + tactile EN/BOOT buttons + CP2102/CH340 bridge
-    vb.add_box(-4.2, cy_e32, 11.4, 7.4, 9.0, 3.2, CLR_STEEL, specular=(0.80, 0.82, 0.86), shininess=0.80)
-    vb.add_box(-1.2, cy_e32 + 8.5, 10.6, 3.2, 4.2, 1.4, CLR_STEEL, shininess=0.65)
-    vb.add_box(-1.2, cy_e32 - 8.5, 10.6, 3.2, 4.2, 1.4, CLR_STEEL, shininess=0.65)
-    vb.add_box(2.5 * P, cy_e32, 10.45, 5.0, 5.0, 0.95, (0.12, 0.13, 0.15), shininess=0.30)
-    vb.add_box(2.5 * P, cy_e32 + 6.5, 10.6, 3.6, 6.5, 1.3, (0.12, 0.13, 0.15), shininess=0.30)
-    # ESP32-DOWD-V3 RF shield can + right-overhanging PCB meander antenna
-    vb.add_box(9.8 * P, cy_e32, 11.45, 16.0, 18.0, 2.9, CLR_STEEL, specular=(0.82, 0.84, 0.88), shininess=0.78)
-    vb.add_box(14 * P + 4.8, cy_e32, 10.05, 6.2, 18.0, 0.16, (0.18, 0.19, 0.22), shininess=0.25)
+    vb.add_box(cx_e32, cy_e32, 9.25, 51.0, 28.5, 1.55, CLR_IC_BLACK, shininess=0.36)
+    # 4 corner Ø3.0 mm mounting rings from esp32_devkit30.py
+    for hx_e in (-9.30 + 2.30, -9.30 + 49.20):
+        for hy_e in (cy_e32 + 11.80, cy_e32 - 11.80):
+            vb.add_ring_z(hx_e, hy_e, 9.25, 1.35, 2.25, 1.62, CLR_GOLD, shininess=0.72, n_sides=16)
+    # USB-C receptacle overhanging 2.3 mm past left PCB edge (-11.60 .. -4.20 mm -> total length 53.3 mm!)
+    vb.add_box(-7.90, cy_e32, 11.55, 7.40, 8.95, 3.15, CLR_STEEL, specular=(0.82, 0.84, 0.88), shininess=0.82)
+    vb.add_box(-11.45, cy_e32, 11.55, 0.40, 6.80, 1.80, (0.05, 0.06, 0.08), shininess=0.10)
+    # EN & BOOT tactile switches (SW1, SW2), CH340C SOIC-16 (U2), AMS1117 SOT-223 (U3), 2 yellow Kemet tantalum caps, LEDs
+    for sy_sw in (cy_e32 + 7.85, cy_e32 - 7.65):
+        vb.add_box(-6.40, sy_sw, 10.55, 3.0, 4.0, 1.15, CLR_STEEL, shininess=0.68)
+        vb.add_box(-6.40, sy_sw, 11.30, 1.5, 2.0, 0.55, (0.92, 0.92, 0.90), shininess=0.25)
+    vb.add_box(5.80, cy_e32 - 2.40, 10.65, 9.9, 4.0, 1.35, (0.11, 0.12, 0.14), shininess=0.30)   # CH340C SOIC-16
+    vb.add_box(7.00, cy_e32 + 6.75, 10.75, 6.5, 3.6, 1.55, (0.11, 0.12, 0.14), shininess=0.30)   # AMS1117 SOT-223
+    for tx_cap, ty_cap in ((1.85, cy_e32 + 6.60), (12.20, cy_e32 + 7.20)):
+        vb.add_box(tx_cap, ty_cap, 10.90, 1.8, 3.3, 1.75, (0.88, 0.68, 0.14), shininess=0.38)    # Kemet-A yellow tantalums
+    vb.add_box(13.20, cy_e32 + 0.60, 10.35, 1.0, 1.7, 0.65, (0.88, 0.18, 0.14), shininess=0.55)  # PWR LED
+    vb.add_box(13.20, cy_e32 - 5.45, 10.35, 1.0, 1.7, 0.65, (0.18, 0.48, 0.92), shininess=0.55)  # D2 LED
+    # ESP32-WROOM-32E RF shield + right PCB meander antenna ending at +41.70 mm
+    vb.add_box(25.20, cy_e32, 11.55, 15.8, 18.0, 3.0, CLR_STEEL, specular=(0.82, 0.84, 0.88), shininess=0.78)
+    vb.add_box(37.40, cy_e32, 10.06, 8.4, 18.0, 0.14, (0.16, 0.17, 0.20), shininess=0.25)
     for ay in (-6.0, -3.0, 0.0, 3.0, 6.0):
-        vb.add_box(14 * P + 5.2, cy_e32 + ay, 10.16, 4.4, 0.75, 0.08, CLR_GOLD, shininess=0.78)
+        vb.add_box(37.80, cy_e32 + ay, 10.16, 5.8, 0.72, 0.08, CLR_GOLD, shininess=0.78)
     reg("ESP32_30Pin_Transverse", vb)
 
     # ESP32_CAM_Socket (Unified Front F1: two 8-pin ZL262 sockets at (0, -i*P) and (9*P, -i*P), fixed forward OV2640 camera!)
@@ -700,41 +721,58 @@ def build_component_3d_models() -> Dict[str, str]:
     vb.add_box(cx_c3 + 9.2, cy_c3 + 3.5, 10.4, 2.2, 5.2, 1.1, (0.78, 0.16, 0.14), shininess=0.35)
     reg("ESP32_C3_SuperMini_Transverse", vb)
 
-    # 6. U1: INA226_Direct_8plus2 (8-pin PLS header at 10K..17K + 2 shunt pins at 13Q=IN+, 15Q=IN-, soldered directly with R100 on top!)
+    # 6. U1: INA226_Direct_8plus2 (Photo-realistic 20.0 x 20.5 mm blue PCB from boards12 scan:
+    # 1x8 header at 12J..19J + 4 large Ø3.2 mm rings at (6*P, [0.5, 2.5, 4.5, 6.5]*P), with red 22 AWG leads from 15P/17P into 14.5P/16.5P!)
     vb = VrmlBuilder()
     for i in range(8):
         py = -i * P
         vb.add_box(0.0, py, 1.25, 2.50, 2.50, 2.50, CLR_IC_BLACK, shininess=0.18)
         vb.add_cylinder_z(0.0, py, 0.0, 5.2, 0.34, CLR_GOLD, shininess=0.78)
         _add_solder_joint_bottom(vb, 0.0, py, -2.15)
-    for r_sh in (3, 5):
-        px, py = 6 * P, -r_sh * P
-        vb.add_box(px, py, 1.25, 2.50, 2.50, 2.50, CLR_IC_BLACK, shininess=0.18)
-        vb.add_cylinder_z(px, py, 0.0, 5.2, 0.38, CLR_GOLD, shininess=0.78)
-        _add_solder_joint_bottom(vb, px, py, -2.15)
-    cx_u1, cy_u1 = 3.0 * P, -3.5 * P
-    vb.add_box(cx_u1, cy_u1, 3.3, 6 * P + 3.4, 7 * P + 2.4, 1.4, CLR_PCB_BLUE, shininess=0.38)
-    # INA226 MSOP-10 IC & large R100 2512 shunt resistor facing UP (+Z) on top of the module!
-    vb.add_box(cx_u1 - 1.8, cy_u1 - 1.2, 4.45, 3.2, 4.9, 0.95, CLR_IC_BLACK, shininess=0.3)
-    vb.add_box(6 * P - 2.6, -4.0 * P, 4.55, 3.2, 6.3, 1.10, (0.12, 0.12, 0.14), shininess=0.25)
-    vb.add_box(6 * P - 2.6, -4.0 * P + 2.65, 4.55, 3.22, 1.0, 1.12, CLR_TIN, shininess=0.7)
-    vb.add_box(6 * P - 2.6, -4.0 * P - 2.65, 4.55, 3.22, 1.0, 1.12, CLR_TIN, shininess=0.7)
+    cx_u1, cy_u1 = 7.50, -3.5 * P
+    vb.add_box(cx_u1, cy_u1, 3.30, 20.0, 20.5, 1.55, CLR_PCB_BLUE, shininess=0.38)
+    # 4 large Ø3.2 mm plated rings along x = 6*P (15.24 mm): MNT1 (0.5P), IN+ (2.5P), IN- (4.5P), MNT2 (6.5P)
+    for k_ring in (0.5, 2.5, 4.5, 6.5):
+        ry_v = -k_ring * P
+        vb.add_ring_z(6 * P, ry_v, 3.30, 0.92, 1.65, 1.62, CLR_TIN, shininess=0.74, n_sides=18)
+    # Feedthrough red AF-200 power leads rising from adjacent perfboard holes 15P (-3*P) -> 14.5P (-2.5*P) and 17P (-5*P) -> 16.5P (-4.5*P)
+    for r_perf, r_mod in ((3.0, 2.5), (5.0, 4.5)):
+        _add_solder_joint_bottom(vb, 6 * P, -r_perf * P, -2.15)
+        vb.add_polyline(
+            [(6 * P, -r_perf * P, -PCB_THICK_MM - 0.15), (6 * P, -r_perf * P, 1.10), (6 * P, -r_mod * P, 2.40), (6 * P, -r_mod * P, 4.35)],
+            0.34, WIRE_STYLES["RED"][0], shininess=0.25,
+        )
+        vb.add_cone_z(6 * P, -r_mod * P, 4.05, 4.65, 1.25, 0.38, CLR_TIN, shininess=0.74)
+    # Large R100 2512 shunt resistor centered between IN+ & IN-, MSOP-10 INA226 IC, A0/A1 jumper pads & 4 SMD passives
+    vb.add_box(10.6, -3.5 * P, 4.65, 3.2, 6.4, 1.15, (0.10, 0.11, 0.13), shininess=0.25)
+    vb.add_box(10.6, -3.5 * P + 2.7, 4.65, 3.24, 1.05, 1.18, CLR_TIN, shininess=0.74)
+    vb.add_box(10.6, -3.5 * P - 2.7, 4.65, 3.24, 1.05, 1.18, CLR_TIN, shininess=0.74)
+    vb.add_box(4.8, -1.6 * P, 4.55, 3.1, 3.1, 0.95, CLR_IC_BLACK, shininess=0.32)
+    for k_rc in range(4):
+        vb.add_box(4.8, -(3.2 + k_rc * 0.95) * P, 4.45, 2.1, 1.1, 0.65, (0.68, 0.54, 0.32), shininess=0.35)
     reg("INA226_Direct_8plus2", vb)
 
-    # 7. U2: MX1508_Direct_8x8 (single real 25x20 mm dual H-bridge module, chips facing UP, pins soldered DOWN into 03D..10K!)
-    # Origin at 03D (+ = VDD): (0,0)=+, (0,-P)=-, (P,-4P..-7P)=IN1..IN4, (7P,-4P..-7P)=Motor A1,A2,B1,B2!
+    # 7. U2: MX1508_Direct_8x8 (Photo-realistic 24.8 x 21.0 mm red PCB from boards12 scan:
+    # 03D=+(0,0), 04D=-(0,-P), [05 empty], 06E..09E=IN1..4(P,-3P..-6P), 06K..09K=MOTOR(7P,-3P..-6P)!)
     vb = VrmlBuilder()
-    mx_pins = [(0.0, 0.0), (0.0, -P)] + [(P, -r * P) for r in range(4, 8)] + [(7 * P, -r * P) for r in range(4, 8)]
+    mx_pins = [(0.0, 0.0), (0.0, -P)] + [(P, -r * P) for r in range(3, 7)] + [(7 * P, -r * P) for r in range(3, 7)]
     for px, py in mx_pins:
-        vb.add_box(px, py, 1.25, 2.45, 2.45, 2.50, CLR_IC_BLACK, shininess=0.18)
-        vb.add_cylinder_z(px, py, 0.0, 5.0, 0.34, CLR_GOLD, shininess=0.78)
+        vb.add_box(px, py, 1.25, 2.40, 2.40, 2.50, CLR_IC_BLACK, shininess=0.18)
+        vb.add_cylinder_z(px, py, 0.0, 4.6, 0.34, CLR_GOLD, shininess=0.78)
         _add_solder_joint_bottom(vb, px, py, -2.15)
-    cx_m, cy_m = 3.8 * P, -3.6 * P
-    vb.add_box(cx_m, cy_m, 3.3, 21.0, 24.7, 1.4, CLR_PCB_RED, shininess=0.38)
-    # Two SOIC-16 MX1508 H-bridge ICs + decoupling caps facing UP (+Z) on the front side!
-    vb.add_box(cx_m, cy_m + 3.2, 4.5, 6.0, 9.9, 1.1, CLR_IC_BLACK, shininess=0.3)
-    vb.add_box(cx_m, cy_m - 4.8, 4.5, 6.0, 9.9, 1.1, CLR_IC_BLACK, shininess=0.3)
-    vb.add_box(1.5 * P, -1.5 * P, 4.4, 3.2, 2.0, 1.0, (0.78, 0.60, 0.32), shininess=0.35)
+    cx_m, cy_m = 10.18, -3.0 * P  # spans x = [-2.4 .. +22.76] (25.16 mm), y = [+1.8 .. -17.04] (18.84..21.0 mm)
+    vb.add_box(cx_m, cy_m, 3.30, 24.8, 20.8, 1.55, CLR_PCB_RED, shininess=0.38)
+    # 2 mounting holes on MX1508 PCB
+    for mhx, mhy in ((0.2, -2.0 * P), (6.0 * P, -6.2 * P)):
+        vb.add_ring_z(mhx, mhy, 3.30, 1.20, 1.95, 1.62, CLR_TIN, shininess=0.72, n_sides=16)
+    # Two SOIC-16 MX1508 H-bridge ICs + two real Ø6.3x5.4 mm silver SMD 100uF 16V electrolytic cans + D1 + R1!
+    vb.add_box(11.4, -4.6 * P, 4.65, 9.9, 4.0, 1.25, CLR_IC_BLACK, shininess=0.30)
+    vb.add_box(13.2, -1.5 * P, 4.65, 4.0, 9.9, 1.25, CLR_IC_BLACK, shininess=0.30)
+    for scx, scy in ((4.8, -0.7 * P), (4.8, -3.3 * P)):
+        vb.add_box(scx, scy, 4.35, 6.6, 6.6, 0.6, CLR_IC_BLACK, shininess=0.22)
+        vb.add_cylinder_z(scx, scy, 4.65, 9.85, 3.15, CLR_STEEL, specular=(0.82, 0.84, 0.88), shininess=0.78, n_sides=22)
+        vb.add_box(scx - 1.5, scy, 9.87, 1.3, 4.2, 0.08, CLR_IC_BLACK, shininess=0.15)
+    vb.add_box(18.5, -0.8 * P, 4.55, 2.8, 1.6, 0.95, CLR_IC_BLACK, shininess=0.30)
     reg("MX1508_Direct_8x8", vb)
 
     for fp_name, nx_sp, left_rows, right_rows in (
@@ -746,29 +784,55 @@ def build_component_3d_models() -> Dict[str, str]:
         _add_zl262_female_socket_strip(vb, [(nx_sp * P, -r * P) for r in right_rows])
         cx_m, cy_m = 0.5 * nx_sp * P, -2.5 * P
         vb.add_box(cx_m, cy_m, 9.2, nx_sp * P + 2.6, 5 * P + 2.4, 1.4, CLR_PCB_RED, shininess=0.38)
-        vb.add_box(cx_m, cy_m + 2.6, 10.4, 6.2, 4.0, 1.1, CLR_IC_BLACK, shininess=0.3)
-        vb.add_box(cx_m, cy_m - 2.8, 10.4, 6.2, 4.0, 1.1, CLR_IC_BLACK, shininess=0.3)
-        vb.add_box(cx_m - 3.8, cy_m, 10.3, 1.6, 2.4, 0.9, (0.78, 0.60, 0.32), shininess=0.35)
         reg(fp_name, vb)
 
-    # 8. U4 & U5: MT3608 2A DC-DC Boost Modules (blue PCB + 22 uH inductor + SS34 + blue Bourns 3296 pot)
-    for fp_name, nx, ny in (("MT3608_6x4", 4, 6), ("MT3608_5x4", 4, 5)):
-        vb = VrmlBuilder()
-        xr, yb = (nx - 1) * P, (ny - 1) * P
-        for px, py in ((P, 0.0), (xr, 0.0), (P, yb), (xr, yb)):
-            vb.add_cylinder_z(px, -py, 0.0, 3.2, 0.34, CLR_GOLD, shininess=0.75)
-            _add_solder_joint_bottom(vb, px, -py, -2.2)
-        cx_b, cy_b = 0.5 * xr, -0.5 * yb
-        vb.add_box(cx_b, cy_b, 3.3, xr + 2.0, yb + 2.0, 1.4, CLR_PCB_BLUE, shininess=0.38)
-        vb.add_box(cx_b + 1.4, cy_b - 2.4, 5.4, 5.2, 5.2, 2.8, (0.18, 0.19, 0.22), shininess=0.32)
-        vb.add_box(cx_b + 1.6, cy_b + 2.2, 4.55, 2.6, 4.2, 1.1, CLR_IC_BLACK, shininess=0.3)
-        vb.add_box(cx_b - 1.6, cy_b - 2.0, 4.45, 2.8, 1.8, 0.9, CLR_IC_BLACK, shininess=0.3)
-        vb.add_box(cx_b - 1.7, cy_b + 2.2, 6.8, 4.6, 6.6, 5.6, (0.12, 0.44, 0.84), shininess=0.42)
-        vb.add_cylinder_z(cx_b - 3.0, cy_b + 4.3, 9.6, 10.6, 1.05, CLR_BRASS, shininess=0.78)
-        vb.add_box(cx_b - 3.0, cy_b + 4.3, 10.62, 1.6, 0.28, 0.10, (0.18, 0.16, 0.12))
-        reg(fp_name, vb)
+    # 8. U4: Photo-realistic 17.0 x 36.8 mm MT3608 2A DC-DC Boost Module (3x13 holes = 5.08 x 30.48 mm, ZERO hole drilling!):
+    # Helper builds the exact real MT3608 board (4 intact Ø2.0 mm oblong corner tabs, shielded "220" 7.3x7.3x4.5 mm drum inductor,
+    # blue 3296W 9.5x4.8x5.0 mm trimmer with side-facing brass screw, SS34 diode, SOT23-6 MT3608 IC & SMD caps) at base height z_pcb!
+    def _build_mt3608_deck(vb_m: VrmlBuilder, z_pcb: float) -> None:
+        cx_mt, cy_mt = 1.0 * P, -6.0 * P  # pads at x=0 (D) & x=2*P (F), y=0 (row 12) & y=-12*P (row 24)
+        vb_m.add_box(cx_mt, cy_mt, z_pcb + 0.80, 17.0, 36.8, 1.60, CLR_PCB_BLUE, shininess=0.38)
+        # 4 silver oblong 3.2 x 4.4 mm plated corner tabs with intact Ø2.0 mm plated holes!
+        for tx_p in (-0.95, 2 * P + 0.95):
+            for ty_p in (0.45, -12 * P - 0.45):
+                vb_m.add_box(tx_p, ty_p, z_pcb + 0.80, 3.3, 4.4, 1.66, CLR_TIN, shininess=0.72)
+        for hx_p in (0.0, 2 * P):
+            for hy_p in (0.0, -12 * P):
+                vb_m.add_ring_z(hx_p, hy_p, z_pcb + 0.80, 0.88, 1.45, 1.70, CLR_TIN, shininess=0.76, n_sides=16)
+        # Blue 3296W multi-turn trimmer (9.5 x 4.8 x 5.0 mm) near VOUT- with brass screw pointing toward -Y (row 11)
+        vb_m.add_box(cx_mt - 1.8, -2.5 * P, z_pcb + 1.60 + 2.50, 9.5, 5.0, 5.0, (0.12, 0.44, 0.86), shininess=0.42)
+        vb_m.add_segment((cx_mt - 5.2, -1.3 * P, z_pcb + 1.60 + 3.7), (cx_mt - 5.2, -0.85 * P, z_pcb + 1.60 + 3.7), 1.05, CLR_BRASS, shininess=0.80, n_sides=16)
+        # SS34 SMA Schottky diode on right beside 3296W
+        vb_m.add_box(cx_mt + 5.2, -2.5 * P, z_pcb + 1.60 + 1.10, 2.7, 4.6, 2.20, CLR_IC_BLACK, shininess=0.30)
+        vb_m.add_box(cx_mt + 5.2, -1.85 * P, z_pcb + 1.60 + 1.12, 2.74, 0.8, 2.24, CLR_TIN, shininess=0.72)
+        # Shielded "220" 7.3 x 7.3 x 4.5 mm power inductor in lower-right
+        vb_m.add_box(cx_mt + 2.6, -7.6 * P, z_pcb + 1.60 + 2.25, 7.3, 7.3, 4.50, (0.20, 0.22, 0.25), shininess=0.34)
+        vb_m.add_cylinder_z(cx_mt + 2.6, -7.6 * P, z_pcb + 1.60 + 4.45, z_pcb + 1.60 + 4.58, 3.1, (0.26, 0.28, 0.31), shininess=0.38, n_sides=20)
+        # SOT23-6 MT3608 regulator IC + input/output 1206 MLCC capacitors + feedback resistors in lower-left
+        vb_m.add_box(cx_mt - 4.2, -7.6 * P, z_pcb + 1.60 + 0.65, 2.9, 1.8, 1.25, CLR_IC_BLACK, shininess=0.30)
+        for cy_mlcc in (-5.2 * P, -9.8 * P):
+            vb_m.add_box(cx_mt - 4.0, cy_mlcc, z_pcb + 1.60 + 0.70, 3.2, 1.7, 1.35, (0.74, 0.56, 0.30), shininess=0.36)
 
-    # 9. Radial Low-ESR 470 uF Electrolytic Capacitors (PlusBot & PlusTop)
+    # Single flat U4 MT3608 (z_pcb = 1.80 mm -> top of 5mm pot at z = 8.40 mm, intact Ø2.0 mm holes, 4 header pins!)
+    vb = VrmlBuilder()
+    for px_l, py_l in ((0.0, 0.0), (2 * P, 0.0), (0.0, -12 * P), (2 * P, -12 * P)):
+        _add_solder_joint_bottom(vb, px_l, py_l, -2.20)
+        vb.add_cylinder_z(px_l, py_l, 0.0, 4.0, 0.38, CLR_GOLD, shininess=0.78)
+    _build_mt3608_deck(vb, z_pcb=1.80)
+    reg("MT3608_3x13", vb)
+
+    # 9. Real Hitano ESX471M16B 470 uF 16V Low-ESR Radial Electrolytic (Ø10.0 x 13.0 mm, 5.08 mm 2-hole pitch: + at (0,0), - at (0,-2*P))
+    vb = VrmlBuilder()
+    for py_c in (0.0, -2 * P):
+        vb.add_cylinder_z(0.0, py_c, 0.0, 1.2, 0.30, CLR_TIN, shininess=0.72)
+        _add_solder_joint_bottom(vb, 0.0, py_c, -2.15)
+    cy_10 = -1.0 * P
+    vb.add_cylinder_z(0.0, cy_10, 0.60, 13.50, 4.95, CLR_CAP_NAVY, shininess=0.45, n_sides=28)
+    vb.add_cylinder_z(0.0, cy_10, 13.50, 13.68, 4.45, CLR_TIN, specular=(0.78, 0.80, 0.84), shininess=0.80, n_sides=28)
+    vb.add_box(0.0, cy_10 - 3.65, 7.05, 1.80, 2.75, 12.6, (0.86, 0.72, 0.24), shininess=0.40)  # Hitano gold-white minus stripe
+    reg("Cap_El_10x13_P5.08", vb)
+
+    # Smaller 2.54 mm pitch radial electrolytics (legacy / PoC)
     for fp_name, minus_dy in (("Cap_El_P2.54_PlusBot", -P), ("Cap_El_P2.54_PlusTop", P)):
         vb = VrmlBuilder()
         for py in (0.0, minus_dy):
@@ -777,7 +841,6 @@ def build_component_3d_models() -> Dict[str, str]:
         cy_c = -0.5 * minus_dy
         vb.add_cylinder_z(0.0, cy_c, 1.2, 10.8, 2.75, CLR_CAP_NAVY, shininess=0.45)
         vb.add_cylinder_z(0.0, cy_c, 10.8, 10.98, 2.45, CLR_TIN, specular=(0.75, 0.77, 0.80), shininess=0.78)
-        # White negative polarity stripe facing minus pin
         stripe_y = cy_c + (1.95 if minus_dy < 0 else -1.95)
         vb.add_box(0.0, stripe_y, 6.0, 1.25, 1.65, 9.4, CLR_SILK_WHITE, shininess=0.35)
         reg(fp_name, vb)
@@ -872,79 +935,74 @@ def build_component_3d_models() -> Dict[str, str]:
 
 
 # ==============================================================================
-# 3. Floor 1 SHR v2.0 Optimized Solder Buses & 22 Pure-Bottom AF-200 Wires (`JW1..JW22`)
+# 3. Floor 1 SHR v2.0 Real-Dimension Solder Buses & 24 Pure-Bottom AF-200 Wires (`JW1..JW24`)
 # ==============================================================================
-FLOOR1_SOLDER_BUSES: List[Tuple[str, float, List[Tuple[int, str]]]] = [
-    # Central Star GND spine strictly along 2.54 mm hole centers on B.Cu (extends straight to 01L = XP2:1 GND!)
-    ("GND", 0.90, [(21, "L"), (1, "L")]),
-    # Right-edge 2-pin battery terminal J1 (15R=+BAT, 17R=GND) -> 21R -> 21L Star GND
-    ("GND", 0.85, [(17, "R"), (21, "R"), (21, "L")]),
-    # Left-edge XP1 14P (04A=GND, 04B=GND) + C1- (02C) + U2 MX1508 GND (04D) + U5 MT3608 #2 GND (04Q, 08Q) + C7- (02P) + C6- (07M)
-    ("GND", 0.75, [(4, "A"), (4, "B"), (3, "B"), (2, "B"), (2, "C"), (2, "E"), (2, "L")]),
-    ("GND", 0.70, [(4, "D"), (4, "E"), (2, "E")]),
-    ("GND", 0.70, [(2, "L"), (2, "P"), (2, "Q"), (4, "Q"), (8, "Q")]),
-    ("GND", 0.65, [(7, "M"), (7, "L")]),
-    # U1 INA226 GND (18J) & U19 OLED GND (21K) -> Star GND
+FLOOR1_SOLDER_BUSES: List[Tuple[str, float, List[Tuple[float, str]]]] = [
+    # Central Star GND spine along 2.54 mm hole centers on B.Cu (hits 21L = U19:GND and 01L = XP2:GND!)
+    ("GND", 0.90, [(24, "L"), (1, "L")]),
+    # Right-edge 2-pin battery J1:2 (17R) + C4- (23Q) -> row 24 -> 24L Star GND (clear around 23M..23N J2!)
+    ("GND", 0.85, [(17, "R"), (24, "R"), (24, "Q"), (23, "Q")]),
+    ("GND", 0.85, [(24, "Q"), (24, "L")]),
+    # Right column Q filter returns: C5- (05Q) -> 05L, C1- (10Q) -> 10L, U1:GND (18J) -> 18L
+    ("GND", 0.70, [(5, "Q"), (5, "L")]),
+    ("GND", 0.70, [(10, "Q"), (10, "L")]),
     ("GND", 0.65, [(18, "J"), (18, "L")]),
-    ("GND", 0.65, [(21, "K"), (21, "L")]),
-    # Left-lower GND spine: C4- (21A) -> 21D -> U4 (19D, 14D) -> C5- (13C->13D) -> 11D -> 11L Star GND
-    ("GND", 0.70, [(21, "A"), (21, "D"), (19, "D"), (14, "D"), (13, "D"), (11, "D"), (11, "L")]),
-    ("GND", 0.65, [(13, "C"), (13, "D")]),
+    # XP1:1,2 (04A, 04B) + U2:GND (04D, avoiding 03D=V_SYS_DRV!) -> 02L Star GND
+    ("GND", 0.75, [(4, "A"), (4, "B"), (2, "B"), (2, "E"), (2, "L")]),
+    ("GND", 0.70, [(4, "D"), (4, "E"), (2, "E")]),
+    # Single flat U4 MT3608 GND pins: VIN- (24D) <-> VOUT- (12D) -> 11D -> 11L Star GND!
+    ("GND", 0.75, [(24, "D"), (12, "D"), (11, "D"), (11, "L")]),
 
-    # Main battery +BAT: J1:1 (15R) straight 2 holes into U1:IN+ shunt pin (15P)!
-    ("/+BAT",           0.90, [(15, "R"), (15, "P")]),
-    # Shunt output /V_SHUNT: U1:IN- (17P) straight down col P to TP1 (20P)!
-    ("/V_SHUNT",        0.85, [(17, "P"), (20, "P")]),
-    # Upper-right V_SYS bus: C6+ (08M) <-> U5:VIN+ (08O)
-    ("/V_SYS",          0.80, [(8, "M"), (8, "O")]),
-    # U2 MX1508 VDD (03D) <-> C1+ (03C)
-    ("/V_U2",           0.80, [(3, "C"), (3, "D")]),
-    # U5 MT3608 #2 (+5V_CAM): U5:VOUT+ (04O) -> TP3 (03O) -> C7+ (03P)
-    ("/+5V_CAM",        0.80, [(4, "O"), (3, "O"), (3, "P")]),
-    # U4 MT3608 #1 (+5V_LOGIC): C4+ (20A) -> 19A -> 19B (U4:VIN+), and direct low-inductance bus 14B -> 12B (TP2) -> 10B (XP1:14) + 12C (C5+)!
-    ("/V_U4",           0.80, [(20, "A"), (19, "A"), (19, "B")]),
-    ("/+5V_LOGIC",      0.85, [(14, "B"), (12, "B"), (10, "B")]),
-    ("/+5V_LOGIC",      0.80, [(12, "B"), (12, "C")]),
-    # Direct 2-hole +3V3 solder bridge between U1:VS (19J) and U19:VCC (21J) across empty 20J!
-    ("/3V3_IO",         0.75, [(19, "J"), (21, "J")]),
+    # Main battery +BAT: J1:1 (15R) -> feedthrough hole 15P -> U1:IN+ big hole at 14.5P!
+    ("/+BAT",           0.90, [(15, "R"), (15, "P"), (14.5, "P")]),
+    # Shunt output /V_SHUNT: U1:IN- big hole at 16.5P -> feedthrough hole 17P -> TP1 (20N) & C4+ (21Q, +1.3mm below U1)!
+    ("/V_SHUNT",        0.85, [(16.5, "P"), (17, "P"), (20, "P"), (20, "N")]),
+    ("/V_SHUNT",        0.85, [(20, "P"), (21, "P"), (21, "Q")]),
+    # Output +5,00 В filter bridge: TP2 (03N) <-> C5+ (03Q), standing clear outside Ø10mm can C5!
+    ("/+5V_LOGIC",      0.80, [(3, "N"), (3, "Q")]),
+    # Short +3V3 solder bridge from U1:VS (19J) to shifted U19:VCC (21K)!
+    ("/3V3_IO",         0.70, [(19, "J"), (20, "J"), (20, "K"), (21, "K")]),
 ]
 
-# SHR v2.0: ZERO top jumpers, ZERO motor-over-I2C crossings! All 22 AF-200 wires JW1..JW22 live cleanly on B.Cu
-# in the strict 6-color inventory palette (RED, BLACK, YELLOW, BLUE, GREEN, WHITE)!
+# All 24 pure-bottom AF-200 wires JW1..JW24 in the strict 6-color inventory palette (RED, BLACK, YELLOW, BLUE, GREEN, WHITE):
 FLOOR1_WIRE_SPECS: List[Tuple[str, str, str, List[Tuple[float, str | float]], List[Tuple[float, str | float]]]] = [
-    # 4-pin front bridge XP2 (01L=GND on Star GND bus, 01M=+5V_CAM [RED], 01N=FRONT_TX [GREEN], 01O=FRONT_RX [BLUE])
-    ("JW1",  "RED",    "BOT", [], [(3, "O"), (3, "M"), (1, "M")]),
-    ("JW2",  "GREEN",  "BOT", [], [(5, "B"), (4.5, "B"), (4.5, "C.3"), (1.5, "C.3"), (1.5, "N"), (1, "N")]),
-    ("JW3",  "BLUE",   "BOT", [], [(5, "A"), (5, "A.4"), (1.8, "A.4"), (1.8, "O"), (1, "O")]),
+    # Single U4:VOUT+ (12F) -> TP2/C5+ (03N) -> XP2:2 (01M, +5V_CAM) & XP1:14 (10B, +5V_LOGIC)
+    ("JW1",  "RED",    "BOT", [], [(3, "N"), (3, "M.4"), (12, "M.4"), (12, "F")]),
+    ("JW2",  "RED",    "BOT", [], [(3, "N"), (1, "N.5"), (1, "M")]),
+    ("JW3",  "RED",    "BOT", [], [(3, "N"), (3.5, "N"), (3.5, "M.8"), (10.6, "M.8"), (10.6, "B"), (10, "B")]),
 
-    # Motor B -> front steering M2 (J3 top at 01H=MR [YELLOW], 01I=ML [WHITE])
-    # Motor A -> rear traction M1 (J2 bottom B.Cu near right edge at 23O=M1+ [YELLOW], 23P=M1- [WHITE] — zero I2C crossing!)
-    ("JW4",  "YELLOW", "BOT", [], [(9, "K"), (9, "L.4"), (2.4, "L.4"), (2.4, "H"), (1, "H")]),
-    ("JW5",  "WHITE",  "BOT", [], [(10, "K"), (10, "K.5"), (2.8, "K.5"), (2.8, "I"), (1, "I")]),
-    ("JW6",  "YELLOW", "BOT", [], [(7, "K"), (7, "M.4"), (22.0, "M.4"), (22.0, "O"), (23, "O")]),
-    ("JW7",  "WHITE",  "BOT", [], [(8, "K"), (8, "N.4"), (22.5, "N.4"), (22.5, "P"), (23, "P")]),
+    # UART bridge XP1:3..4 <-> XP2:3..4
+    ("JW4",  "GREEN",  "BOT", [], [(5, "B"), (4.5, "B"), (4.5, "C.3"), (1.5, "C.3"), (1.5, "N"), (1, "N")]),
+    ("JW5",  "BLUE",   "BOT", [], [(5, "A"), (5, "A.4"), (1.8, "A.4"), (1.8, "O"), (1, "O")]),
 
-    # 3rd ground return from XP1:9 (08A) -> lower-left GND bus at C5- (13C) [BLACK AF-200]
-    ("JW8",  "BLACK",  "BOT", [], [(13, "C"), (11.5, "C"), (11.5, "B.5"), (8, "B.5"), (8, "A")]),
+    # Motor B -> front steering M2 (J3 top at 01H..01I) & Motor A -> rear traction M1 (J2 bottom B.Cu at 23M..23N)
+    ("JW6",  "YELLOW", "BOT", [], [(8, "K"), (8, "L.4"), (2.4, "L.4"), (2.4, "H"), (1, "H")]),
+    ("JW7",  "WHITE",  "BOT", [], [(9, "K"), (9, "K.5"), (2.8, "K.5"), (2.8, "I"), (1, "I")]),
+    ("JW8",  "YELLOW", "BOT", [], [(6, "K"), (6, "M.3"), (22.0, "M.3"), (22.0, "M"), (23, "M")]),
+    ("JW9",  "WHITE",  "BOT", [], [(7, "K"), (7, "M.7"), (22.4, "M.7"), (22.4, "N"), (23, "N")]),
 
-    # 4 PWM inputs of single MX1508 U2 (07E=IN1 DRV_IN1, 08E=IN2 DRV_IN2, 09E=IN3 STR_IN3, 10E=IN4 STR_IN4) [YELLOW AF-200]
-    ("JW9",  "YELLOW", "BOT", [], [(6, "A"), (5.5, "A"), (5.5, "C.3"), (10, "C.3"), (10, "E")]),
-    ("JW10", "YELLOW", "BOT", [], [(6, "B"), (6, "D.2"), (9, "D.2"), (9, "E")]),
-    ("JW11", "YELLOW", "BOT", [], [(8, "E"), (7.5, "E"), (7.5, "A"), (7, "A")]),
-    ("JW12", "YELLOW", "BOT", [], [(7, "B"), (7, "E")]),
+    # 3rd ground return from XP1:9 (08A) -> U4:VOUT- (12D) [BLACK AF-200]
+    ("JW10", "BLACK",  "BOT", [], [(12, "D"), (11.4, "D"), (11.4, "B.4"), (8, "B.4"), (8, "A")]),
 
-    # INA_ALERT [BLUE], I2C_SCL [BLUE], I2C_SDA [GREEN], 3V3_IO [RED] & V_SYS/VBUS [RED] on B.Cu
-    ("JW13", "BLUE",   "BOT", [], [(8, "B"), (8.5, "B"), (8.5, "E.4"), (15, "E.4"), (15, "J")]),
-    ("JW14", "BLUE",   "BOT", [], [(16, "J"), (16, "F"), (11.6, "F"), (11.6, "C.3"), (9, "C.3"), (9, "A")]),
-    ("JW15", "GREEN",  "BOT", [], [(17, "J"), (17, "G"), (11.2, "G"), (11.2, "B"), (9, "B")]),
-    ("JW16", "RED",    "BOT", [], [(19, "J"), (19, "G.6"), (10.6, "G.6"), (10.6, "A"), (10, "A")]),
-    ("JW17", "RED",    "BOT", [], [(15, "P"), (14, "P"), (14, "J")]),
-    ("JW18", "RED",    "BOT", [], [(17, "P"), (16.4, "P"), (16.4, "O"), (8, "O")]),
-    ("JW19", "RED",    "BOT", [], [(8, "M"), (8.6, "M"), (8.6, "L.4"), (2.4, "L.4"), (2.4, "C"), (3, "C")]),
-    ("JW20", "RED",    "BOT", [], [(3, "C"), (3.5, "C"), (3.5, "B.3"), (11.8, "B.3"), (11.8, "A.4"), (20, "A.4"), (20, "A")]),
-    # Rear-facing OLED U19 (21H=SDA [GREEN], 21I=SCL [BLUE]; 21J=3V3_IO bridged to 19J, 21K=GND bridged to 21L!)
-    ("JW21", "BLUE",   "BOT", [], [(16, "J"), (16, "I"), (21, "I")]),
-    ("JW22", "GREEN",  "BOT", [], [(17, "J"), (17, "H"), (21, "H")]),
+    # 4 PWM inputs of single MX1508 U2 (06E=IN1 DRV_IN1, 07E=IN2 DRV_IN2, 08E=IN3 STR_IN3, 09E=IN4 STR_IN4) [YELLOW AF-200]
+    ("JW11", "YELLOW", "BOT", [], [(6, "A"), (5.5, "A"), (5.5, "C.3"), (9, "C.3"), (9, "E")]),
+    ("JW12", "YELLOW", "BOT", [], [(6, "B"), (6, "D.2"), (8, "D.2"), (8, "E")]),
+    ("JW13", "YELLOW", "BOT", [], [(7, "E"), (7.4, "E"), (7.4, "A"), (7, "A")]),
+    ("JW14", "YELLOW", "BOT", [], [(7, "B"), (6.5, "B"), (6.5, "E"), (6, "E")]),
+
+    # INA_ALERT [BLUE], I2C_SCL [BLUE], I2C_SDA [GREEN], 3V3_IO [RED] & Rear OLED U19 (21I=SDA, 21J=SCL)
+    ("JW15", "BLUE",   "BOT", [], [(8, "B"), (8.5, "B"), (8.5, "E.4"), (15, "E.4"), (15, "J")]),
+    ("JW16", "BLUE",   "BOT", [], [(16, "J"), (16, "G"), (11.2, "G"), (11.2, "C.3"), (9, "C.3"), (9, "A")]),
+    ("JW17", "GREEN",  "BOT", [], [(17, "J"), (17, "G.5"), (11.6, "G.5"), (11.6, "B"), (9, "B")]),
+    ("JW18", "RED",    "BOT", [], [(19, "J"), (19, "H"), (10.4, "H"), (10.4, "A"), (10, "A")]),
+    ("JW19", "BLUE",   "BOT", [], [(16, "J"), (21, "J")]),
+    ("JW20", "GREEN",  "BOT", [], [(17, "J"), (17, "I"), (21, "I")]),
+
+    # +BAT sense to U1:VBS (14J), C4+ (21Q) -> U4:VIN+ (24F), and Kelvin motor branch 17P -> C1+ (08Q) -> U2:+ (03D)!
+    ("JW21", "RED",    "BOT", [], [(15, "P"), (14, "P"), (14, "J")]),
+    ("JW22", "RED",    "BOT", [], [(21, "Q"), (21, "P.4"), (22.0, "P.4"), (22.0, "F"), (24, "F")]),
+    ("JW23", "RED",    "BOT", [], [(17, "P"), (17, "O.4"), (8, "O.4"), (8, "Q")]),
+    ("JW24", "RED",    "BOT", [], [(8, "Q"), (7.4, "Q"), (7.4, "N.6"), (2.4, "N.6"), (2.4, "D"), (3, "D")]),
 ]
 
 
@@ -1197,35 +1255,37 @@ def build_floor1_perfboard_and_jumpers(
     for _, w_mm, pts in FLOOR1_SOLDER_BUSES:
         for (r1, c1), (r2, c2) in zip(pts, pts[1:]):
             ci1, ci2 = COL_LETTERS.index(c1), COL_LETTERS.index(c2)
-            dr = 0 if r1 == r2 else (1 if r2 > r1 else -1)
-            dc = 0 if ci1 == ci2 else (1 if ci2 > ci1 else -1)
-            cr, cc = r1, ci1
-            while True:
-                bus_holes.add((cr, cc))
-                if (cr, cc) == (r2, ci2):
-                    break
-                cr += dr
-                cc += dc
+            if isinstance(r1, int) and isinstance(r2, int):
+                dr = 0 if r1 == r2 else (1 if r2 > r1 else -1)
+                dc = 0 if ci1 == ci2 else (1 if ci2 > ci1 else -1)
+                cr, cc = r1, ci1
+                while True:
+                    bus_holes.add((cr, cc))
+                    if (cr, cc) == (r2, ci2):
+                        break
+                    cr += dr
+                    cc += dc
+            else:
+                if isinstance(r1, int):
+                    bus_holes.add((r1, ci1))
+                if isinstance(r2, int):
+                    bus_holes.add((r2, ci2))
             bus_segments_xy.append((w_mm, f1_rc_xy(r1, c1), f1_rc_xy(r2, c2)))
 
-    comp_hole_set = {(r, COL_LETTERS.index(c)) for r, c in occupied_component_holes}
+    comp_hole_set = {(r, COL_LETTERS.index(c)) for r, c in occupied_component_holes if isinstance(r, int)}
     # Exclude NPTH drill pads inside component courtyards so KiCad 11 DRC `npth_inside_courtyard` = 0!
     courtyard_boxes = [
         (3,  "A", 12, "B"),  # XP1 v2.0 14-pin IDC on left edge (04A..10B)
         (1,  "K", 2,  "P"),  # XP2 v2.0 4-pin right-angle socket (01L..01O)
         (1,  "G", 2,  "J"),  # J3 compact front steering motor pair (01H..01I)
-        (2,  "C", 3,  "C"),  # C1 (03C+/02C-)
-        (3,  "D", 10, "K"),  # U2 MX1508_Direct_8x8 (03D..10K)
-        (2,  "O", 8,  "Q"),  # U5 (04N..08Q) + C7 (02P..03P) + TP3 (03O)
-        (4,  "N", 8,  "Q"),  # U5
-        (7,  "M", 8,  "M"),  # C6
-        (12, "J", 20, "P"),  # U1 INA226_Direct_8plus2 (12J..19J + 15P, 17P) + TP1 (20P)
+        (2,  "C", 10, "M"),  # U2 real 21x25 mm MX1508 (03D..09K, overhang C..M)
+        (11, "B", 24, "H"),  # Single flat U4 real 17x37 mm MT3608 (12D..24F)
+        (11, "I", 20, "Q"),  # U1 real 20x20.5 mm INA226 (12J..19J + 14.5P/16.5P) + TP1 (20N)
+        (2,  "N", 11, "R"),  # Ø10x13 mm C5 (03Q..05Q) + TP2 (03N) & C1 (08Q..10Q)
         (14, "Q", 18, "R"),  # Right-edge 2-pin battery J1 (15R..17R)
-        (12, "B", 13, "C"),  # TP2 + C5
-        (14, "A", 19, "D"),  # U4 (14A..19D)
-        (20, "A", 21, "A"),  # C4 (20A..21A)
-        (21, "H", 24, "K"),  # U19 rear OLED (21H..24K)
-        (22, "O", 24, "P"),  # J2 bottom-mounted rear motor pair near right edge (23O..23P)
+        (19, "N", 24, "R"),  # Ø10x13 mm C4 (21Q..23Q) + TP1 (20N)
+        (21, "I", 24, "L"),  # Shifted U19 rear OLED (21I..24L)
+        (22, "M", 24, "N"),  # J2 bottom-mounted rear motor pair (23M..23N)
     ]
     crtyd_holes: set[Tuple[int, int]] = set()
     for r0, c0, r1, c1 in courtyard_boxes:
@@ -1270,14 +1330,14 @@ def build_floor1_perfboard_and_jumpers(
         vb_pb.add_cone_z(vx, vy, -PCB_THICK_MM, -PCB_THICK_MM - 0.20, 0.66, 0.28, solder_bus_rgb, specular=(0.82, 0.85, 0.88), shininess=0.72)
 
     # Note: In v2.0, XP2 is a clean top-mounted 4-pin right-angle socket (`Conn_Bridge_4P_Fwd` at 01L..01O).
-    # Bottom-mounted J2 (M1 rear traction motor 2P right-angle socket at 23O=M1+, 23P=M1- on B.Cu, near right edge!)
+    # Bottom-mounted J2 (M1 rear traction motor 2P right-angle socket at 23M=M1+, 23N=M1- on B.Cu!)
     # is rendered directly in exact unflipped world space here so flip_items() never mirrors/shifts its 3D housing!
-    vx_j2_o = 14.0 * P
-    vx_j2_p = 15.0 * P
-    cx_j2_v = 0.5 * (vx_j2_o + vx_j2_p)
+    vx_j2_m = 12.0 * P
+    vx_j2_n = 13.0 * P
+    cx_j2_v = 0.5 * (vx_j2_m + vx_j2_n)
     vy_j2_23 = -22.0 * P
     vb_pb.add_box(cx_j2_v, vy_j2_23 - 4.4, -PCB_THICK_MM - 2.15, 2 * P + 0.2, 8.4, 4.3, CLR_SHROUD, shininess=0.30)
-    for vx_jp in (vx_j2_o, vx_j2_p):
+    for vx_jp in (vx_j2_m, vx_j2_n):
         vb_pb.add_cone_z(vx_jp, vy_j2_23, 0.0, 0.42, 0.64, 0.24, solder_joint_rgb, specular=(0.82, 0.85, 0.88), shininess=0.72)
         vb_pb.add_polyline(
             [(vx_jp, vy_j2_23, 0.35), (vx_jp, vy_j2_23, -PCB_THICK_MM - 2.15), (vx_jp, vy_j2_23 - 8.2, -PCB_THICK_MM - 2.15)],

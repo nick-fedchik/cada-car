@@ -371,10 +371,10 @@ def f1_stage1_seg(chunk: str) -> bool:
         if not c:
             return False
         x1, y1, x2, y2 = c
-        # Star GND main spine along Col L (x = 33.02 mm) + right-edge battery GND bridge 17R..19R..21R..21L
+        # Star GND main spine along Col L (x = 33.02 mm) + right-edge battery GND bridge 17R..24R..24L
         if abs(x1 - 33.02) < 0.05 and abs(x2 - 33.02) < 0.05:
             return True
-        if min(x1, x2) >= 32.95 and min(y1, y2) >= 48.20 and max(y1, y2) <= 58.50:
+        if min(x1, x2) >= 32.95 and min(y1, y2) >= 48.20 and max(y1, y2) <= 66.20:
             return True
     return False
 
@@ -411,22 +411,22 @@ STAGES: Sequence[StageSpec] = [
     StageSpec(
         out_name="floor1-stage1.svg",
         pcb_rel="floor1-power-drives/cada-floor1-power-drives-schematic.kicad_pcb",
-        header_title="Плата № 1 — Етап 1.1: магістраль Star GND (колонка L), правий ввід батареї J1 та контрольні штирі TP1..TP3",
+        header_title="Плата № 1 — Етап 1.1: магістраль Star GND (колонка L), правий ввід батареї J1 та контрольні штирі TP1, TP2",
         right_col_letter="R",
-        keep_refs={"J1", "TP1", "TP2", "TP3"},
+        keep_refs={"J1", "TP1", "TP2"},
         keep_segment_pred=f1_stage1_seg,
         keep_via_pred=lambda _: False,
     ),
     StageSpec(
         out_name="floor1-stage2.svg",
         pcb_rel="floor1-power-drives/cada-floor1-power-drives-schematic.kicad_pcb",
-        header_title="Плата № 1 — Етап 1.2: модулі U1 (INA226), U2 (MX1508), U4/U5 (MT3608), буфери C1, C4..C7 і силові провідники (калібрування 5,00 В)",
+        header_title="Плата № 1 — Етап 1.2: U1 (INA226), U2 (MX1508), один U4 (MT3608 плазом на 4 штирях), C1/C4/C5 (Ø10×13 мм) і калібрування +5,00 В на TP2",
         right_col_letter="R",
         keep_refs={
-            "U1", "U2", "U4", "U5",
-            "C1", "C4", "C5", "C6", "C7",
-            "J1", "TP1", "TP2", "TP3",
-            "JW17", "JW18", "JW19", "JW20",
+            "U1", "U2", "U4",
+            "C1", "C4", "C5",
+            "J1", "TP1", "TP2",
+            "JW1", "JW21", "JW22", "JW23", "JW24",
         },
         keep_segment_pred=f1_stage2_seg,
         keep_via_pred=lambda _: False,
@@ -435,14 +435,14 @@ STAGES: Sequence[StageSpec] = [
     StageSpec(
         out_name="floor1-stage3.svg",
         pcb_rel="floor1-power-drives/cada-floor1-power-drives-schematic.kicad_pcb",
-        header_title="Плата № 1 — Етап 1.3: роз'єми двигунів J2 (23O..23P знизу B.Cu), J3 (зверху), XP1 (14P), XP2 (4P), кормовий U19 (OLED) і всі 22 провідники JW1..JW22",
+        header_title="Плата № 1 — Етап 1.3: роз'єми J2 (23M..23N знизу B.Cu), J3 (зверху), XP1 (14P), XP2 (4P), кормовий U19 (OLED у 21I..21L) і 24 провідники JW1..JW24",
         right_col_letter="R",
         keep_refs={
-            "U1", "U2", "U4", "U5", "U19",
-            "C1", "C4", "C5", "C6", "C7",
+            "U1", "U2", "U4", "U19",
+            "C1", "C4", "C5",
             "J1", "J2", "J3",
-            "TP1", "TP2", "TP3", "XP1", "XP2",
-            *(f"JW{k}" for k in range(1, 23)),
+            "TP1", "TP2", "XP1", "XP2",
+            *(f"JW{k}" for k in range(1, 25)),
         },
         keep_segment_pred=lambda _: True,
         keep_via_pred=lambda _: True,

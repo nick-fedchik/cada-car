@@ -1002,12 +1002,11 @@ class PerfboardBuilder:
                 vias_3d.append((to_mm(it.position.x), to_mm(it.position.y), nname))
         build_perfboard_3d_carrier(carrier_name, self.ncols, self.nrows, tracks_3d, vias_3d)
 
-    def route_solder_buses(self, solder_buses: list[tuple[str, float, list[tuple[int, str]]]]) -> None:
-        """Route straight collinear 22 AWG tinned solder buses strictly along 2.54 mm hole centers on B.Cu."""
+    def route_solder_buses(self, solder_buses: list[tuple[str, float, list[tuple[float, str]]]]) -> None:
+        """Route straight collinear 22 AWG tinned solder buses along 2.54 mm hole centers (plus INA226 0.5P shunt pads) on B.Cu."""
         fps = self.board.get_footprints()
         net_by_name = {n.name: n for n in self.board.get_nets()}
-        pad_net_at_rc: dict[tuple[int, str], object] = {}
-        comp_pad_rcs: set[tuple[int, str]] = set()
+        pad_net_at_rc: dict[tuple[float, str], object] = {}
 
         for fp in fps:
             ref = fp.reference_field.text.value
@@ -1016,12 +1015,12 @@ class PerfboardBuilder:
             for pad in fp.definition.pads:
                 px, py = to_mm(pad.position.x), to_mm(pad.position.y)
                 ci = round((px - self.col_a_x) / P)
-                ri = round((py - self.row_1_y) / P) + 1
-                if 0 <= ci < self.ncols and 1 <= ri <= self.nrows:
-                    rc_key = (ri, COL_LETTERS[ci])
-                    comp_pad_rcs.add(rc_key)
+                r_exact = round((py - self.row_1_y) / P + 1.0, 2)
+                if 0 <= ci < self.ncols and 0.5 <= r_exact <= self.nrows + 0.5:
                     if pad.net and pad.net.name:
-                        pad_net_at_rc[rc_key] = pad.net
+                        pad_net_at_rc[(r_exact, COL_LETTERS[ci])] = pad.net
+                        if abs(r_exact - round(r_exact)) < 0.02:
+                            pad_net_at_rc[(int(round(r_exact)), COL_LETTERS[ci])] = pad.net
 
         items: list = []
         for net_hint, w_mm, pts in solder_buses:
@@ -1030,6 +1029,10 @@ class PerfboardBuilder:
                 for pt in pts:
                     if pt in pad_net_at_rc:
                         net_obj = pad_net_at_rc[pt]
+                        break
+                    pt_f = (round(float(pt[0]), 2), pt[1])
+                    if pt_f in pad_net_at_rc:
+                        net_obj = pad_net_at_rc[pt_f]
                         break
             if net_obj is None:
                 raise RuntimeError(f"Could not resolve net for solder bus {net_hint!r} at {pts}")
@@ -1049,7 +1052,7 @@ class PerfboardBuilder:
 
 
 # ==============================================================================
-# Project 1: Floor 1 — Power, INA226, Dual-Channel MX1508 & Rear OLED (50x70 mm)
+# Project 1: Floor 1 — Power, Real INA226, MX1508, Stacked MT3608 & Rear OLED (50x70 mm)
 # ==============================================================================
 def gen_floor1_project(kicad: KiCad) -> None:
     proj_dir = ROOT / "floor1-power-drives"
@@ -1063,14 +1066,15 @@ def gen_floor1_project(kicad: KiCad) -> None:
         + [(1, "L"), (1, "M"), (1, "N"), (1, "O")]          # XP2 4P
         + [(1, "H"), (1, "I")]                              # J3 M2 (01H..01I)
         + [(15, "R"), (17, "R")]                            # J1 right-edge 2-pin battery terminal (DT-166-5.0-2P)
-        + [(23, "O"), (23, "P")]                            # J2 M1 rear bottom B.Cu near right edge!
-        + [(21, "H"), (21, "I"), (21, "J"), (21, "K")]      # U19 rear OLED
-        + [(20, "P")]                                       # TP1 V_SYS probe point
-        + [(r, "J") for r in range(12, 20)] + [(15, "P"), (17, "P")]  # U1 INA226_Direct_8plus2
-        + [(3, "D"), (4, "D"), (3, "C"), (2, "C")]          # U2 +/GND & C1
-        + [(r, "E") for r in range(7, 11)] + [(r, "K") for r in range(7, 11)]  # U2 IN1..4 & Motor A/B
-        + [(14, "B"), (14, "D"), (19, "B"), (19, "D"), (20, "A"), (21, "A"), (12, "C"), (13, "C"), (12, "B")]  # U4, C4, C5, TP2
-        + [(4, "O"), (4, "Q"), (8, "O"), (8, "Q"), (8, "M"), (7, "M"), (3, "P"), (2, "P"), (3, "O")]  # U5, C6, C7, TP3
+        + [(23, "M"), (23, "N")]                            # J2 M1 rear bottom B.Cu (clear of Ø10mm C4 & OLED!)
+        + [(21, "I"), (21, "J"), (21, "K"), (21, "L")]      # U19 rear OLED shifted 1 col right (21L on Star GND!)
+        + [(20, "N"), (21, "Q"), (23, "Q")]                 # TP1 (20N) & Ø10x13 mm C4 MT3608 input buffer (21Q+/23Q-)
+        + [(r, "J") for r in range(12, 20)] + [(15, "P"), (17, "P")]  # U1 INA226 (12J..19J + feedthrough holes 15P, 17P)
+        + [(3, "D"), (4, "D")]                              # U2 MX1508 fixed power pins (03D=+, 04D=-; row 05 empty!)
+        + [(r, "E") for r in range(6, 10)] + [(r, "K") for r in range(6, 10)]  # U2 IN1..4 (06E..09E) & Motor A/B (06K..09K)
+        + [(12, "D"), (12, "F"), (24, "D"), (24, "F")]      # Single flat U4 MT3608 on 4 header pins (no drilling!)
+        + [(8, "Q"), (10, "Q")]                             # Ø10x13 mm C1 MX1508 motor buffer (08Q+/10Q-)
+        + [(3, "N"), (3, "Q"), (5, "Q")]                    # TP2 (03N) & Ø10x13 mm C5 +5,00 В output filter (03Q+/05Q-)
     )
     jws = build_floor1_perfboard_and_jumpers(occupied_f1_holes)
 
@@ -1078,13 +1082,13 @@ def gen_floor1_project(kicad: KiCad) -> None:
         kicad,
         sch_path,
         paper="A4",
-        title="CaDA v2.0 - Плата 1 (Силова)",
+        title="CaDA v2.0 - Плата 1 (Силова, реальні габарити)",
     )
 
-    # Sync 3D FR4 perfboard carrier (HASL rings, 3D silkscreen A..R/01..24, 3D tinned solder buses)
+    # Sync 3D FR4 perfboard carrier
     sb.place("CadaCar:Mechanical_Sync", "H5", "FR4_Floor1", 20.32, 177.80, fp="CadaCar:Perfboard_FR4_Floor1")
 
-    # Off-board chassis components (replaceable 3S Ni-MH pack GB1 + stock SPDT switch SA1, no onboard charging!)
+    # Off-board chassis components (replaceable 3S Ni-MH pack GB1 + stock SPDT switch SA1)
     gb1 = sb.place("Device:Battery", "GB1", "3S Ni-MH", 17.78, 83.82, exclude_from_board=True)
     p_gb_2 = sb.pin(gb1, "2")
     p_gb_mid = Vector2.from_xy(p_gb_2.x, p_gb_2.y + from_mm(8.89))
@@ -1111,7 +1115,7 @@ def gen_floor1_project(kicad: KiCad) -> None:
     sb.label("+BAT", p_jbat_end, spin=SchematicLabelSpinStyle.SLSS_RIGHT)
     sb.stub_gnd(j_bat, "2", dx_mm=5.08, dy_mm=5.08)
 
-    # U1: INA226 (0x41, direct-soldered 8-pin header 12J..19J + 2 shunt pins 15P=IN+, 17P=IN- 6 cols apart!)
+    # U1: Real INA226 (20x20.5 mm, 12J..19J + 14.5P=IN+, 16.5P=IN- wired via 15P & 17P) + C4 (470 uF Ø10x13 at 21Q/23Q) + TP1 (20N)
     u1 = sb.place("CadaCar:INA226_0x41", "U1", "INA226 (0x41)", 83.82, 68.58, fp="CadaCar:INA226_Direct_8plus2")
     p_sa_on = sb.pin(sa1, "1")
     p_u1_inp = sb.pin(u1, "1")
@@ -1119,109 +1123,99 @@ def gen_floor1_project(kicad: KiCad) -> None:
     j_x = p_u1_inp.x - from_mm(7.62)
     sb.wire_chain([p_sa_on, Vector2.from_xy(j_x, p_sa_on.y), Vector2.from_xy(j_x, p_u1_inp.y), p_u1_inp])
     sb.junction(Vector2.from_xy(j_x, p_u1_inp.y))
-    jw17 = sb.place_jw("JW17", jws["JW17"][0], to_mm(j_x) + 3.81, to_mm(p_u1_vbus.y), ori=SSO.SSO_0)
-    sb.wire_chain([Vector2.from_xy(j_x, p_u1_inp.y), Vector2.from_xy(j_x, p_u1_vbus.y), sb.pin(jw17, "1")])
-    sb.wire(sb.pin(jw17, "2"), p_u1_vbus)
+    jw21 = sb.place_jw("JW21", jws["JW21"][0], to_mm(j_x) + 3.81, to_mm(p_u1_vbus.y), ori=SSO.SSO_0)
+    sb.wire_chain([Vector2.from_xy(j_x, p_u1_inp.y), Vector2.from_xy(j_x, p_u1_vbus.y), sb.pin(jw21, "1")])
+    sb.wire(sb.pin(jw21, "2"), p_u1_vbus)
     sb.label("+BAT", Vector2.from_xy(j_x - from_mm(2.54), p_sa_on.y))
 
     sb.stub_label(u1, "3", "3V3_IO", dx_mm=-7.62)
     sb.stub_gnd(u1, "4", dx_mm=-5.08, dy_mm=5.08)
     sb.stub_label(u1, "6", "I2C_SDA", dx_mm=7.62)
     sb.stub_label(u1, "7", "I2C_SCL", dx_mm=7.62)
-    sb.stub_jw_label(u1, "8", "JW13", jws["JW13"][0], "INA_ALERT", dx_mm=7.62)
+    sb.stub_jw_label(u1, "8", "JW15", jws["JW15"][0], "INA_ALERT", dx_mm=7.62)
 
     p_u1_inm = sb.pin(u1, "5")
-    vsys_x = p_u1_inm.x + from_mm(7.62)
-    p_vsys = Vector2.from_xy(vsys_x, p_u1_inm.y)
-    sb.wire(p_u1_inm, p_vsys)
-    sb.label("V_SHUNT", p_vsys, spin=SchematicLabelSpinStyle.SLSS_RIGHT)
-    jw18 = sb.place_jw("JW18", jws["JW18"][0], to_mm(vsys_x) + 3.81, to_mm(p_u1_inm.y), ori=SSO.SSO_0)
-    sb.wire(p_vsys, sb.pin(jw18, "1"))
-    p_vsys_main = Vector2.from_xy(vsys_x + from_mm(8.89), p_u1_inm.y)
-    sb.wire(sb.pin(jw18, "2"), p_vsys_main)
-    sb.junction(p_vsys_main)
-    p_vsys_flg = Vector2.from_xy(p_vsys_main.x, p_vsys_main.y - from_mm(2.54))
-    sb.wire(p_vsys_main, p_vsys_flg)
-    sb.place_power("power:PWR_FLAG", p_vsys_flg)
-    p_vsys_end = Vector2.from_xy(vsys_x + from_mm(13.97), p_u1_inm.y)
-    sb.wire(p_vsys_main, p_vsys_end)
-    sb.label("V_SYS", p_vsys_end, spin=SchematicLabelSpinStyle.SLSS_RIGHT)
-    tp1 = sb.place("Connector:TestPoint", "TP1", "V_SYS", to_mm(p_u1_inm.x) + 3.81, to_mm(p_u1_inm.y) - 6.35, fp="CadaCar:TestPoint_1P_2.54")
+    c4 = sb.place("Device:C_Polarized", "C4", "470 мкФ (Ø10×13)", 114.30, 81.28, fp="CadaCar:Cap_El_10x13_P5.08")
+    sb.stub_gnd(c4, "2", dy_mm=5.08)
+    p_c4_1 = sb.pin(c4, "1")
+    p_vsh_c4 = Vector2.from_xy(p_c4_1.x, p_u1_inm.y)
+    sb.wire(p_u1_inm, p_vsh_c4)
+    sb.wire(p_vsh_c4, p_c4_1)
+    sb.junction(p_vsh_c4)
+    sb.label("V_SHUNT", Vector2.from_xy(p_u1_inm.x + from_mm(10.16), p_u1_inm.y), spin=SchematicLabelSpinStyle.SLSS_RIGHT)
+
+    tp1 = sb.place("Connector:TestPoint", "TP1", "V_SYS", to_mm(p_u1_inm.x) + 6.35, to_mm(p_u1_inm.y) - 6.35, fp="CadaCar:TestPoint_1P_2.54")
     tp1.value_field.visible = False
     tp1.proto.ClearField("definition")
     sb.sch.update_items([tp1])
-    p_tp1 = sb.pin(tp1, "1")
-    sb.wire(p_tp1, Vector2.from_xy(p_tp1.x, p_u1_inm.y))
-    sb.junction(Vector2.from_xy(p_tp1.x, p_u1_inm.y))
+    sb.wire(sb.pin(tp1, "1"), Vector2.from_xy(sb.pin(tp1, "1").x, p_u1_inm.y))
+    sb.junction(Vector2.from_xy(sb.pin(tp1, "1").x, p_u1_inm.y))
 
-    # C1 (470 uF at 03C+/02C-) + U2 (single direct-soldered MX1508 at 03D..10K: Ch A -> J2 M1, Ch B -> J3 M2!)
-    c1 = sb.place("Device:C_Polarized", "C1", "470 мкФ", 119.38, 45.72, fp="CadaCar:Cap_El_P2.54_PlusBot")
-    sb.stub_gnd(c1, "2", dy_mm=5.08)
+    p_vsh_flg = Vector2.from_xy(p_c4_1.x, p_u1_inm.y - from_mm(3.81))
+    sb.wire(p_vsh_c4, p_vsh_flg)
+    sb.place_power("power:PWR_FLAG", p_vsh_flg)
 
-    u2 = sb.place("CadaCar:MX1508_PoC_Bench", "U2", "MX1508 (A:M1, B:M2)", 157.48, 53.34, fp="CadaCar:MX1508_Direct_8x8")
+    # Kelvin star branch #1 from C4+ (21Q): JW22 -> V_U4 (input of flat U4 MT3608 at 24F!)
+    jw22 = sb.place_jw("JW22", jws["JW22"][0], to_mm(p_c4_1.x) + 6.35, to_mm(p_u1_inm.y), ori=SSO.SSO_0, pwr_drv=True)
+    sb.wire(p_vsh_c4, sb.pin(jw22, "1"))
+    p_vu4_end = Vector2.from_xy(p_c4_1.x + from_mm(13.97), p_u1_inm.y)
+    sb.wire(sb.pin(jw22, "2"), p_vu4_end)
+    sb.label("V_U4", p_vu4_end, spin=SchematicLabelSpinStyle.SLSS_RIGHT)
+
+    # Kelvin star branch #2 from 17P (V_SHUNT) -> JW23 -> C1+ (470 uF motor buffer at 08Q/10Q) -> JW24 -> U2:+ (MX1508 at 03D..09K)
+    u2 = sb.place("CadaCar:MX1508_PoC_Bench", "U2", "MX1508 (A:M1, B:M2)", 162.56, 53.34, fp="CadaCar:MX1508_Direct_8x8")
     p_u2_vdd = sb.pin(u2, "1")
-    p_c1_p = sb.pin(c1, "1")
-    p_c1_j = Vector2.from_xy(p_c1_p.x, p_u2_vdd.y)
-    sb.wire_chain([p_c1_p, p_c1_j, p_u2_vdd])
+    c1 = sb.place("Device:C_Polarized", "C1", "470 мкФ (Ø10×13)", to_mm(p_u2_vdd.x) - 12.70, to_mm(p_u2_vdd.y) + 7.62, fp="CadaCar:Cap_El_10x13_P5.08")
+    sb.stub_gnd(c1, "2", dy_mm=5.08)
+    p_c1_1 = sb.pin(c1, "1")
+    p_c1_j = Vector2.from_xy(p_c1_1.x, p_u2_vdd.y)
+    jw24 = sb.place_jw("JW24", jws["JW24"][0], to_mm(p_u2_vdd.x) - 6.35, to_mm(p_u2_vdd.y), ori=SSO.SSO_0, pwr_drv=True)
+    jw23 = sb.place_jw("JW23", jws["JW23"][0], to_mm(p_c1_1.x) - 6.35, to_mm(p_u2_vdd.y), ori=SSO.SSO_0, pwr_drv=False)
+    p_jw23_lbl = Vector2.from_xy(p_c1_1.x - from_mm(12.70), p_u2_vdd.y)
+    sb.wire(p_jw23_lbl, sb.pin(jw23, "1"))
+    sb.wire(sb.pin(jw23, "2"), p_c1_j)
+    sb.wire(p_c1_j, p_c1_1)
+    sb.wire(p_c1_j, sb.pin(jw24, "1"))
+    sb.wire(sb.pin(jw24, "2"), p_u2_vdd)
     sb.junction(p_c1_j)
-    jw19 = sb.place_jw("JW19", jws["JW19"][0], to_mm(p_c1_p.x) - 3.81, to_mm(p_u2_vdd.y), ori=SSO.SSO_0, pwr_drv=True)
-    sb.wire(p_c1_j, sb.pin(jw19, "2"))
-    p_jw19_lbl = Vector2.from_xy(p_c1_p.x - from_mm(7.62), p_u2_vdd.y)
-    sb.wire(sb.pin(jw19, "1"), p_jw19_lbl)
-    sb.label("V_SYS", p_jw19_lbl, spin=SchematicLabelSpinStyle.SLSS_RIGHT)
+    sb.label("V_SHUNT", p_jw23_lbl, spin=SchematicLabelSpinStyle.SLSS_RIGHT)
 
-    p_c1_br_j = Vector2.from_xy(p_c1_p.x + from_mm(3.81), p_u2_vdd.y)
-    sb.junction(p_c1_br_j)
-    p_c1_br = Vector2.from_xy(p_c1_br_j.x, p_u2_vdd.y - from_mm(3.81))
-    sb.wire(p_c1_br_j, p_c1_br)
-    sb.label("V_U2", p_c1_br, spin=SchematicLabelSpinStyle.SLSS_RIGHT)
-
-    sb.stub_jw_label(u2, "2", "JW12", jws["JW12"][0], "DRV_IN1", dx_mm=-7.62)
+    sb.stub_jw_label(u2, "2", "JW14", jws["JW14"][0], "DRV_IN1", dx_mm=-7.62)
     sb.stub_label(u2, "3", "DRV_IN2", dx_mm=-7.62)
-    sb.stub_jw_label(u2, "4", "JW10", jws["JW10"][0], "STR_IN3", dx_mm=-7.62)
-    sb.stub_jw_label(u2, "5", "JW9",  jws["JW9"][0],  "STR_IN4", dx_mm=-7.62)
+    sb.stub_jw_label(u2, "4", "JW12", jws["JW12"][0], "STR_IN3", dx_mm=-7.62)
+    sb.stub_jw_label(u2, "5", "JW11", jws["JW11"][0], "STR_IN4", dx_mm=-7.62)
     sb.stub_gnd(u2, "6", dx_mm=-5.08, dy_mm=5.08)
 
-    j_m1 = sb.place("CadaCar:Conn_2Pin_L", "J2", "M1 (ZL263 B.Cu)", 198.12, 43.18, fp="CadaCar:Conn_Motor_2P_Rear_Bot")
-    jw6 = sb.place_jw("JW6", jws["JW6"][0], 181.61, to_mm(sb.pin(u2, "7").y), ori=SSO.SSO_0)
-    sb.wire(sb.pin(u2, "7"), sb.pin(jw6, "1"))
-    sb.wire_chain([sb.pin(jw6, "2"), Vector2.from_xy(sb.pin(j_m1, "1").x, sb.pin(u2, "7").y), sb.pin(j_m1, "1")])
-    jw7 = sb.place_jw("JW7", jws["JW7"][0], 181.61, to_mm(sb.pin(u2, "8").y), ori=SSO.SSO_0)
-    sb.wire(sb.pin(u2, "8"), sb.pin(jw7, "1"))
-    sb.wire_chain([sb.pin(jw7, "2"), Vector2.from_xy(sb.pin(j_m1, "2").x, sb.pin(u2, "8").y), sb.pin(j_m1, "2")])
+    j_m1 = sb.place("CadaCar:Conn_2Pin_L", "J2", "M1 (ZL263 B.Cu)", 200.66, 43.18, fp="CadaCar:Conn_Motor_2P_Rear_Bot")
+    jw8 = sb.place_jw("JW8", jws["JW8"][0], 185.42, to_mm(sb.pin(u2, "7").y), ori=SSO.SSO_0)
+    sb.wire(sb.pin(u2, "7"), sb.pin(jw8, "1"))
+    sb.wire_chain([sb.pin(jw8, "2"), Vector2.from_xy(sb.pin(j_m1, "1").x, sb.pin(u2, "7").y), sb.pin(j_m1, "1")])
+    jw9 = sb.place_jw("JW9", jws["JW9"][0], 185.42, to_mm(sb.pin(u2, "8").y), ori=SSO.SSO_0)
+    sb.wire(sb.pin(u2, "8"), sb.pin(jw9, "1"))
+    sb.wire_chain([sb.pin(jw9, "2"), Vector2.from_xy(sb.pin(j_m1, "2").x, sb.pin(u2, "8").y), sb.pin(j_m1, "2")])
 
-    j_m2 = sb.place("CadaCar:Conn_2Pin_L", "J3", "M2 (ZL263/211)", 198.12, 63.50, fp="CadaCar:Conn_Motor_2P_Fwd")
-    jw4 = sb.place_jw("JW4", jws["JW4"][0], 181.61, to_mm(sb.pin(u2, "9").y), ori=SSO.SSO_0)
-    sb.wire(sb.pin(u2, "9"), sb.pin(jw4, "1"))
-    sb.wire_chain([sb.pin(jw4, "2"), Vector2.from_xy(sb.pin(j_m2, "1").x, sb.pin(u2, "9").y), sb.pin(j_m2, "1")])
-    jw5 = sb.place_jw("JW5", jws["JW5"][0], 181.61, to_mm(sb.pin(u2, "10").y), ori=SSO.SSO_0)
-    sb.wire(sb.pin(u2, "10"), sb.pin(jw5, "1"))
-    sb.wire_chain([sb.pin(jw5, "2"), Vector2.from_xy(sb.pin(j_m2, "2").x, sb.pin(u2, "10").y), sb.pin(j_m2, "2")])
+    j_m2 = sb.place("CadaCar:Conn_2Pin_L", "J3", "M2 (ZL263/211)", 200.66, 63.50, fp="CadaCar:Conn_Motor_2P_Fwd")
+    jw6 = sb.place_jw("JW6", jws["JW6"][0], 185.42, to_mm(sb.pin(u2, "9").y), ori=SSO.SSO_0)
+    sb.wire(sb.pin(u2, "9"), sb.pin(jw6, "1"))
+    sb.wire_chain([sb.pin(jw6, "2"), Vector2.from_xy(sb.pin(j_m2, "1").x, sb.pin(u2, "9").y), sb.pin(j_m2, "1")])
+    jw7 = sb.place_jw("JW7", jws["JW7"][0], 185.42, to_mm(sb.pin(u2, "10").y), ori=SSO.SSO_0)
+    sb.wire(sb.pin(u2, "10"), sb.pin(jw7, "1"))
+    sb.wire_chain([sb.pin(jw7, "2"), Vector2.from_xy(sb.pin(j_m2, "2").x, sb.pin(u2, "10").y), sb.pin(j_m2, "2")])
 
-    # U4 (MT3608 #1 +5V_LOGIC at 14A..19D) + C4 (20A/21A), C5 (12C/13C) + TP2 (12B)
-    u4 = sb.place("CadaCar:MT3608_Boost", "U4", "MT3608 #1 (5,00 В)", 157.48, 101.60, fp="CadaCar:MT3608_6x4")
-    c4 = sb.place("Device:C_Polarized", "C4", "470 мкФ", 124.46, 106.68, fp="CadaCar:Cap_El_P2.54_PlusTop")
-    c5 = sb.place("Device:C_Polarized", "C5", "470 мкФ", 185.42, 109.22, fp="CadaCar:Cap_El_P2.54_PlusTop")
-    p_u4_in = sb.pin(u4, "1")
-    p_c4_1 = sb.pin(c4, "1")
-    p_c4_j = Vector2.from_xy(p_c4_1.x, p_u4_in.y)
-    sb.wire(p_c4_j, p_u4_in)
-    sb.wire(p_c4_j, p_c4_1)
-    sb.junction(p_c4_j)
-    sb.label("V_U4", p_c4_j, spin=SchematicLabelSpinStyle.SLSS_RIGHT)
-    jw20 = sb.place_jw("JW20", jws["JW20"][0], to_mm(p_c4_1.x) - 3.81, to_mm(p_u4_in.y), ori=SSO.SSO_0, pwr_drv=True)
-    sb.wire(p_c4_j, sb.pin(jw20, "2"))
-    p_jw20_lbl = Vector2.from_xy(p_c4_1.x - from_mm(7.62), p_u4_in.y)
-    sb.wire(sb.pin(jw20, "1"), p_jw20_lbl)
-    sb.label("V_U2", p_jw20_lbl, spin=SchematicLabelSpinStyle.SLSS_RIGHT)
-    sb.stub_gnd(c4, "2", dy_mm=6.35)
+    # Single flat MT3608 U4 (12D..24F on 4 header pins, no drilling!) + C5 (470 uF Ø10x13 at 03Q/05Q) + TP2 (03N)
+    # Feeds both +5V_LOGIC (XP1:14) and +5V_CAM (XP2:2, decoupled locally on Front F1 by 470 uF)!
+    u4 = sb.place("CadaCar:MT3608_Boost", "U4", "MT3608 (5,00 В: логіка + камера)", 152.40, 121.92, fp="CadaCar:MT3608_3x13")
+    c5 = sb.place("Device:C_Polarized", "C5", "470 мкФ (Ø10×13)", 193.04, 129.54, fp="CadaCar:Cap_El_10x13_P5.08")
+    sb.stub_label(u4, "1", "V_U4", dx_mm=-7.62)
     sb.stub_gnd(u4, "2", dx_mm=-5.08, dy_mm=5.08)
     sb.stub_gnd(u4, "4", dx_mm=5.08, dy_mm=5.08)
     p_u4_out = sb.pin(u4, "3")
+    jw1 = sb.place_jw("JW1", jws["JW1"][0], to_mm(p_u4_out.x) + 6.35, to_mm(p_u4_out.y), ori=SSO.SSO_180, pwr_drv=False)
+    sb.wire(p_u4_out, sb.pin(jw1, "2"))
     p_c5_1 = sb.pin(c5, "1")
     p_c5_j = Vector2.from_xy(p_c5_1.x, p_u4_out.y)
     p_u4_end = Vector2.from_xy(p_c5_1.x + from_mm(12.70), p_u4_out.y)
-    sb.wire(p_u4_out, p_u4_end)
+    sb.wire(sb.pin(jw1, "1"), p_u4_end)
     sb.wire(p_c5_j, p_c5_1)
     sb.junction(p_c5_j)
     sb.label("+5V_LOGIC", p_u4_end, spin=SchematicLabelSpinStyle.SLSS_RIGHT)
@@ -1232,37 +1226,6 @@ def gen_floor1_project(kicad: KiCad) -> None:
     sb.wire(sb.pin(tp2, "1"), Vector2.from_xy(sb.pin(tp2, "1").x, p_u4_out.y))
     sb.junction(Vector2.from_xy(sb.pin(tp2, "1").x, p_u4_out.y))
     sb.stub_gnd(c5, "2", dy_mm=6.35)
-
-    # U5 (MT3608 #2 +5V_CAM at 04N..08Q) + C6 (08M/07M), C7 (03P/02P) + TP3 (03O)
-    u5 = sb.place("CadaCar:MT3608_Boost", "U5", "MT3608 #2 (5,00 В)", 167.64, 139.70, fp="CadaCar:MT3608_5x4")
-    c6 = sb.place("Device:C_Polarized", "C6", "470 мкФ", 132.08, 144.78, fp="CadaCar:Cap_El_P2.54_PlusBot")
-    c7 = sb.place("Device:C_Polarized", "C7", "470 мкФ", 195.58, 144.78, fp="CadaCar:Cap_El_P2.54_PlusBot")
-    p_u5_in = sb.pin(u5, "1")
-    p_c6_1 = sb.pin(c6, "1")
-    p_c6_j = Vector2.from_xy(p_c6_1.x, p_u5_in.y)
-    p_u5_in_lbl = Vector2.from_xy(p_c6_1.x - from_mm(7.62), p_u5_in.y)
-    sb.wire(p_u5_in_lbl, p_u5_in)
-    sb.wire(p_c6_j, p_c6_1)
-    sb.junction(p_c6_j)
-    sb.label("V_SYS", p_u5_in_lbl, spin=SchematicLabelSpinStyle.SLSS_RIGHT)
-    sb.stub_gnd(c6, "2", dy_mm=8.89)
-    sb.stub_gnd(u5, "2", dx_mm=-5.08, dy_mm=5.08)
-    sb.stub_gnd(u5, "4", dx_mm=5.08, dy_mm=5.08)
-    p_u5_out = sb.pin(u5, "3")
-    p_c7_1 = sb.pin(c7, "1")
-    p_c7_j = Vector2.from_xy(p_c7_1.x, p_u5_out.y)
-    p_u5_end = Vector2.from_xy(p_c7_1.x + from_mm(12.70), p_u5_out.y)
-    sb.wire(p_u5_out, p_u5_end)
-    sb.wire(p_c7_j, p_c7_1)
-    sb.junction(p_c7_j)
-    sb.label("+5V_CAM", p_u5_end, spin=SchematicLabelSpinStyle.SLSS_RIGHT)
-    tp3 = sb.place("Connector:TestPoint", "TP3", "+5V_CAM", to_mm(p_c7_1.x) + 6.35, to_mm(p_u5_out.y) - 6.35, fp="CadaCar:TestPoint_1P_2.54")
-    tp3.value_field.visible = False
-    tp3.proto.ClearField("definition")
-    sb.sch.update_items([tp3])
-    sb.wire(sb.pin(tp3, "1"), Vector2.from_xy(sb.pin(tp3, "1").x, p_u5_out.y))
-    sb.junction(Vector2.from_xy(sb.pin(tp3, "1").x, p_u5_out.y))
-    sb.stub_gnd(c7, "2", dy_mm=8.89)
 
     # Clean standalone 3V3_IO rail PWR_FLAG tie in open upper-right margin
     p_3v3_flg = Vector2.from_xy_mm(228.60, 20.32)
@@ -1284,28 +1247,29 @@ def gen_floor1_project(kicad: KiCad) -> None:
     sb.place_power("power:GND", p_xp1_gnd)
     for pnum, net in [
         ("3", "FRONT_RX"), ("4", "FRONT_TX"), ("5", "STR_IN4"), ("6", "STR_IN3"),
-        ("8", "DRV_IN1"), ("10", "INA_ALERT"), ("14", "+5V_LOGIC"),
+        ("8", "DRV_IN1"), ("10", "INA_ALERT"),
     ]:
         sb.stub_label(xp1, pnum, net, dx_mm=-15.24)
-    sb.stub_jw_label(xp1, "7",  "JW11", jws["JW11"][0], "DRV_IN2",   dx_mm=-15.24)
-    sb.stub_jw_power(xp1, "9",  "JW8",  jws["JW8"][0],  "power:GND", dx_mm=-15.24)
-    sb.stub_jw_label(xp1, "11", "JW14", jws["JW14"][0], "I2C_SCL",   dx_mm=-15.24)
-    sb.stub_jw_label(xp1, "12", "JW15", jws["JW15"][0], "I2C_SDA",   dx_mm=-15.24)
-    sb.stub_jw_label(xp1, "13", "JW16", jws["JW16"][0], "3V3_IO",    dx_mm=-15.24)
+    sb.stub_jw_label(xp1, "7",  "JW13", jws["JW13"][0], "DRV_IN2",   dx_mm=-15.24)
+    sb.stub_jw_power(xp1, "9",  "JW10", jws["JW10"][0], "power:GND", dx_mm=-15.24)
+    sb.stub_jw_label(xp1, "11", "JW16", jws["JW16"][0], "I2C_SCL",   dx_mm=-15.24)
+    sb.stub_jw_label(xp1, "12", "JW17", jws["JW17"][0], "I2C_SDA",   dx_mm=-15.24)
+    sb.stub_jw_label(xp1, "13", "JW18", jws["JW18"][0], "3V3_IO",    dx_mm=-15.24)
+    sb.stub_jw_label(xp1, "14", "JW3",  jws["JW3"][0],  "+5V_LOGIC", dx_mm=-15.24)
 
-    # XP2 v2.0 (4-pin right-angle bridge socket 01L..01O on top F.Cu, facing forward):
+    # XP2 v2.0 (4-pin right-angle bridge socket 01L..01O on top F.Cu, facing forward, fed from shared +5V_LOGIC rail):
     xp2 = sb.place("CadaCar:Conn_Bridge_4P_L", "XP2", "ZL263-4SG / XH-4P", 271.78, 119.38, fp="CadaCar:Conn_Bridge_4P_Fwd")
     sb.stub_gnd(xp2, "1", dx_mm=-20.32, dy_mm=2.54)
-    sb.stub_jw_label(xp2, "2", "JW1", jws["JW1"][0], "+5V_CAM", dx_mm=-15.24)
-    sb.stub_jw_label(xp2, "3", "JW2", jws["JW2"][0], "FRONT_TX", dx_mm=-15.24)
-    sb.stub_jw_label(xp2, "4", "JW3", jws["JW3"][0], "FRONT_RX", dx_mm=-15.24)
+    sb.stub_jw_label(xp2, "2", "JW2", jws["JW2"][0], "+5V_LOGIC", dx_mm=-15.24)
+    sb.stub_jw_label(xp2, "3", "JW4", jws["JW4"][0], "FRONT_TX",  dx_mm=-15.24)
+    sb.stub_jw_label(xp2, "4", "JW5", jws["JW5"][0], "FRONT_RX",  dx_mm=-15.24)
 
-    # U19: Vertical Rear-Facing 0.96" OLED SSD1306 (0x3C) via ZL263-4SG at 21H(SDA)..21K(GND)!
+    # U19: Vertical Rear-Facing 0.96" OLED SSD1306 (0x3C) shifted 1 col right to 21I(SDA)..21L(GND)!
     u19 = sb.place("CadaCar:OLED_SSD1306_4P", "U19", 'OLED 0,96" (0x3C)', 271.78, 160.02, fp="CadaCar:OLED_096_Rear_ZL263_4P")
     sb.stub_gnd(u19, "1", dx_mm=-5.08, dy_mm=5.08)
     sb.stub_label(u19, "2", "3V3_IO", dx_mm=-15.24)
-    sb.stub_jw_label(u19, "3", "JW21", jws["JW21"][0], "I2C_SCL", dx_mm=-15.24)
-    sb.stub_jw_label(u19, "4", "JW22", jws["JW22"][0], "I2C_SDA", dx_mm=-15.24)
+    sb.stub_jw_label(u19, "3", "JW19", jws["JW19"][0], "I2C_SCL", dx_mm=-15.24)
+    sb.stub_jw_label(u19, "4", "JW20", jws["JW20"][0], "I2C_SDA", dx_mm=-15.24)
 
     # 4 corner M2.5 mounting holes
     sb.add_mounting_holes(27.94, 177.80, 4)
@@ -1319,27 +1283,23 @@ def gen_floor1_project(kicad: KiCad) -> None:
         "XP2": (1,  "L", 0.0, False),     # Front-edge 4P right-angle socket 01L..01O, mouth forward -Y!
         "J3":  (1,  "H", 0.0, False),     # Front-edge 2P steering motor pair 01H..01I, mouth forward -Y!
         "J1":  (15, "R", 0.0, False),     # Right-edge 2-pin battery DT-166-5.0-2P: 15R(+BAT), 17R(GND)
-        "J2":  (23, "O", 0.0, True),      # Bottom-mounted (B.Cu!) rear 2P traction motor pair near right edge: 23O(M1+), 23P(M1-)!
-        "U19": (21, "H", 0.0, False),     # Vertical rear-facing OLED 21H(SDA)..21K(GND), centered over D..O
-        "TP1": (20, "P", 0.0, False),     # V_SYS probe point right below U1:IN- (17P)
-        "U1":  (12, "J", 0.0, False),     # Direct-soldered INA226 (12J..19J + 15P=IN+, 17P=IN-)
-        "C1":  (3,  "C", 0.0, False),     # 03C(+)/02C(-)
-        "U2":  (3,  "D", 0.0, False),     # Direct-soldered single MX1508 (03D..10K: Ch A->M1, Ch B->M2)
-        "U4":  (14, "A", 0.0, False),     # MT3608 #1 +5V_LOGIC (14A..19D)
-        "C4":  (20, "A", 0.0, False),     # 20A(+)/21A(-)
-        "C5":  (12, "C", 0.0, False),     # 12C(+)/13C(-)
-        "TP2": (12, "B", 0.0, False),     # +5V_LOGIC probe point
-        "U5":  (4,  "N", 0.0, False),     # MT3608 #2 +5V_CAM (04N..08Q)
-        "C6":  (8,  "M", 0.0, False),     # 08M(+)/07M(-)
-        "C7":  (3,  "P", 0.0, False),     # 03P(+)/02P(-)
-        "TP3": (3,  "O", 0.0, False),     # +5V_CAM probe point
+        "J2":  (23, "M", 0.0, True),      # Bottom-mounted (B.Cu!) rear 2P traction motor pair: 23M(M1+), 23N(M1-)!
+        "U19": (21, "I", 0.0, False),     # Vertical rear-facing OLED shifted 1 col right: 21I(SDA)..21L(GND)
+        "TP1": (20, "N", 0.0, False),     # V_SYS probe point at 20N (clear outside Ø10mm C4!)
+        "U1":  (12, "J", 0.0, False),     # Real 20x20.5 mm INA226 (12J..19J + 14.5P=IN+, 16.5P=IN-)
+        "C4":  (21, "Q", 0.0, False),     # Hitano 470 uF Ø10x13 mm MT3608 input buffer at 21Q(+)/23Q(-) (center 22Q)
+        "U2":  (3,  "D", 0.0, False),     # Real 21x25 mm MX1508 (03D=+, 04D=-, [05 empty], 06E..09E=IN1..4, 06K..09K=MOTOR)
+        "U4":  (12, "D", 0.0, False),     # Single flat 17x37 mm MT3608 on 4 pins (12D=VOUT-, 12F=VOUT+, 24D=VIN-, 24F=VIN+)
+        "C1":  (8,  "Q", 0.0, False),     # Hitano 470 uF Ø10x13 mm MX1508 motor buffer at 08Q(+)/10Q(-) (center 09Q)
+        "C5":  (3,  "Q", 0.0, False),     # Hitano 470 uF Ø10x13 mm +5,00 В output filter at 03Q(+)/05Q(-) (center 04Q)
+        "TP2": (3,  "N", 0.0, False),     # +5,00 В probe point at 03N (clear outside Ø10mm C5!)
     }
     for jw_ref, (_, (jr, jc)) in jws.items():
         placements[jw_ref] = (jr, jc, 0.0, False)
 
     pb.place_footprints(placements, hide_silk_refs=True)
 
-    # Hide baked-in default footprint References on Floor 1 and place 18 verified zero-overlap callouts
+    # Hide baked-in default footprint References on Floor 1 and place clean zero-overlap callouts
     f1_fps = pb.board.get_footprints()
     for fp in f1_fps:
         fp.reference_field.visible = False
@@ -1352,21 +1312,17 @@ def gen_floor1_project(kicad: KiCad) -> None:
         ("XP1", (7.00, -1.55),  (7.00, -1.55),  1.00),
         ("XP2", (-1.45, 12.50), (-1.45, 12.50), 1.00),
         ("J3",  (-1.45, 7.50),  (-1.45, 7.50),  0.92),
-        ("U2",  (6.50,  6.50),  (6.50,  6.50),  1.00),
-        ("U5",  (6.00,  14.50), (6.00,  14.50), 1.00),
-        ("U1",  (15.50, 12.50), (15.50, 12.50), 1.00),
-        ("U4",  (16.50, 1.50),  (16.50, 1.50),  1.00),
-        ("U19", (25.35, 8.50),  (25.35, 8.50),  0.92),
+        ("U2",  (6.00,  6.50),  (6.00,  6.50),  1.00),
+        ("U4",  (18.00, 4.00),  (18.00, 4.00),  1.00),
+        ("U1",  (15.50, 12.20), (15.50, 12.20), 1.00),
+        ("U19", (25.35, 9.50),  (25.35, 9.50),  0.92),
         ("J1",  (16.00, 18.35), (16.00, 18.35), 0.90),
-        ("J2",  (25.35, 14.50), (25.35, 14.50), 0.90),
-        ("TP3", (1.95,  14.00), (1.95,  14.00), 0.82),
-        ("C7",  (2.50,  16.25), (2.50,  16.25), 0.82),
-        ("C6",  (7.50,  11.15), (7.50,  11.15), 0.82),
-        ("C1",  (0.95,  2.00),  (0.95,  2.00),  0.82),
-        ("TP2", (12.20, -0.92), (12.20, -0.92), 0.82),
-        ("C5",  (12.50, 3.35),  (12.50, 3.35),  0.82),
-        ("C4",  (20.50, -0.92), (20.50, -0.92), 0.82),
-        ("TP1", (20.15, 16.05), (20.15, 16.05), 0.82),
+        ("J2",  (25.35, 12.50), (25.35, 12.50), 0.90),
+        ("TP2", (3.00,  12.10), (3.00,  12.10), 0.82),
+        ("C5",  (4.00,  16.00), (4.00,  16.00), 0.85),
+        ("C1",  (9.00,  16.00), (9.00,  16.00), 0.85),
+        ("TP1", (20.00, 12.10), (20.00, 12.10), 0.82),
+        ("C4",  (22.00, 16.00), (22.00, 16.00), 0.85),
     ]
     lbl_items = []
     for cref, (tr, tc), (br, bc), fsz in f1_callouts:
@@ -1669,8 +1625,8 @@ def gen_front_f1_project(kicad: KiCad) -> None:
     ])
     sb.stub_label(r10, "2", "CAM_TX0", dx_mm=7.62)
 
-    # C1 (470 uF Low-ESR buffer right next to ESP32-CAM 5V/GND at 15N+/14N-) + JP2 (BOOT jumper IO0 <-> GND)
-    cf1 = sb.place("Device:C_Polarized", "C1", "470 мкФ", 50.80, 116.84, fp="CadaCar:Cap_El_P2.54_PlusBot")
+    # C1 (470 uF Ø10x13 Low-ESR buffer at 16M+/18M-) + JP2 (BOOT jumper IO0 <-> GND)
+    cf1 = sb.place("Device:C_Polarized", "C1", "470 мкФ (Ø10×13)", 50.80, 116.84, fp="CadaCar:Cap_El_10x13_P5.08")
     p_c1_5v = sb.stub_label(cf1, "1", "+5V_CAM", dy_mm=-5.08)
     sb.place_power("power:PWR_FLAG", p_c1_5v)
     sb.stub_gnd(cf1, "2", dy_mm=5.08)
@@ -1753,7 +1709,7 @@ def gen_front_f1_project(kicad: KiCad) -> None:
             "H5":  (1,  "A", 0.0, False),
             "XP2": (20, "G", 0.0, False),     # Top F.Cu 4-pin right-angle socket 20G..20J, mouth rear (+Y)
             "U16": (8,  "C", 0.0, False),     # Fixed AI-Thinker ESP32-CAM 08C..15C & 08L..15L (lens forward -Y, antenna rear +Y)
-            "C1":  (15, "N", 0.0, False),     # 470 uF Low-ESR cap 15N(+)/14N(-) right next to 15L(5V)/14L(GND)
+            "C1":  (17, "M", 0.0, False),     # Real Hitano 470 uF Ø10x13 mm Low-ESR cap 17M(+)/19M(-) (center 18M)
             "JP2": (13, "A", 0.0, False),     # Firmware flash jumper JP_BOOT 13A(IO0)..14A(GND)
             "C2":  (16, "A", 0.0, False),     # 100 nF +3V3 decoupling 16A..17A right next to 15C(3V3)
             "R9":  (18, "C", 0.0, False),     # 330 Ohm FRONT_TX -> U0R 18C..19C

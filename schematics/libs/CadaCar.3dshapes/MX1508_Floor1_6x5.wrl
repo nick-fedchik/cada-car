@@ -83,15 +83,3 @@ Transform { translation 5.080 -6.350 9.200 children [
   Shape { appearance Appearance { material Material { diffuseColor 0.740 0.150 0.160 specularColor 0.240 0.240 0.240 ambientIntensity 0.260 shininess 0.380 } }
     geometry Box { size 12.760 15.100 1.400 } }
 ] }
-Transform { translation 5.080 -3.750 10.400 children [
-  Shape { appearance Appearance { material Material { diffuseColor 0.140 0.150 0.180 specularColor 0.240 0.240 0.240 ambientIntensity 0.260 shininess 0.300 } }
-    geometry Box { size 6.200 4.000 1.100 } }
-] }
-Transform { translation 5.080 -9.150 10.400 children [
-  Shape { appearance Appearance { material Material { diffuseColor 0.140 0.150 0.180 specularColor 0.240 0.240 0.240 ambientIntensity 0.260 shininess 0.300 } }
-    geometry Box { size 6.200 4.000 1.100 } }
-] }
-Transform { translation 1.280 -6.350 10.300 children [
-  Shape { appearance Appearance { material Material { diffuseColor 0.780 0.600 0.320 specularColor 0.240 0.240 0.240 ambientIntensity 0.260 shininess 0.350 } }
-    geometry Box { size 1.600 2.400 0.900 } }
-] }

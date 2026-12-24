@@ -693,6 +693,10 @@ def write_footprint(
                 f'  (pad "" np_thru_hole circle (at {px:.3f} {py:.3f}) (size {drill:.3f} {drill:.3f}) '
                 f'(drill {drill:.3f}) (layers "*.Cu" "*.Mask"))'
             )
+        elif shape == "smd":
+            lines.append(
+                f'  (pad "{pnum}" smd circle (at {px:.3f} {py:.3f}) (size {sz:.3f} {sz:.3f}) (layers "F.Cu" "F.Mask"))'
+            )
         else:
             lines.append(
                 f'  (pad "{pnum}" thru_hole {shape} (at {px:.3f} {py:.3f}) (size {sz:.3f} {sz:.3f}) '
@@ -1061,49 +1065,55 @@ def build_footprint_library() -> None:
         height_mm=12.5, gap_mm=8.5, color=(0.42, 0.16, 0.72, 1.0),
         descr="INA226 module on ZL262 socket (Floor 1 compact 6x4 zone 12N..17Q)",
     )
-    # Direct-soldered INA226 (CJMCU-226 with blue screw terminal desoldered & replaced by 2 pins 6 cols = 15.24 mm right of 1x8 header!)
-    # Origin at 10K: left 1x8 row 10K..17K = [IN+(mech), IN-(mech), VBS(2), ALE(8), SCL(7), SDA(6), GND(4), VS(3)]; right shunt pins 13Q=1(IN+), 15Q=5(IN-)!
+    # Real measured INA226 module (20.0 x 20.5 mm blue PCB, 1x8 header + 2 large Ø1.9mm shunt holes 15.24 mm = 6*P right,
+    # shifted by half-pitch 1.27 mm = 0.5*P along the row: IN+ at 2.5*P, IN- at 4.5*P; corner M2.5/M3 holes at 0.5*P & 6.5*P).
+    # Origin at 12J: 12J..19J = [IN+(hdr), IN-(hdr), VBS(2), ALE(8), SCL(7), SDA(6), GND(4), VS(3)];
+    # Shunt pads sit at exact off-grid coordinates 14.5P = (6*P, 2.5*P) [IN+] & 16.5P = (6*P, 4.5*P) [IN-], wired via 15P & 17P!
     write_footprint(
         "INA226_Direct_8plus2", "U",
-        (-1.2, -1.2, 6 * P + 1.2, 7 * P + 1.2),
+        (-2.5, -1.35, 6 * P + 2.26, 7 * P + 1.35),
         [
-            ("",  0.0,   0 * P, "circle", 1.6, 0.95),  # 10K: IN+ header pin (internal to 13Q)
-            ("",  0.0,   1 * P, "circle", 1.6, 0.95),  # 11K: IN- header pin (internal to 15Q)
-            ("2", 0.0,   2 * P, "circle", 1.6, 0.95),  # 12K: VBS (VBUS)
-            ("8", 0.0,   3 * P, "circle", 1.6, 0.95),  # 13K: ALE (INA_ALERT)
-            ("7", 0.0,   4 * P, "circle", 1.6, 0.95),  # 14K: SCL
-            ("6", 0.0,   5 * P, "circle", 1.6, 0.95),  # 15K: SDA
-            ("4", 0.0,   6 * P, "circle", 1.6, 0.95),  # 16K: GND
-            ("3", 0.0,   7 * P, "rect",   1.6, 0.95),  # 17K: VS / VCC (+3V3)
-            ("1", 6 * P, 3 * P, "rect",   1.7, 1.00),  # 13Q: heavy shunt IN+ (+BAT)
-            ("5", 6 * P, 5 * P, "circle", 1.7, 1.00),  # 15Q: heavy shunt IN- (V_SYS)
+            ("",  0.0,   0 * P,   "circle", 1.6, 0.95),  # 12J: IN+ header pin
+            ("",  0.0,   1 * P,   "circle", 1.6, 0.95),  # 13J: IN- header pin
+            ("2", 0.0,   2 * P,   "circle", 1.6, 0.95),  # 14J: VBS (VBUS)
+            ("8", 0.0,   3 * P,   "circle", 1.6, 0.95),  # 15J: ALE (INA_ALERT)
+            ("7", 0.0,   4 * P,   "circle", 1.6, 0.95),  # 16J: SCL
+            ("6", 0.0,   5 * P,   "circle", 1.6, 0.95),  # 17J: SDA
+            ("4", 0.0,   6 * P,   "circle", 1.6, 0.95),  # 18J: GND
+            ("3", 0.0,   7 * P,   "rect",   1.6, 0.95),  # 19J: VS / VCC (+3V3)
+            ("1", 6 * P, 2.5 * P, "rect",   2.1, 1.30),  # 14.5P: real shunt hole IN+ (+BAT, 1.27 mm half-grid offset)
+            ("5", 6 * P, 4.5 * P, "circle", 2.1, 1.30),  # 16.5P: real shunt hole IN- (V_SHUNT, 1.27 mm half-grid offset)
         ],
-        height_mm=5.2, gap_mm=2.5, color=(0.42, 0.16, 0.72, 1.0),
-        crtyd_rect=(-1.0, -1.0, 6 * P + 1.0, 7 * P + 1.0),
-        descr="Direct-soldered INA226 module (8-pin header 10K..17K + 2 shunt pins 13Q=IN+, 15Q=IN- 6 cols apart, R100 facing up)",
+        height_mm=5.2, gap_mm=2.5, color=(0.12, 0.36, 0.72, 1.0),
+        fab_extra=[
+            f'(fp_circle (center {6 * P:.2f} {0.5 * P:.2f}) (end {6 * P + 1.5:.2f} {0.5 * P:.2f}) (stroke (width 0.14) (type dash)) (fill none) (layer "F.Fab"))',
+            f'(fp_circle (center {6 * P:.2f} {6.5 * P:.2f}) (end {6 * P + 1.5:.2f} {6.5 * P:.2f}) (stroke (width 0.14) (type dash)) (fill none) (layer "F.Fab"))',
+        ],
+        crtyd_rect=(-1.0, -1.0, 6 * P + 1.15, 7 * P + 1.0),
+        descr="Real INA226 20x20.5 mm module (1x8 header 12J..19J + real 1.27mm-offset shunt holes at 14.5P=IN+, 16.5P=IN-)",
     )
 
     # 10. MX1508 motor driver modules
-    # Direct-soldered single real MX1508 module (25x20 mm, chips facing UP, pins soldered DOWN into 03D..10K!)
-    # Matches symbol MX1508_PoC_Bench: 1=+(03D), 6=-(04D), 2..5=IN1..IN4(07E..10E), 7..8=Motor A(07K..08K), 9..10=Motor B(09K..10K)!
+    # Real measured MX1508 module (24.8 x 21.0 mm red PCB, chips & 2x 100uF SMD cans facing UP, 10 pins soldered DOWN):
+    # Origin at 03D (+ = VDD): 03D=+(1), 04D=-(6), [row 05 empty!], 06E..09E=IN1..IN4(2..5), 06K..09K=Motor A/B(7..10) (15.24 mm between E & K)!
     write_footprint(
         "MX1508_Direct_8x8", "U",
-        (-1.4, -1.5, 7 * P + 1.4, 7 * P + 1.5),
+        (-2.4, -1.8, 7 * P + 4.95, 6 * P + 1.8),
         [
             ("1",  0 * P, 0 * P, "rect",   1.65, 0.95),  # 03D: + (VDD = V_SYS)
-            ("6",  0 * P, 1 * P, "circle", 1.65, 0.95),  # 04D: - (GND)
-            ("2",  1 * P, 4 * P, "circle", 1.65, 0.95),  # 07E: IN1 (DRV_IN1)
-            ("3",  1 * P, 5 * P, "circle", 1.65, 0.95),  # 08E: IN2 (DRV_IN2)
-            ("4",  1 * P, 6 * P, "circle", 1.65, 0.95),  # 09E: IN3 (STR_IN3)
-            ("5",  1 * P, 7 * P, "circle", 1.65, 0.95),  # 10E: IN4 (STR_IN4)
-            ("7",  7 * P, 4 * P, "rect",   1.65, 0.95),  # 07K: MOTOR_A1 (M1+)
-            ("8",  7 * P, 5 * P, "circle", 1.65, 0.95),  # 08K: MOTOR_A2 (M1-)
-            ("9",  7 * P, 6 * P, "circle", 1.65, 0.95),  # 09K: MOTOR_B1 (MR)
-            ("10", 7 * P, 7 * P, "circle", 1.65, 0.95),  # 10K: MOTOR_B2 (ML)
+            ("6",  0 * P, 1 * P, "circle", 1.65, 0.95),  # 04D: - (GND) — 1 empty hole before 06E (IN1)!
+            ("2",  1 * P, 3 * P, "circle", 1.65, 0.95),  # 06E: IN1 (DRV_IN1)
+            ("3",  1 * P, 4 * P, "circle", 1.65, 0.95),  # 07E: IN2 (DRV_IN2)
+            ("4",  1 * P, 5 * P, "circle", 1.65, 0.95),  # 08E: IN3 (STR_IN3)
+            ("5",  1 * P, 6 * P, "circle", 1.65, 0.95),  # 09E: IN4 (STR_IN4)
+            ("7",  7 * P, 3 * P, "rect",   1.65, 0.95),  # 06K: MOTOR_A1 (M1+)
+            ("8",  7 * P, 4 * P, "circle", 1.65, 0.95),  # 07K: MOTOR_A2 (M1-)
+            ("9",  7 * P, 5 * P, "circle", 1.65, 0.95),  # 08K: MOTOR_B1 (MR)
+            ("10", 7 * P, 6 * P, "circle", 1.65, 0.95),  # 09K: MOTOR_B2 (ML)
         ],
-        height_mm=5.0, gap_mm=2.5, color=(0.82, 0.30, 0.08, 1.0),
-        crtyd_rect=(-1.0, -1.0, 7 * P + 1.0, 7 * P + 1.0),
-        descr="Direct-soldered MX1508 dual H-bridge module (chips UP, pins DOWN, 03D..10K: A->M1, B->M2)",
+        height_mm=7.8, gap_mm=2.5, color=(0.82, 0.16, 0.16, 1.0),
+        crtyd_rect=(-2.5, -1.85, 7 * P + 5.0, 6 * P + 1.85),
+        descr="Real 21x25 mm MX1508 dual H-bridge module (chips UP, pins DOWN, 03D=+, 04D=-, [05 empty], 06E..09E=IN1..4, 06K..09K=MOTOR)",
     )
     write_footprint(
         "MX1508_Floor1_6x6", "U",
@@ -1155,33 +1165,34 @@ def build_footprint_library() -> None:
         descr="MX1508 2-channel module (Solder) on ZL262 sockets (M1: 03G..10O)",
     )
 
-    # 11. MT3608 Boost DC-DC converters (4 corner pins: 3=VOUT+ top-left, 4=VOUT- top-right, 1=VIN+ bot-left, 2=VIN- bot-right)
-    # 5x4 (Floor 1 U5 04A..08D), 6x4 (Floor 1 U4 16A..21D), 6x5 (M1 U4 16A..21E & U5 03A..08E)
-    for fname, nx, ny, p_dx, p_dy, col_rgb in [
-        ("MT3608_5x4", 4, 5, 3, 4, (0.12, 0.32, 0.78, 1.0)),
-        ("MT3608_6x4", 4, 6, 3, 5, (0.10, 0.28, 0.72, 1.0)),
-        ("MT3608_6x5", 5, 6, 3, 5, (0.10, 0.36, 0.78, 1.0)),
-    ]:
-        # Origin at top-left hole of module envelope (e.g. 16A): pins at (1*P, 0) / ((1+p_dx)*P? Keep within envelope!)
-        # For 6x4 (A..D = 0..3): VOUT+ at (1*P, 0)=B, VOUT- at (3*P, 0)=D, VIN+ at (1*P, 5*P)=B, VIN- at (3*P, 5*P)=D
-        # For 6x5 (A..E = 0..4): VOUT+ at (1*P, 0)=B, VOUT- at (4*P, 0)=E, VIN+ at (1*P, 5*P)=B, VIN- at (4*P, 5*P)=E
-        xr = (nx - 1) * P
-        yb = (ny - 1) * P
-        write_footprint(
-            fname, "U",
-            (-1.0, -1.0, xr + 1.0, yb + 1.0),
-            [
-                ("3", 1 * P, 0.0, "rect", 1.7, 1.0),
-                ("4", xr, 0.0, "circle", 1.7, 1.0),
-                ("1", 1 * P, yb, "circle", 1.7, 1.0),
-                ("2", xr, yb, "circle", 1.7, 1.0),
-            ],
-            height_mm=8.8, gap_mm=2.5, color=col_rgb,
-            crtyd_rect=(-1.0, -1.0, xr + 1.0, yb + 1.0),
-            descr=f"MT3608 DC-DC Boost module ({ny}x{nx} perfboard holes)",
-        )
+    # 11. Single flat MT3608 Boost DC-DC converter (17.0 x 36.8 mm PCB, 3x13 perfboard holes = 5.08 x 30.48 mm):
+    # TRUE top-view polarity when VIN is at bottom (+Y):
+    #   Top-left (0, 0)      = Pin 4: VOUT- (GND)
+    #   Top-right (2*P, 0)   = Pin 3: VOUT+ (+5,00 В)
+    #   Bot-left (0, 12*P)   = Pin 2: VIN- (GND)
+    #   Bot-right (2*P, 12*P)= Pin 1: VIN+ (V_U4)
+    # ZERO drilling of MT3608 plated barrels! U4 sits flat on 4 standard header pins in 12D, 12F, 24D, 24F!
+    write_footprint(
+        "MT3608_3x13", "U",
+        (-5.96, -3.16, 2 * P + 5.96, 12 * P + 3.16),
+        [
+            ("4", 0 * P, 0 * P,  "circle", 1.75, 1.00),  # 12D: VOUT- (GND)
+            ("3", 2 * P, 0 * P,  "rect",   1.75, 1.00),  # 12F: VOUT+ (+5,00 В regulated output)
+            ("2", 0 * P, 12 * P, "circle", 1.75, 1.00),  # 24D: VIN-  (GND)
+            ("1", 2 * P, 12 * P, "circle", 1.75, 1.00),  # 24F: VIN+  (V_U4 buffered input from C4+)
+        ],
+        height_mm=8.4, gap_mm=1.8, color=(0.10, 0.32, 0.74, 1.0),
+        fab_extra=[
+            '(fp_text user "VOUT-" (at -3.0 0.0 0) (layer "F.Fab") (effects (font (size 0.75 0.75) (thickness 0.13))))',
+            f'(fp_text user "VOUT+" (at {2 * P + 3.0:.2f} 0.0 0) (layer "F.Fab") (effects (font (size 0.75 0.75) (thickness 0.13))))',
+            f'(fp_text user "VIN-" (at -3.0 {12 * P:.2f} 0) (layer "F.Fab") (effects (font (size 0.75 0.75) (thickness 0.13))))',
+            f'(fp_text user "VIN+" (at {2 * P + 3.0:.2f} {12 * P:.2f} 0) (layer "F.Fab") (effects (font (size 0.75 0.75) (thickness 0.13))))',
+        ],
+        crtyd_rect=(-1.0, -0.9, 2 * P + 0.9, 12 * P + 0.9),
+        descr="Real 17x37 mm MT3608 DC-DC Boost module — flat on 4 header pins at 12D/12F/24D/24F (no hole drilling)",
+    )
 
-    # 12. ESP32 30-pin transverse socket (13C..13Q top row L15..L1, 23C..23Q bottom row R15..R1, pitch 2.54 mm, spacing 25.4 mm)
+    # 12. ESP32 30-pin transverse socket (caliper: 51.0 x 28.5 mm PCB, 53.3 mm with 2.3 mm USB-C overhang, 25.4 mm row spacing)
     # Origin at 13C (L15 = VIN). Active pins match SHR v2.0 ESP32_30Pin_Host; unused socket holes get ""!
     active_esp32 = {
         "L15", "L14", "L13", "L11", "L10", "L9", "L8", "L7", "L6", "L4",
@@ -1191,26 +1202,24 @@ def build_footprint_library() -> None:
     for idx in range(15):
         l_num = f"L{15 - idx}"
         r_num = f"R{15 - idx}"
-        # Both L14 and R14 are GND; map R14 to unnumbered mechanical hole (or connect externally? L14 is the electrical GND pin)
         esp_pads.append((l_num if l_num in active_esp32 else "", idx * P, 0.0, "rect" if idx == 0 else "circle", 1.6, 0.95))
         esp_pads.append((r_num if r_num in active_esp32 else "", idx * P, 10 * P, "circle", 1.6, 0.95))
-    # Real physical PCB footprint of 30-pin ESP32-DOWD-V3 is ~52 x 29 mm (14*2.54 = 35.56 mm pin span,
-    # ~7.5 mm USB-C overhang left over cols A..B, ~8.9 mm PCB antenna overhang right past col R, ±1.8 mm Y margin).
+    # Exact caliper geometry (esp32_devkit30.py): FIRST_PIN=9.3 mm -> left PCB edge at -9.30 mm, right edge at +41.70 mm (51.0 mm),
+    # USB-C overhangs 2.3 mm left to -11.60 mm (53.3 mm total), width 28.5 mm -> y = [-1.55 .. +26.95 mm]!
     write_footprint(
         "ESP32_30Pin_Transverse", "U",
-        (-7.5, -1.8, 14 * P + 8.9, 10 * P + 1.8),
+        (-9.30, -1.55, 41.70, 26.95),
         esp_pads,
         height_mm=13.5, gap_mm=8.5, color=(0.14, 0.16, 0.20, 1.0),
         fab_extra=[
-            '(fp_rect (start -7.5 7.7) (end -1.0 17.7) (stroke (width 0.16) (type solid)) (fill none) (layer "F.Fab"))',
-            '(fp_text user "USB" (at -4.2 12.7 90) (layer "F.Fab") (effects (font (size 0.95 0.95) (thickness 0.15))))',
-            '(fp_rect (start 37.5 1.8) (end 42.8 23.6) (stroke (width 0.16) (type dash)) (fill none) (layer "F.Fab"))',
-            '(fp_text user "ANT" (at 40.1 12.7 90) (layer "F.Fab") (effects (font (size 0.90 0.90) (thickness 0.15))))',
+            '(fp_rect (start -11.60 8.2) (end -5.57 17.2) (stroke (width 0.16) (type solid)) (fill none) (layer "F.Fab"))',
+            '(fp_text user "USB" (at -8.6 12.7 90) (layer "F.Fab") (effects (font (size 0.90 0.90) (thickness 0.15))))',
+            '(fp_rect (start 35.8 3.7) (end 41.4 21.7) (stroke (width 0.16) (type dash)) (fill none) (layer "F.Fab"))',
+            '(fp_text user "ANT" (at 38.6 12.7 90) (layer "F.Fab") (effects (font (size 0.90 0.90) (thickness 0.15))))',
         ],
         ref_pos=(17.78, 12.7),
-        # Physical sockets on PCB surface occupy 13C..23Q; full 52x29 mm PCB hovers 8.5 mm above on ZL262 headers
         crtyd_rect=(-1.0, -1.0, 14 * P + 1.0, 10 * P + 1.0),
-        descr="ESP32-DOWD-V3 30-pin transverse module (52x29 mm body, sockets 13C..23Q, USB-C left, antenna right)",
+        descr="ESP32 DevKit 30-pin transverse module (caliper: 51.0x28.5 mm PCB, 53.3 mm w/ USB-C, 25.4 mm row spacing)",
     )
 
     # 12b. ESP32-C3 SuperMini 16-pin transverse socket (09C..09J top row T1..T8, 15C..15J bottom row B1..B8, spacing 6*P = 15.24 mm)
@@ -1404,7 +1413,23 @@ def build_footprint_library() -> None:
     )
 
     # 16. Passive THT components on exact 2.54 mm perfboard holes!
-    # Electrolytic cap 470 uF / 100 uF / 10 uF (vertical, pin 1 (+) at bottom or top, pin 2 (-) 1 hole apart = 2.54 mm)
+    # Real Hitano ESX471M16B 470 uF 16V Low-ESR radial electrolytic capacitor: Ø10.0 x 13.0 mm body, 5.08 mm (2-hole) pin pitch!
+    write_footprint(
+        "Cap_El_10x13_P5.08", "C",
+        (-5.0, P - 5.0, 5.0, P + 5.0),
+        [("1", 0.0, 0.0, "rect", 1.65, 0.90), ("2", 0.0, 2 * P, "circle", 1.65, 0.90)],
+        height_mm=13.6, gap_mm=0.0, color=(0.10, 0.14, 0.24, 1.0),
+        fab_extra=[
+            f'(fp_circle (center 0.0 {P:.2f}) (end 5.0 {P:.2f}) (stroke (width 0.18) (type solid)) (fill none) (layer "F.Fab"))',
+            f'(fp_circle (center 0.0 {P:.2f}) (end 5.0 {P:.2f}) (stroke (width 0.14) (type dash)) (fill none) (layer "B.Fab"))',
+            '(fp_text user "+" (at -1.8 -0.6 0) (layer "F.Fab") (effects (font (size 0.85 0.85) (thickness 0.15))))',
+        ],
+        ref_pos=(-3.2, P),
+        ref_size=0.80,
+        crtyd_rect=(-5.05, P - 5.05, 5.05, P + 5.05),
+        descr="Hitano ESX471M16B 470 uF 16V Low-ESR radial electrolytic (Ø10.0 x 13.0 mm, 5.08 mm 2-hole pitch: pin 1 + top, pin 2 - bottom)",
+    )
+    # Smaller 100 uF / 10 uF radial electrolytic (2.54 mm pitch)
     write_footprint(
         "Cap_El_P2.54_PlusBot", "C",
         (-1.15, -3.4, 1.15, 0.9),

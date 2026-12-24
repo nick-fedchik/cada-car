@@ -817,7 +817,7 @@
       {
         "filename": "cada-floor2-esp32-sensors-schematic.kicad_sch",
         "name": "",
-        "uuid": "ae5c7466-2506-417f-94e8-36987e9c7dba"
+        "uuid": "843749b7-91c2-4f2e-937e-87eee04d5777"
       }
     ],
     "used_designators": "",
@@ -825,7 +825,7 @@
   },
   "sheets": [
     [
-      "ae5c7466-2506-417f-94e8-36987e9c7dba",
+      "843749b7-91c2-4f2e-937e-87eee04d5777",
       ""
     ]
   ],
