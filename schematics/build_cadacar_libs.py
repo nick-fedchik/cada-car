@@ -10,7 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Iterable
 
-from vrml_cadacar import SHAPES_REL, VRML_MM_SCALE, build_component_3d_models
+from vrml_cadacar import SHAPES_REL, VRML_MM_SCALE, build_component_3d_models, build_perfboard_3d_carrier
 
 ROOT = Path(__file__).resolve().parent
 LIBS_DIR = ROOT / "libs"
@@ -160,7 +160,7 @@ def build_symbol_library() -> None:
             ("6", "6: STR_IN3 (06B)", "passive", "L", 3.81),
             ("7", "7: DRV_IN2 (07A)", "passive", "L", 1.27),
             ("8", "8: DRV_IN1 (07B)", "passive", "L", -1.27),
-            ("9", "9: TAIL_STOP (08A)", "passive", "L", -3.81),
+            ("9", "9: GND (08A)", "passive", "L", -3.81),
             ("10", "10: INA_ALE (08B)", "passive", "L", -6.35),
             ("11", "11: I2C_SCL (09A)", "passive", "L", -8.89),
             ("12", "12: I2C_SDA (09B)", "passive", "L", -11.43),
@@ -277,32 +277,66 @@ def build_symbol_library() -> None:
     ))
 
     symbols.append(make_box_symbol(
-        "ESP32_30Pin_Host", "U", 48.26, 58.42,
+        "ESP32_30Pin_Host", "U", 48.26, 53.34,
         [
-            ("L15", "VIN [L15]", "power_in", "L", 25.40),
-            ("L2", "VP/GPIO36 [L2]", "input", "L", 20.32),
-            ("L3", "VN/GPIO39 [L3]", "input", "L", 15.24),
-            ("L4", "D34/INA_ALE [L4]", "input", "L", 10.16),
-            ("L5", "D35/RCWL [L5]", "input", "L", 5.08),
-            ("L6", "D32/RSV [L6]", "bidirectional", "L", 0.00),
-            ("L8", "D25/DRV1 [L8]", "output", "L", -5.08),
-            ("L9", "D26/DRV2 [L9]", "output", "L", -7.62),
-            ("L10", "D27/STR3 [L10]", "output", "L", -10.16),
-            ("L7", "D33/STR4 [L7]", "output", "L", -12.70),
-            ("L11", "D14/RSV [L11]", "output", "L", -15.24),
-            ("L13", "D13/IMU_INT [L13]", "input", "L", -20.32),
-            ("L14", "GND [L14]", "power_in", "L", -25.40),
-            ("R15", "3V3 [R15]", "power_out", "R", 25.40),
-            ("R2", "D22/SCL [R2]", "output", "R", 17.78),
-            ("R5", "D21/SDA [R5]", "bidirectional", "R", 15.24),
-            ("R7", "D18/RSV [R7]", "output", "R", 7.62),
+            ("L15", "VIN [L15]", "power_in", "L", 22.86),
+            ("L4", "D34/INA_ALE [L4]", "input", "L", 15.24),
+            ("L6", "D32/BUZZER [L6]", "output", "L", 7.62),
+            ("L8", "D25/DRV1 [L8]", "output", "L", 0.00),
+            ("L9", "D26/DRV2 [L9]", "output", "L", -2.54),
+            ("L10", "D27/STR3 [L10]", "output", "L", -5.08),
+            ("L7", "D33/STR4 [L7]", "output", "L", -7.62),
+            ("L11", "D14/TURN_RL [L11]", "output", "L", -12.70),
+            ("L13", "D13/IMU_INT [L13]", "input", "L", -17.78),
+            ("L14", "GND [L14]", "power_in", "L", -22.86),
+            ("R15", "3V3 [R15]", "power_out", "R", 22.86),
+            ("R2", "D22/SCL [R2]", "output", "R", 15.24),
+            ("R5", "D21/SDA [R5]", "bidirectional", "R", 12.70),
             ("R6", "D19/XSH_R [R6]", "output", "R", 5.08),
-            ("R8", "D5/TAIL_STOP [R8]", "output", "R", 1.27),
-            ("R11", "D4/APDS_INT [R11]", "input", "R", -2.54),
-            ("R1", "D23/RSV [R1]", "output", "R", -7.62),
-            ("R9", "D17/FRONT_TX [R9]", "output", "R", -17.78),
-            ("R10", "D16/FRONT_RX [R10]", "input", "R", -21.59),
-            ("R14", "GND [R14]", "power_in", "R", -25.40),
+            ("R8", "D5/TAIL_STOP [R8]", "output", "R", 0.00),
+            ("R7", "D18/REV_WHT [R7]", "output", "R", -2.54),
+            ("R1", "D23/TURN_RR [R1]", "output", "R", -7.62),
+            ("R9", "D17/FRONT_TX [R9]", "output", "R", -15.24),
+            ("R10", "D16/FRONT_RX [R10]", "input", "R", -17.78),
+            ("R14", "GND [R14]", "power_in", "R", -22.86),
+        ],
+    ))
+
+    symbols.append(make_box_symbol(
+        "Buzzer_Passive_2P", "BZ", 20.32, 10.16,
+        [
+            ("1", "1 (+ PWM)", "passive", "L", 2.54),
+            ("2", "2 (- GND)", "passive", "L", -2.54),
+        ],
+    ))
+
+    symbols.append(make_box_symbol(
+        "Conn_Rear_Light_5P", "J", 25.40, 17.78,
+        [
+            ("1", "1: GND", "passive", "L", 5.08),
+            ("2", "2: TAIL_STOP", "passive", "L", 2.54),
+            ("3", "3: REV_WHT", "passive", "L", 0.00),
+            ("4", "4: TURN_RL", "passive", "L", -2.54),
+            ("5", "5: TURN_RR", "passive", "L", -5.08),
+        ],
+    ))
+
+    symbols.append(make_box_symbol(
+        "ESP32_CAM_Nose", "U", 43.18, 43.18,
+        [
+            ("5V",   "5V [15L]", "power_in", "L", 17.78),
+            ("U0R",  "GPIO3/U0R [10C]", "input", "L", 7.62),
+            ("U0T",  "GPIO1/U0T [09C]", "output", "L", 2.54),
+            ("IO0",  "GPIO0/BOOT [13C]", "bidirectional", "L", -5.08),
+            ("G0",   "GND [08C]", "power_in", "L", -12.70),
+            ("G1",   "GND [12C]", "power_in", "L", -15.24),
+            ("G2",   "GND [14L]", "power_in", "L", -17.78),
+            ("3V3",  "3V3_OUT [15C]", "power_out", "R", 17.78),
+            ("IO15", "GPIO15/SCL [11L]", "output", "R", 10.16),
+            ("IO13", "GPIO13/SDA [12L]", "bidirectional", "R", 7.62),
+            ("IO14", "GPIO14/HEAD [10L]", "output", "R", -2.54),
+            ("IO12", "GPIO12/TURN_FL [13L]", "output", "R", -10.16),
+            ("IO2",  "GPIO2/TURN_FR [09L]", "output", "R", -15.24),
         ],
     ))
 
@@ -831,7 +865,18 @@ def build_footprint_library() -> None:
         ],
         height_mm=4.3, gap_mm=0.0, color=(0.14, 0.16, 0.20, 1.0),
         crtyd_rect=(-1.0, -1.0, P + 1.0, 5.2),
-        descr="2-pin 2.54 mm right-angle motor pair J2 M1 (23E=M1+, 23F=M1-, mouth rear +Y over 24E..24F)",
+        descr="2-pin 2.54 mm right-angle motor pair J2 M1 (top variant)",
+    )
+    write_footprint(
+        "Conn_Motor_2P_Rear_Bot", "J",
+        (-(P + 1.1), -1.1, 1.1, 7.6),
+        [
+            ("1", 0.0, 0.0, "rect",   1.6, 0.95),
+            ("2", -P,  0.0, "circle", 1.6, 0.95),
+        ],
+        height_mm=4.3, gap_mm=0.0, color=(0.14, 0.16, 0.20, 1.0),
+        crtyd_rect=(-(P + 1.0), -1.0, 1.0, 5.2),
+        descr="Bottom-mounted 2-pin 2.54 mm right-angle motor pair J2 M1 (flip to B.Cu at 23E -> 23E=M1+, 23F=M1-, mouth rear +Y)",
     )
     write_footprint(
         "Conn_Motor_2P_Fwd", "J",
@@ -1109,10 +1154,10 @@ def build_footprint_library() -> None:
         )
 
     # 12. ESP32 30-pin transverse socket (13C..13Q top row L15..L1, 23C..23Q bottom row R15..R1, pitch 2.54 mm, spacing 25.4 mm)
-    # Origin at 13C (L15 = VIN). Active pins match ESP32_30Pin_Host; unused socket holes get ""!
+    # Origin at 13C (L15 = VIN). Active pins match SHR v2.0 ESP32_30Pin_Host; unused socket holes get ""!
     active_esp32 = {
-        "L15", "L14", "L13", "L11", "L10", "L9", "L8", "L7", "L6", "L5", "L4", "L3", "L2",
-        "R15", "R14", "R11", "R10", "R9", "R8", "R7", "R6", "R5", "R2", "R1",
+        "L15", "L14", "L13", "L11", "L10", "L9", "L8", "L7", "L6", "L4",
+        "R15", "R14", "R10", "R9", "R8", "R7", "R6", "R5", "R2", "R1",
     }
     esp_pads = []
     for idx in range(15):
@@ -1164,20 +1209,32 @@ def build_footprint_library() -> None:
         descr="ESP32-C3 SuperMini 16-pin transverse module (22.5x18 mm body, sockets 09C..09J & 15C..15J, USB-C left)",
     )
 
-    # 13. ESP32-CAM 16-pin socket (F2: left row 08B..15B, right row 08K..15K, spacing 9*2.54 = 22.86 mm)
-    # Origin at 08B: active pins of ESP32_CAM_OV2640 are 1(5V)=15B(0, 7P), 4(GND)=14B(0, 6P), 2(U0R)=10K(9P, 2P), 3(U0T)=09K(9P, 1P)
+    # 13. AI-Thinker ESP32-CAM 16-pin socket (Unified Front F1: left row 08C..15C, right row 08L..15L, spacing 9*2.54 = 22.86 mm)
+    # Exact verified AI-Thinker pinout with camera/flash facing FORWARD (-Y, toward Row 01) and PCB antenna at REAR (+Y, rows 16..18):
+    # Left col (08C..15C):  0=G0(GND), 1=U0T(IO1), 2=U0R(IO3), 3=""(VCC), 4=G1(GND), 5=IO0(BOOT), 6=""(IO16 PSRAM), 7=3V3
+    # Right col (08L..15L): 0=""(IO4 flash), 1=IO2(TURN_FR), 2=IO14(HEAD), 3=IO15(SCL), 4=IO13(SDA), 5=IO12(TURN_FL), 6=G2(GND), 7=5V
+    left_cam_map = {0: "G0", 1: "U0T", 2: "U0R", 4: "G1", 5: "IO0", 7: "3V3"}
+    right_cam_map = {1: "IO2", 2: "IO14", 3: "IO15", 4: "IO13", 5: "IO12", 6: "G2", 7: "5V"}
     cam_pads = []
     for r_off in range(8):
-        p_l = "1" if r_off == 7 else ("4" if r_off == 6 else "")
-        p_r = "2" if r_off == 2 else ("3" if r_off == 1 else "")
-        cam_pads.append((p_l, 0.0, r_off * P, "rect" if r_off == 7 else "circle", 1.6, 0.95))
-        cam_pads.append((p_r, 9 * P, r_off * P, "circle", 1.6, 0.95))
+        p_l = left_cam_map.get(r_off, "")
+        p_r = right_cam_map.get(r_off, "")
+        cam_pads.append((p_l, 0.0, r_off * P, "circle", 1.6, 0.95))
+        cam_pads.append((p_r, 9 * P, r_off * P, "rect" if p_r == "5V" else "circle", 1.6, 0.95))
     write_footprint(
         "ESP32_CAM_Socket", "U",
-        (-1.1, -4.5 * P, 9 * P + 1.1, 9.5 * P),
+        (-2.1, -6.5, 9 * P + 2.1, 7 * P + 9.0),
         cam_pads,
-        height_mm=14.0, gap_mm=8.5, color=(0.16, 0.18, 0.22, 1.0),
-        descr="AI-Thinker ESP32-CAM 2x8 socket (08B..15K, body 03B..18L)",
+        height_mm=16.5, gap_mm=8.5, color=(0.16, 0.18, 0.22, 1.0),
+        fab_extra=[
+            f'(fp_circle (center {4.5 * P:.2f} -2.5) (end {4.5 * P + 3.6:.2f} -2.5) (stroke (width 0.18) (type solid)) (fill none) (layer "F.Fab"))',
+            f'(fp_text user "CAM" (at {4.5 * P:.2f} -2.5 0) (layer "F.Fab") (effects (font (size 0.85 0.85) (thickness 0.14))))',
+            f'(fp_rect (start 3.5 {7 * P + 1.8:.2f}) (end {9 * P - 3.5:.2f} {7 * P + 8.2:.2f}) (stroke (width 0.15) (type dash)) (fill none) (layer "F.Fab"))',
+            f'(fp_text user "ANT" (at {4.5 * P:.2f} {7 * P + 5.0:.2f} 0) (layer "F.Fab") (effects (font (size 0.85 0.85) (thickness 0.14))))',
+        ],
+        ref_pos=(4.5 * P, 3.5 * P),
+        crtyd_rect=(-1.0, -1.0, 9 * P + 1.0, 7 * P + 1.0),
+        descr="AI-Thinker ESP32-CAM 2x8 socket (08C..15L, fixed forward OV2640 camera, rear antenna)",
     )
 
     # 14. OLED 0.96" SSD1306 4-pin header (02C..02F: 1=GND, 2=VCC, 3=SCL, 4=SDA; display body 01A..11I)
@@ -1211,7 +1268,22 @@ def build_footprint_library() -> None:
             ("4", 4 * P, 0.0, "circle", 1.6, 0.95),
         ],
         height_mm=10.5, gap_mm=8.0, color=(0.10, 0.52, 0.25, 1.0),
-        descr="1x5 2.54 mm sensor socket (VCC-GND-SCL-SDA-XSHUT/INT)",
+        crtyd_rect=(-1.0, -1.0, 4 * P + 1.0, 1.5),
+        descr="1x5 2.54 mm VL53L0X ToF socket (VCC-GND-SCL-SDA-XSHUT)",
+    )
+    write_footprint(
+        "LSM6DS3_Socket_5P", "U",
+        (-1.2, -1.2, 4 * P + 1.2, 2 * P + 1.2),
+        [
+            ("1", 0 * P, 0.0, "rect", 1.6, 0.95),
+            ("5", 1 * P, 0.0, "circle", 1.6, 0.95),
+            ("2", 2 * P, 0.0, "circle", 1.6, 0.95),
+            ("3", 3 * P, 0.0, "circle", 1.6, 0.95),
+            ("4", 4 * P, 0.0, "circle", 1.6, 0.95),
+        ],
+        height_mm=10.5, gap_mm=8.0, color=(0.12, 0.36, 0.72, 1.0),
+        crtyd_rect=(-1.0, -1.0, 4 * P + 1.0, 1.5),
+        descr="1x5 2.54 mm LSM6DS3 IMU socket (VCC-GND-SCL-SDA-INT1)",
     )
     write_footprint(
         "Header_1x4_I2C", "U",
@@ -1223,7 +1295,39 @@ def build_footprint_library() -> None:
             ("3", 3 * P, 0.0, "circle", 1.6, 0.95),
         ],
         height_mm=10.0, gap_mm=8.0, color=(0.12, 0.42, 0.72, 1.0),
-        descr="1x4 2.54 mm I2C sensor socket (GND-VCC-SCL-SDA for I2C_Sensor_4P)",
+        crtyd_rect=(-1.0, -1.0, 3 * P + 1.0, 1.5),
+        descr="1x4 2.54 mm I2C sensor socket (GND-VCC-SCL-SDA for HW-127 compass)",
+    )
+    write_footprint(
+        "Buzzer_Piezo_12mm", "BZ",
+        (1.5 * P - 6.0, -6.0, 1.5 * P + 6.0, 6.0),
+        [
+            ("1", 0.0, 0.0, "rect", 1.6, 0.90),
+            ("2", 3 * P, 0.0, "circle", 1.6, 0.90),
+        ],
+        height_mm=8.6, gap_mm=0.0, color=(0.14, 0.15, 0.18, 1.0),
+        fab_extra=[
+            f'(fp_circle (center {1.5 * P:.2f} 0.0) (end {1.5 * P + 6.0:.2f} 0.0) (stroke (width 0.18) (type solid)) (fill none) (layer "F.Fab"))',
+            f'(fp_circle (center {1.5 * P:.2f} 0.0) (end {1.5 * P + 1.8:.2f} 0.0) (stroke (width 0.14) (type solid)) (fill none) (layer "F.Fab"))',
+        ],
+        ref_pos=(1.5 * P, -3.2),
+        crtyd_rect=(1.5 * P - 6.1, -6.1, 1.5 * P + 6.1, 6.1),
+        descr="12 mm passive piezo buzzer (1-4 kHz PWM, 7.62 mm pin pitch: pin 1 + left, pin 2 - right)",
+    )
+    write_footprint(
+        "Header_1x5_Rear_Light", "J",
+        (-1.1, -1.3, 4 * P + 1.1, 1.5),
+        [
+            ("1", 0 * P, 0.0, "rect", 1.55, 0.90),
+            ("2", 1 * P, 0.0, "circle", 1.55, 0.90),
+            ("3", 2 * P, 0.0, "circle", 1.55, 0.90),
+            ("4", 3 * P, 0.0, "circle", 1.55, 0.90),
+            ("5", 4 * P, 0.0, "circle", 1.55, 0.90),
+        ],
+        height_mm=8.5, gap_mm=0.0, color=(0.78, 0.16, 0.16, 1.0),
+        ref_pos=(2.0 * P, 2.35),
+        crtyd_rect=(-1.0, -1.0, 4 * P + 1.0, 1.0),
+        descr="5-pin 2.54 mm rear automotive light header J4 (1=GND, 2=TAIL_STOP, 3=REV_WHT, 4=TURN_RL, 5=TURN_RR)",
     )
     write_footprint(
         "Header_1x4_OLED", "U",
@@ -1344,11 +1448,29 @@ def build_footprint_library() -> None:
         descr="Schottky diode 1N5819 DO-41 (pin 2 anode left, pin 1 cathode right, 5.08 mm pitch)",
     )
     write_footprint(
+        "Cap_El_10uF_P2.54", "C",
+        (-1.10, -0.9, 1.10, 3.4),
+        [("1", 0.0, 0.0, "rect", 1.55, 0.85), ("2", 0.0, P, "circle", 1.55, 0.85)],
+        height_mm=7.4, gap_mm=0.0, color=(0.10, 0.14, 0.24, 1.0),
+        ref_pos=(-1.95, 0.5 * P),
+        ref_size=0.78,
+        descr="Compact 10 uF radial electrolytic capacitor on 2.54 mm pitch (pin 1 + top, pin 2 - bottom)",
+    )
+    write_footprint(
         "LED_5mm_P2.54", "HL",
-        (-1.4, -1.4, P + 1.4, 1.4),
+        (-1.2, -1.3, P + 1.2, 1.3),
         [("2", 0.0, 0.0, "circle", 1.6, 0.90), ("1", P, 0.0, "rect", 1.6, 0.90)],
         height_mm=8.0, gap_mm=0.0, color=(0.95, 0.92, 0.65, 1.0),
-        descr="5 mm headlight LED (pin 2 anode left, pin 1 cathode right)",
+        crtyd_rect=(-1.0, -1.0, P + 1.0, 1.0),
+        descr="5 mm white headlight LED (pin 2 anode left, pin 1 cathode right)",
+    )
+    write_footprint(
+        "LED_5mm_Amber", "HL",
+        (-1.2, -1.3, P + 1.2, 1.3),
+        [("2", 0.0, 0.0, "circle", 1.6, 0.90), ("1", P, 0.0, "rect", 1.6, 0.90)],
+        height_mm=8.0, gap_mm=0.0, color=(0.98, 0.56, 0.04, 1.0),
+        crtyd_rect=(-1.0, -1.0, P + 1.0, 1.0),
+        descr="5 mm amber turn-signal LED (pin 2 anode left, pin 1 cathode right)",
     )
     write_footprint(
         "Jumper_1x2_V", "JP",
@@ -1375,8 +1497,11 @@ def build_footprint_library() -> None:
         descr="Corner M2.5 mounting hole (2.5 mm drill + M2.5x4x3.5 brass knurled sleeve)",
     )
 
+    build_perfboard_3d_carrier("Perfboard_FR4_Floor2", 18, 24)
+    build_perfboard_3d_carrier("Perfboard_FR4_FrontF1", 14, 20)
+
     mods = sorted(PRETTY_DIR.glob("*.kicad_mod"))
-    print(f"[OK] Generated {PRETTY_DIR} ({len(mods)} footprints with Extruded 3D Bodies)")
+    print(f"[OK] Generated {PRETTY_DIR} ({len(mods)} footprints with 3D Models)")
 
 
 if __name__ == "__main__":

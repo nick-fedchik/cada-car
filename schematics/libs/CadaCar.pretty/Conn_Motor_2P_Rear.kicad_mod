@@ -3,7 +3,7 @@
   (generator "cada_kicad11_libgen")
   (generator_version "11.0")
   (layer "F.Cu")
-  (descr "2-pin 2.54 mm right-angle motor pair J2 M1 (23E=M1+, 23F=M1-, mouth rear +Y over 24E..24F)")
+  (descr "2-pin 2.54 mm right-angle motor pair J2 M1 (top variant)")
   (property "Reference" "J" (at 1.270 -2.000 0) (layer "F.Fab") (effects (font (size 0.92 0.92) (thickness 0.17))))
   (property "Value" "Conn_Motor_2P_Rear" (at 1.270 8.500 0) (layer "F.Fab") (hide yes) (effects (font (size 0.72 0.72) (thickness 0.14))))
   (fp_rect (start -1.100 -1.100) (end 3.640 7.600) (stroke (width 0.18) (type solid)) (fill none) (layer "F.Fab"))

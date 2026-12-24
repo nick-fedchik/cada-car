@@ -11,9 +11,8 @@ KICAD10_DIST ?= dist-kicad10
 PROJECTS := \
 	stock-chassis \
 	poc-bench \
-	floor2-esp32-sensors \
 	floor1-power-drives \
-	front-f2-camera \
+	floor2-esp32-sensors \
 	front-f1-sensors
 
 .PHONY: all libs generate verify stages verify-3d chassis-3d downgrade-kicad10 clean

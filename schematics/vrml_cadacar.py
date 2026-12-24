@@ -486,6 +486,11 @@ def build_component_3d_models() -> Dict[str, str]:
     reg("TestPoint_1P_2.54", vb)
 
     vb = VrmlBuilder()
+    for i in range(5):
+        _add_pls_post(vb, i * P, 0.0)
+    reg("Header_1x5_Rear_Light", vb)
+
+    vb = VrmlBuilder()
     for i in range(3):
         _add_pls_post(vb, i * P, 0.0)
     reg("Header_1x3_Rear_Light", vb)
@@ -494,6 +499,21 @@ def build_component_3d_models() -> Dict[str, str]:
     _add_pls_post(vb, 0.0, 0.0)
     _add_pls_post(vb, 0.0, -P)
     reg("Jumper_1x2_V", vb)
+
+    # Passive Piezo Buzzer BZ1 (Ø12.0 mm x 8.5 mm, 1-4 kHz audio only, pins at (0,0)=+ and (3*P, 0)=-)
+    vb = VrmlBuilder()
+    _add_solder_joint_bottom(vb, 0.0, 0.0, -2.15)
+    _add_solder_joint_bottom(vb, 3 * P, 0.0, -2.15)
+    vb.add_cylinder_z(0.0, 0.0, 0.0, 1.2, 0.30, CLR_TIN, shininess=0.7)
+    vb.add_cylinder_z(3 * P, 0.0, 0.0, 1.2, 0.30, CLR_TIN, shininess=0.7)
+    cx_bz = 1.5 * P
+    vb.add_cylinder_z(cx_bz, 0.0, 0.4, 8.6, 5.95, CLR_IC_BLACK, shininess=0.32, n_sides=28)
+    vb.add_cylinder_z(cx_bz, 0.0, 8.55, 8.70, 1.85, (0.05, 0.05, 0.06), shininess=0.10, n_sides=20)
+    vb.add_cylinder_z(cx_bz, 0.0, 8.40, 8.56, 1.55, CLR_BRASS, shininess=0.75, n_sides=20)
+    # '+' polarity mark near Pin 1
+    vb.add_box(cx_bz - 3.6, 0.0, 8.66, 1.4, 0.32, 0.10, CLR_SILK_WHITE)
+    vb.add_box(cx_bz - 3.6, 0.0, 8.66, 0.32, 1.4, 0.10, CLR_SILK_WHITE)
+    reg("Buzzer_Piezo_12mm", vb)
 
     # 4. Right-angle shrouded IDC 2x8 XP1 (03Q..10R, +X) & v2.0 2x7 XP1 on LEFT edge (04A..10B, mouth facing -X)
     vb = VrmlBuilder()
@@ -530,7 +550,17 @@ def build_component_3d_models() -> Dict[str, str]:
     reg("IDC_RA_2x7_ZL231_14KG_Left", vb)
 
     # 4a-motor. Compact 2.54 mm 2-pin right-angle motor pairs (ZL263-2SG + ZL211-2KG)
-    # Conn_Motor_2P_Rear: origin at Pin 1 (23E=M1+), Pin 2 at (P, 0) (23F=M1-), mouth facing rear (-vy over 24E..24F)
+    # Conn_Motor_2P_Rear_Bot: mounted on BOTTOM B.Cu at (23, "E") via flip_items()!
+    # Pre-flip local coords: Pad 1 at (0, 0) -> 23E (M1+); Pad 2 at (-P, 0) -> 23F (M1-) after X -> -X flip!
+    # After R_y(180 deg) flip, housing sits UNDERNEATH B.Cu (vz_world < -1.6 mm) over 24E..24F with mouth facing rear (-vy)!
+    vb = VrmlBuilder()
+    vb.add_box(-0.5 * P, -4.4, 2.15, 2 * P + 0.2, 8.4, 4.3, CLR_SHROUD, shininess=0.30)
+    for px in (0.0, -P):
+        _add_solder_joint_bottom(vb, px, 0.0, -2.1)
+        vb.add_polyline([(px, 0.0, 0.0), (px, 0.0, 2.15), (px, -8.2, 2.15)], 0.32, CLR_GOLD, shininess=0.78)
+    reg("Conn_Motor_2P_Rear_Bot", vb)
+
+    # Conn_Motor_2P_Rear (legacy top-side variant)
     vb = VrmlBuilder()
     vb.add_box(0.5 * P, -4.4, 2.15, 2 * P + 0.2, 8.4, 4.3, CLR_SHROUD, shininess=0.30)
     for px in (0.0, P):
@@ -603,6 +633,68 @@ def build_component_3d_models() -> Dict[str, str]:
         _add_solder_joint_bottom(vb, 0.0, py, -2.1)
         vb.add_polyline([(0.0, py, 0.0), (0.0, py, 2.75), (4.6, py, 2.75)], 0.32, CLR_GOLD, shininess=0.78)
     reg("Conn_Front_5P_Right", vb)
+
+    # ESP32_30Pin_Transverse (Floor 2 main controller: two 15-pin ZL262 sockets at y=0 and y=-10*P, USB-C left -X, antenna right +X)
+    vb = VrmlBuilder()
+    _add_zl262_female_socket_strip(vb, [(i * P, 0.0) for i in range(15)])
+    _add_zl262_female_socket_strip(vb, [(i * P, -10 * P) for i in range(15)])
+    cx_e32 = 7.0 * P + 0.7
+    cy_e32 = -5.0 * P
+    vb.add_box(cx_e32, cy_e32, 9.25, 51.4, 28.4, 1.5, CLR_IC_BLACK, shininess=0.36)
+    # Left USB-C port + tactile EN/BOOT buttons + CP2102/CH340 bridge
+    vb.add_box(-4.2, cy_e32, 11.4, 7.4, 9.0, 3.2, CLR_STEEL, specular=(0.80, 0.82, 0.86), shininess=0.80)
+    vb.add_box(-1.2, cy_e32 + 8.5, 10.6, 3.2, 4.2, 1.4, CLR_STEEL, shininess=0.65)
+    vb.add_box(-1.2, cy_e32 - 8.5, 10.6, 3.2, 4.2, 1.4, CLR_STEEL, shininess=0.65)
+    vb.add_box(2.5 * P, cy_e32, 10.45, 5.0, 5.0, 0.95, (0.12, 0.13, 0.15), shininess=0.30)
+    vb.add_box(2.5 * P, cy_e32 + 6.5, 10.6, 3.6, 6.5, 1.3, (0.12, 0.13, 0.15), shininess=0.30)
+    # ESP32-DOWD-V3 RF shield can + right-overhanging PCB meander antenna
+    vb.add_box(9.8 * P, cy_e32, 11.45, 16.0, 18.0, 2.9, CLR_STEEL, specular=(0.82, 0.84, 0.88), shininess=0.78)
+    vb.add_box(14 * P + 4.8, cy_e32, 10.05, 6.2, 18.0, 0.16, (0.18, 0.19, 0.22), shininess=0.25)
+    for ay in (-6.0, -3.0, 0.0, 3.0, 6.0):
+        vb.add_box(14 * P + 5.2, cy_e32 + ay, 10.16, 4.4, 0.75, 0.08, CLR_GOLD, shininess=0.78)
+    reg("ESP32_30Pin_Transverse", vb)
+
+    # ESP32_CAM_Socket (Unified Front F1: two 8-pin ZL262 sockets at (0, -i*P) and (9*P, -i*P), fixed forward OV2640 camera!)
+    vb = VrmlBuilder()
+    _add_zl262_female_socket_strip(vb, [(0.0, -i * P) for i in range(8)])
+    _add_zl262_female_socket_strip(vb, [(9 * P, -i * P) for i in range(8)])
+    cx_cam = 4.5 * P
+    cy_cam = -3.6 * P
+    # AI-Thinker 27 x 40.5 mm dark PCB sitting at z = 9.25 mm
+    vb.add_box(cx_cam, cy_cam, 9.25, 27.0, 40.5, 1.4, CLR_IC_BLACK, shininess=0.36)
+    # Underside ESP32-S RF shield between sockets + rear PCB meander antenna (-vy side, rows 16..18)
+    vb.add_box(cx_cam, -4.8 * P, 7.65, 15.8, 16.0, 2.2, CLR_STEEL, shininess=0.75)
+    for ay in (0.0, -2.2, -4.4):
+        vb.add_box(cx_cam, -7.8 * P + ay, 10.02, 14.0, 0.75, 0.08, CLR_GOLD, shininess=0.78)
+    # Top MicroSD metal cage + bright yellow SMD flash LED at front (+vy side, toward Row 01)
+    vb.add_box(cx_cam, -0.5 * P, 10.95, 15.0, 14.5, 2.0, CLR_STEEL, specular=(0.78, 0.80, 0.84), shininess=0.76)
+    vb.add_box(cx_cam + 8.2, 1.4 * P, 10.55, 3.2, 3.2, 1.2, (0.96, 0.84, 0.18), shininess=0.55)
+    # Fixed forward-facing OV2640 camera module & multi-element lens barrel looking straight ahead (+vy, clear of U14)!
+    vb.add_box(cx_cam, 0.05 * P, 14.8, 8.6, 5.2, 8.2, (0.14, 0.15, 0.18), shininess=0.30)
+    vb.add_segment((cx_cam, 0.05 * P + 2.4, 14.8), (cx_cam, 0.05 * P + 6.4, 14.8), 3.6, (0.10, 0.11, 0.13), shininess=0.45, n_sides=24)
+    vb.add_segment((cx_cam, 0.05 * P + 6.4, 14.8), (cx_cam, 0.05 * P + 6.8, 14.8), 2.4, (0.08, 0.24, 0.44), specular=(0.88, 0.92, 0.98), shininess=0.92, n_sides=24)
+    reg("ESP32_CAM_Socket", vb)
+
+    # Navigation & Laser ToF Sensor Sockets (5-pin VL53L0X, 5-pin LSM6DS3, 4-pin HW-127 Compass)
+    vb = VrmlBuilder()
+    _add_zl262_female_socket_strip(vb, [(i * P, 0.0) for i in range(5)])
+    vb.add_box(2.0 * P, -1.3, 9.2, 5 * P + 0.6, 9.2, 1.3, CLR_PCB_PURPLE, shininess=0.38)
+    vb.add_box(2.0 * P, -1.6, 10.35, 4.4, 2.4, 1.0, CLR_IC_BLACK, shininess=0.35)
+    vb.add_cylinder_z(2.0 * P - 1.1, -1.6, 10.85, 10.95, 0.55, CLR_GOLD, shininess=0.80, n_sides=14)
+    vb.add_cylinder_z(2.0 * P + 1.1, -1.6, 10.85, 10.95, 0.55, CLR_GOLD, shininess=0.80, n_sides=14)
+    reg("Header_1x5_ToF", vb)
+
+    vb = VrmlBuilder()
+    _add_zl262_female_socket_strip(vb, [(i * P, 0.0) for i in range(5)])
+    vb.add_box(2.0 * P, -1.5, 9.2, 5 * P + 0.8, 9.6, 1.3, CLR_PCB_BLUE, shininess=0.38)
+    vb.add_box(2.0 * P, -2.0, 10.30, 3.2, 3.2, 0.9, CLR_IC_BLACK, shininess=0.35)
+    reg("LSM6DS3_Socket_5P", vb)
+
+    vb = VrmlBuilder()
+    _add_zl262_female_socket_strip(vb, [(i * P, 0.0) for i in range(4)])
+    vb.add_box(1.5 * P, -1.5, 9.2, 4 * P + 0.8, 9.6, 1.3, CLR_PCB_BLUE, shininess=0.38)
+    vb.add_box(1.5 * P, -2.0, 10.30, 3.0, 3.0, 0.9, CLR_IC_BLACK, shininess=0.35)
+    reg("Header_1x4_I2C", vb)
 
     # ESP32_C3_SuperMini_Transverse (2x8 ZL262 sockets at y=0 and y=-6*P, USB-C on left -X, ceramic antenna on right +X)
     vb = VrmlBuilder()
@@ -736,18 +828,64 @@ def build_component_3d_models() -> Dict[str, str]:
     vb.add_polyline([(0.0, 0.0, 6.1), (0.0, 0.0, 7.1), (0.0, -0.5 * P, 7.35), (0.0, -P, 6.8), (0.0, -P, 0.0)], 0.27, CLR_TIN, shininess=0.72)
     reg("Res_THT_V_P2.54", vb)
 
+    # 12b. Additional THT passives & automotive 5mm LEDs for Floor 2 & Front F1 3D renders
+    # Compact 10 uF radial electrolytic capacitor (C8 on Floor 2)
+    vb = VrmlBuilder()
+    for py in (0.0, P):
+        vb.add_cylinder_z(0.0, -py, 0.0, 1.2, 0.26, CLR_TIN)
+        _add_solder_joint_bottom(vb, 0.0, -py, -2.1)
+    vb.add_cylinder_z(0.0, -0.5 * P, 1.0, 7.2, 2.45, CLR_CAP_NAVY, shininess=0.45)
+    vb.add_cylinder_z(0.0, -0.5 * P, 7.2, 7.35, 2.15, CLR_TIN, shininess=0.78)
+    vb.add_box(0.0, -0.5 * P - 1.7, 4.1, 1.1, 1.4, 6.0, CLR_SILK_WHITE, shininess=0.35)
+    reg("Cap_El_10uF_P2.54", vb)
+
+    # Multilayer ceramic 100 nF capacitor (C9 on Floor 2, C2 on Front F1)
+    vb = VrmlBuilder()
+    for py in (0.0, P):
+        vb.add_cylinder_z(0.0, -py, 0.0, 1.4, 0.25, CLR_TIN)
+        _add_solder_joint_bottom(vb, 0.0, -py, -2.1)
+    vb.add_box(0.0, -0.5 * P, 2.8, 1.9, 3.6, 3.2, (0.86, 0.64, 0.18), shininess=0.35)
+    reg("Cap_Cer_P2.54", vb)
+
+    # 2-hole vertical-grid axial resistor (Res_THT_V_P5.08: pins at (0,0) and (0, 2*P) -> vy=0..-2*P)
+    vb = VrmlBuilder()
+    z_rv = 2.4
+    vb.add_polyline([(0.0, 0.0, 0.0), (0.0, 0.0, z_rv), (0.0, -0.8, z_rv)], 0.28, CLR_TIN, shininess=0.7)
+    vb.add_polyline([(0.0, -2 * P, 0.0), (0.0, -2 * P, z_rv), (0.0, -2 * P + 0.8, z_rv)], 0.28, CLR_TIN, shininess=0.7)
+    _add_solder_joint_bottom(vb, 0.0, 0.0, -2.1)
+    _add_solder_joint_bottom(vb, 0.0, -2 * P, -2.1)
+    vb.add_segment((0.0, -0.8, z_rv), (0.0, -2 * P + 0.8, z_rv), 0.98, CLR_RES_BLUE, shininess=0.40)
+    for idx, bclr in enumerate([(0.52, 0.24, 0.08), (0.10, 0.10, 0.12), (0.84, 0.14, 0.12), (0.84, 0.68, 0.18)]):
+        by = -1.35 - idx * 0.78
+        vb.add_segment((0.0, by, z_rv), (0.0, by - 0.30, z_rv), 1.02, bclr, shininess=0.45)
+    reg("Res_THT_V_P5.08", vb)
+
+    # 5 mm forward-aimed automotive LEDs (LED_5mm_P2.54 white headlights & LED_5mm_Amber turn signals)
+    for fp_led, lens_clr in (
+        ("LED_5mm_P2.54", (0.88, 0.94, 1.00)),
+        ("LED_5mm_Amber", (0.98, 0.56, 0.04)),
+    ):
+        vb = VrmlBuilder()
+        for px in (0.0, P):
+            _add_solder_joint_bottom(vb, px, 0.0, -2.1)
+            vb.add_polyline([(px, 0.0, 0.0), (px, 0.0, 3.8), (px, 1.2, 3.8)], 0.28, CLR_TIN, shininess=0.72)
+        cx_l = 0.5 * P
+        vb.add_segment((cx_l, 1.0, 3.8), (cx_l, 1.8, 3.8), 2.85, lens_clr, specular=(0.85, 0.88, 0.92), shininess=0.82, transparency=0.18, n_sides=22)
+        vb.add_segment((cx_l, 1.8, 3.8), (cx_l, 6.2, 3.8), 2.50, lens_clr, specular=(0.85, 0.88, 0.92), shininess=0.86, transparency=0.18, n_sides=22)
+        vb.add_sphere(cx_l, 6.2, 3.8, 2.50, lens_clr, specular=(0.90, 0.92, 0.95), shininess=0.90, transparency=0.18, n_lon=20, n_lat=10)
+        reg(fp_led, vb)
+
     return mapping
 
 
 # ==============================================================================
-# 3. Floor 1 v2.0 Verified Solder Buses & 25 Pure-Bottom Hookup Wires (`JW1..JW25`)
+# 3. Floor 1 SHR v2.0 Verified Solder Buses & 24 Pure-Bottom Hookup Wires (`JW1..JW24`)
 # ==============================================================================
 FLOOR1_SOLDER_BUSES: List[Tuple[str, float, List[Tuple[int, str]]]] = [
-    # Star GND bare 22 AWG tinned backbone strictly along 2.54 mm hole centers on B.Cu (extends straight to 01L = XP2:1 GND!)
-    ("GND", 0.90, [(23, "L"), (1, "L")]),
-    # Right-edge main battery J1 (17R=GND1, 19R=GND2) & manual charge XS1 (21R=GND) + XS2 (24M=GND) -> 23L Star GND
-    ("GND", 0.85, [(17, "R"), (19, "R"), (21, "R"), (21, "Q"), (23, "Q"), (23, "M"), (23, "L")]),
-    ("GND", 0.65, [(24, "M"), (23, "M")]),
+    # Central Star GND spine strictly along 2.54 mm hole centers on B.Cu (extends straight to 01L = XP2:1 GND!)
+    ("GND", 0.90, [(21, "L"), (1, "L")]),
+    # Right-edge main battery J1 (17R=GND1, 19R=GND2) -> 21R -> 21L Star GND (no XS1, no XS2!)
+    ("GND", 0.85, [(17, "R"), (19, "R"), (21, "R"), (21, "L")]),
     # Left-edge XP1 14P (04A=GND, 04B=GND) + C1- (02C) + U2 MX1508 GND (04D) + U5 MT3608 #2 GND (04Q, 08Q) + C7- (02P) + C6- (07M)
     ("GND", 0.75, [(4, "A"), (4, "B"), (3, "B"), (2, "B"), (2, "C"), (2, "E"), (2, "L")]),
     ("GND", 0.70, [(4, "D"), (4, "E"), (2, "E")]),
@@ -760,15 +898,10 @@ FLOOR1_SOLDER_BUSES: List[Tuple[str, float, List[Tuple[int, str]]]] = [
     ("GND", 0.70, [(21, "A"), (21, "D"), (19, "D"), (14, "D"), (13, "D"), (11, "D"), (11, "L")]),
     ("GND", 0.65, [(13, "C"), (13, "D")]),
 
-    # Local collinear passive & power solder bridges on B.Cu
-    ("/TAIL_RED",       0.65, [(23, "B"), (24, "B")]),
-    ("Net-(J5-Pad1)",   0.65, [(23, "C"), (22, "C"), (22, "B")]),
-    ("/REV_WHT",        0.65, [(23, "D"), (24, "D")]),
-    ("Net-(VD1-K)",     0.75, [(22, "O"), (21, "O"), (21, "M"), (20, "M")]),
     # Main battery +BAT: J1:1 (15R) straight 2 holes into U1:IN+ shunt pin (15P)!
     ("/+BAT",           0.90, [(15, "R"), (15, "P")]),
-    # Shunt output /V_SHUNT: U1:IN- (17P) straight down col P to R1:2 (20P) and TP1 (20Q)!
-    ("/V_SHUNT",        0.85, [(17, "P"), (20, "P"), (20, "Q")]),
+    # Shunt output /V_SHUNT: U1:IN- (17P) straight down col P to TP1 (20P)!
+    ("/V_SHUNT",        0.85, [(17, "P"), (20, "P")]),
     # Upper-right V_SYS bus: C6+ (08M) <-> U5:VIN+ (08O)
     ("/V_SYS",          0.80, [(8, "M"), (8, "O")]),
     # U2 MX1508 VDD (03D) <-> C1+ (03C)
@@ -780,45 +913,42 @@ FLOOR1_SOLDER_BUSES: List[Tuple[str, float, List[Tuple[int, str]]]] = [
     ("/+5V_LOGIC",      0.80, [(14, "B"), (12, "B"), (12, "C")]),
 ]
 
-# v2.0: ZERO top jumpers, ZERO through-board jumpers! All 25 hookup wires live cleanly on B.Cu!
+# SHR v2.0: ZERO top jumpers, ZERO through-board jumpers! All 24 hookup wires JW1..JW24 live cleanly on B.Cu!
 FLOOR1_WIRE_SPECS: List[Tuple[str, str, str, List[Tuple[float, str | float]], List[Tuple[float, str | float]]]] = [
     # 4-pin front bridge XP2 (01L=GND on Star GND bus, 01M=+5V_CAM, 01N=FRONT_TX, 01O=FRONT_RX)
     ("JW1",  "RED",    "BOT", [], [(3, "O"), (3, "M"), (1, "M")]),
     ("JW2",  "GREEN",  "BOT", [], [(5, "B"), (4.5, "B"), (4.5, "C.3"), (1.5, "C.3"), (1.5, "N"), (1, "N")]),
     ("JW3",  "GREEN",  "BOT", [], [(5, "A"), (5, "A.4"), (1.8, "A.4"), (1.8, "O"), (1, "O")]),
 
-    # Motor B -> front steering motor M2 (J3 at 01H..01I) & Motor A -> rear traction motor M1 (J2 at 23E..23F)
+    # Motor B -> front steering motor M2 (J3 top at 01H..01I) & Motor A -> rear traction motor M1 (J2 bottom B.Cu at 23E..23F!)
     ("JW4",  "MOTOR",  "BOT", [], [(9, "K"), (9, "L.4"), (2.4, "L.4"), (2.4, "H"), (1, "H")]),
     ("JW5",  "MOTOR",  "BOT", [], [(10, "K"), (10, "K.5"), (2.8, "K.5"), (2.8, "I"), (1, "I")]),
-    ("JW24", "MOTOR",  "BOT", [], [(7, "K"), (7, "I.4"), (23, "I.4"), (23, "E")]),
-    ("JW25", "MOTOR",  "BOT", [], [(8, "K"), (8, "H.6"), (22.4, "H.6"), (22.4, "F"), (23, "F")]),
+    ("JW6",  "MOTOR",  "BOT", [], [(7, "K"), (7, "I.4"), (22.0, "I.4"), (22.0, "E"), (23, "E")]),
+    ("JW7",  "MOTOR",  "BOT", [], [(8, "K"), (8, "H.6"), (22.5, "H.6"), (22.5, "F"), (23, "F")]),
 
-    # Rear brake/tail control via XP1:9 (08A -> 23C)
-    ("JW6",  "PURPLE", "BOT", [], [(8, "A"), (8, "B.6"), (11.4, "B.6"), (11.4, "D.5"), (23, "D.5"), (23, "C")]),
+    # 3rd ground return from XP1:9 (08A) -> lower-left GND bus at C5- (13C)
+    ("JW8",  "BLACK",  "BOT", [], [(13, "C"), (11.5, "C"), (11.5, "B.5"), (8, "B.5"), (8, "A")]),
 
     # 4 PWM inputs of single MX1508 U2 (07E=IN1 DRV_IN1, 08E=IN2 DRV_IN2, 09E=IN3 STR_IN3, 10E=IN4 STR_IN4)
-    ("JW7",  "YELLOW", "BOT", [], [(6, "A"), (5.5, "A"), (5.5, "C.3"), (10, "C.3"), (10, "E")]),
-    ("JW8",  "YELLOW", "BOT", [], [(6, "B"), (6, "D.2"), (9, "D.2"), (9, "E")]),
-    ("JW9",  "YELLOW", "BOT", [], [(7, "B"), (7, "E")]),
-    ("JW10", "YELLOW", "BOT", [], [(8, "E"), (7.5, "E"), (7.5, "A"), (7, "A")]),
-    ("JW11", "YELLOW", "BOT", [], [(8, "E"), (8, "F.2"), (20.5, "F.2"), (20.5, "C.5"), (21.5, "C.5"), (21.5, "D"), (22, "D")]),
+    ("JW9",  "YELLOW", "BOT", [], [(6, "A"), (5.5, "A"), (5.5, "C.3"), (10, "C.3"), (10, "E")]),
+    ("JW10", "YELLOW", "BOT", [], [(6, "B"), (6, "D.2"), (9, "D.2"), (9, "E")]),
+    ("JW11", "YELLOW", "BOT", [], [(8, "E"), (7.5, "E"), (7.5, "A"), (7, "A")]),
+    ("JW12", "YELLOW", "BOT", [], [(7, "B"), (7, "E")]),
 
     # INA_ALERT, I2C (XP1 <-> U1 INA226 <-> rear-facing U19 OLED), 3V3_IO & power distribution on B.Cu
-    ("JW12", "BLUE",   "BOT", [], [(8, "B"), (8.5, "B"), (8.5, "E.4"), (15, "E.4"), (15, "J")]),
-    ("JW13", "BLUE",   "BOT", [], [(16, "J"), (16, "F"), (11.6, "F"), (11.6, "C.3"), (9, "C.3"), (9, "A")]),
-    ("JW14", "BLUE",   "BOT", [], [(17, "J"), (17, "G"), (11.2, "G"), (11.2, "B"), (9, "B")]),
-    ("JW15", "ORANGE", "BOT", [], [(19, "J"), (19, "G.6"), (10.6, "G.6"), (10.6, "A"), (10, "A")]),
-    ("JW16", "RED",    "BOT", [], [(12, "B"), (10, "B")]),
-    ("JW17", "RED",    "BOT", [], [(15, "P"), (14, "P"), (14, "J")]),
-    ("JW18", "RED",    "BOT", [], [(24, "O"), (23.4, "O"), (23.4, "N.2"), (22, "N.2"), (22, "M")]),
+    ("JW13", "BLUE",   "BOT", [], [(8, "B"), (8.5, "B"), (8.5, "E.4"), (15, "E.4"), (15, "J")]),
+    ("JW14", "BLUE",   "BOT", [], [(16, "J"), (16, "F"), (11.6, "F"), (11.6, "C.3"), (9, "C.3"), (9, "A")]),
+    ("JW15", "BLUE",   "BOT", [], [(17, "J"), (17, "G"), (11.2, "G"), (11.2, "B"), (9, "B")]),
+    ("JW16", "ORANGE", "BOT", [], [(19, "J"), (19, "G.6"), (10.6, "G.6"), (10.6, "A"), (10, "A")]),
+    ("JW17", "RED",    "BOT", [], [(12, "B"), (10, "B")]),
+    ("JW18", "RED",    "BOT", [], [(15, "P"), (14, "P"), (14, "J")]),
     ("JW19", "RED",    "BOT", [], [(17, "P"), (16.4, "P"), (16.4, "O"), (8, "O")]),
     ("JW20", "RED",    "BOT", [], [(8, "M"), (8.6, "M"), (8.6, "L.4"), (2.4, "L.4"), (2.4, "C"), (3, "C")]),
-    ("JW21", "BLACK",  "BOT", [], [(24, "C"), (24, "A"), (21, "A")]),
+    ("JW21", "RED",    "BOT", [], [(3, "C"), (3.5, "C"), (3.5, "B.3"), (11.8, "B.3"), (11.8, "A.4"), (20, "A.4"), (20, "A")]),
     # Rear-facing OLED U19 (21H=SDA, 21I=SCL, 21J=3V3_IO; 21K=GND sits on solder bus to 21L!)
     ("JW22", "ORANGE", "BOT", [], [(19, "J"), (21, "J")]),
     ("JW23", "BLUE",   "BOT", [], [(16, "J"), (16, "I"), (21, "I")]),
-    ("JW26", "BLUE",   "BOT", [], [(17, "J"), (17, "H"), (21, "H")]),
-    ("JW27", "RED",    "BOT", [], [(3, "C"), (3.5, "C"), (3.5, "B.3"), (11.8, "B.3"), (11.8, "A.4"), (20, "A.4"), (20, "A")]),
+    ("JW24", "BLUE",   "BOT", [], [(17, "J"), (17, "H"), (21, "H")]),
 ]
 
 
@@ -1093,14 +1223,13 @@ def build_floor1_perfboard_and_jumpers(
         (2,  "O", 8,  "Q"),  # U5 (04N..08Q) + C7 (02P..03P) + TP3 (03O)
         (4,  "N", 8,  "Q"),  # U5
         (7,  "M", 8,  "M"),  # C6
-        (12, "J", 19, "P"),  # U1 INA226_Direct_8plus2 (12J..19J + 15P, 17P)
-        (14, "Q", 23, "R"),  # Right-edge power cluster: J1 (15R..19R) + XS1 (21R..22R)
+        (12, "J", 20, "P"),  # U1 INA226_Direct_8plus2 (12J..19J + 15P, 17P) + TP1 (20P)
+        (14, "Q", 20, "R"),  # Right-edge main battery J1 (15R..19R)
         (12, "B", 13, "C"),  # TP2 + C5
         (14, "A", 19, "D"),  # U4 (14A..19D)
         (20, "A", 21, "A"),  # C4 (20A..21A)
         (21, "H", 24, "K"),  # U19 rear OLED (21H..24K)
-        (22, "B", 24, "F"),  # R7, J5, R8, J4, J2 (23E..23F)
-        (20, "M", 24, "Q"),  # R1 (20M..20P), TP1 (20Q), VD1 (22M..22O), XS2 (24M..24O)
+        (22, "E", 24, "F"),  # J2 bottom-mounted rear motor pair (23E..23F)
     ]
     crtyd_holes: set[Tuple[int, int]] = set()
     for r0, c0, r1, c1 in courtyard_boxes:
@@ -1351,3 +1480,113 @@ def build_floor1_perfboard_and_jumpers(
         out_jumpers[wref] = (f"CadaCar:{fp_name}", start_rc)
 
     return out_jumpers
+
+
+def build_perfboard_3d_carrier(
+    name: str,
+    ncols: int,
+    nrows: int,
+    tracks_3d: Sequence[Tuple[bool, float, float, float, float, str]] = (),
+    vias_3d: Sequence[Tuple[float, float, str]] = (),
+) -> None:
+    """Build a 3D FR4 perfboard carrier (`Perfboard_FR4_Floor2`, `Perfboard_FR4_FrontF1`) with
+    HASL tin rings, dual-sided 3D coordinate rulers, AND 3D solder buses & insulated hookup wires!
+    """
+    PRETTY_DIR.mkdir(parents=True, exist_ok=True)
+    SHAPES_DIR.mkdir(parents=True, exist_ok=True)
+    ox, oy = FLOOR1_COL_A_X, FLOOR1_ROW_1_Y
+    vb_pb = VrmlBuilder()
+
+    for ci in range(ncols):
+        for r in range(1, nrows + 1):
+            wx = round(ox + ci * P, 4)
+            wy = round(oy + (r - 1) * P, 4)
+            vx, vy = round(wx - ox, 4), -round(wy - oy, 4)
+            vb_pb.add_ring_z(vx, vy, 0.015, 0.43, 0.76, 0.025, CLR_TIN, shininess=0.72, n_sides=14)
+            vb_pb.add_cylinder_z(vx, vy, 0.005, 0.024, 0.42, (0.08, 0.10, 0.09), shininess=0.05, n_sides=12)
+            vb_pb.add_ring_z(vx, vy, -PCB_THICK_MM - 0.015, 0.43, 0.76, 0.025, CLR_TIN, shininess=0.72, n_sides=14)
+            vb_pb.add_cylinder_z(vx, vy, -PCB_THICK_MM - 0.024, -PCB_THICK_MM - 0.005, 0.42, (0.08, 0.10, 0.09), shininess=0.05, n_sides=12)
+
+    def _net_3d_style(net_name: str) -> Tuple[Tuple[float, float, float], float, float, float]:
+        nn = net_name.upper()
+        if nn == "GND":
+            return ((0.50, 0.54, 0.59), -1.70, 0.20, 0.24)
+        if any(k in nn for k in ("5V", "VIN", "+BAT", "V_SYS")):
+            return (WIRE_STYLES["RED"][0], -1.88, 0.26, 0.26)
+        if "3V3" in nn:
+            return (WIRE_STYLES["ORANGE"][0], -1.94, 0.28, 0.24)
+        if any(k in nn for k in ("DRV_", "STR_", "BUZZER", "BZ1")):
+            return (WIRE_STYLES["YELLOW"][0], -2.00, 0.30, 0.23)
+        if any(k in nn for k in ("SCL", "SDA", "INA_ALERT", "IMU_INT")):
+            return (WIRE_STYLES["BLUE"][0], -2.06, 0.32, 0.23)
+        if any(k in nn for k in ("FRONT_TX", "FRONT_RX", "CAM_RX", "CAM_TX", "CAM_BOOT", "XP2")):
+            return (WIRE_STYLES["GREEN"][0], -2.12, 0.34, 0.23)
+        return (WIRE_STYLES["PURPLE"][0], -2.18, 0.36, 0.23)
+
+    solder_tin_rgb = (0.52, 0.56, 0.61)
+    for is_top, x1, y1, x2, y2, nname in tracks_3d:
+        rgb_w, zb, zt, wrad = _net_3d_style(nname)
+        zz = zt if is_top else zb
+        p1 = (x1 - ox, -(y1 - oy), zz)
+        p2 = (x2 - ox, -(y2 - oy), zz)
+        shin = 0.70 if nname.upper() == "GND" else 0.24
+        vb_pb.add_segment(p1, p2, wrad, rgb_w, shininess=shin, cap_spheres=True, n_sides=12)
+
+    for vx_w, vy_w, nname in vias_3d:
+        rgb_w, zb, zt, wrad = _net_3d_style(nname)
+        vx, vy = vx_w - ox, -(vy_w - oy)
+        vb_pb.add_cone_z(vx, vy, 0.0, 0.30, 0.54, 0.22, solder_tin_rgb, specular=(0.80, 0.83, 0.86), shininess=0.70)
+        vb_pb.add_cone_z(vx, vy, -PCB_THICK_MM, -PCB_THICK_MM - 0.30, 0.54, 0.22, solder_tin_rgb, specular=(0.80, 0.83, 0.86), shininess=0.70)
+        vb_pb.add_segment((vx, vy, zb), (vx, vy, zt), wrad, rgb_w, shininess=0.26, cap_spheres=True, n_sides=12)
+
+    bw = 50.0 if ncols == 18 else 40.0
+    bh = 70.0 if nrows == 24 else 60.0
+    cx_w = ox + (ncols - 1) * P / 2.0
+    cy_w = oy + (nrows - 1) * P / 2.0
+    ruler_bar_clr = (0.91, 0.90, 0.86)
+    ruler_ink_clr = (0.16, 0.20, 0.26)
+    z_bar = -0.80
+
+    y_top_w = (cy_w - bh / 2.0) - 8.5
+    y_bot_w = (cy_w + bh / 2.0) + 7.5
+    for y_w in (y_top_w, y_bot_w):
+        vy_b = -(y_w - oy)
+        vb_pb.add_box(cx_w - ox, vy_b, z_bar, bw - 2.0, 3.0, 0.30, ruler_bar_clr, shininess=0.15)
+        for ci in range(ncols):
+            ch = COL_LETTERS[ci]
+            vx_c = ci * P
+            draw_vrml_label(vb_pb, ch, vx_c, vy_b, z_bar + 0.18, char_h=1.20, clr=ruler_ink_clr, mirror_x=False)
+            draw_vrml_label(vb_pb, ch, vx_c, vy_b, z_bar - 0.18, char_h=1.20, clr=ruler_ink_clr, mirror_x=True)
+
+    x_left_w = (cx_w - bw / 2.0) - (9.5 if ncols == 18 else 6.0)
+    x_right_w = (cx_w + bw / 2.0) + (11.5 if ncols == 18 else 6.0)
+    for x_w in (x_left_w, x_right_w):
+        vx_b = x_w - ox
+        vb_pb.add_box(vx_b, -(cy_w - oy), z_bar, 4.2, bh - 6.5, 0.30, ruler_bar_clr, shininess=0.15)
+        for r in range(1, nrows + 1):
+            vy_r = -((r - 1) * P)
+            lbl = f"{r:02d}"
+            draw_vrml_label(vb_pb, lbl, vx_b, vy_r, z_bar + 0.18, char_h=1.02, clr=ruler_ink_clr, mirror_x=False)
+            draw_vrml_label(vb_pb, lbl, vx_b, vy_r, z_bar - 0.18, char_h=1.02, clr=ruler_ink_clr, mirror_x=True)
+
+    pb_wrl = f"{name}.wrl"
+    vb_pb.save(SHAPES_DIR / pb_wrl)
+    pb_mod = "\n".join([
+        f'(footprint "{name}"',
+        '  (version 20241229)',
+        '  (generator "cada_kicad11_libgen")',
+        '  (generator_version "11.0")',
+        '  (layer "F.Cu")',
+        f'  (descr "{bw:.0f}x{bh:.0f} mm {ncols}x{nrows} FR4 perfboard 3D HASL & coordinate ruler carrier")',
+        '  (attr board_only exclude_from_pos_files exclude_from_bom)',
+        '  (property "Reference" "H**" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 0.8 0.8) (thickness 0.12))))',
+        f'  (property "Value" "{name}" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 0.8 0.8) (thickness 0.12))))',
+        f'  (model "{SHAPES_REL}/{pb_wrl}"',
+        '    (offset (xyz 0 0 0))',
+        f'    (scale (xyz {VRML_MM_SCALE} {VRML_MM_SCALE} {VRML_MM_SCALE}))',
+        '    (rotate (xyz 0 0 0))',
+        '  )',
+        ')',
+    ]) + "\n"
+    (PRETTY_DIR / f"{name}.kicad_mod").write_text(pb_mod, encoding="utf-8")
+

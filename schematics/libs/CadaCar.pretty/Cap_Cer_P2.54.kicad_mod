@@ -12,11 +12,9 @@
   (fp_rect (start -1.050 -0.850) (end 1.050 3.390) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd"))
   (pad "1" thru_hole circle (at 0.000 0.000) (size 1.500 1.500) (drill 0.850) (layers "*.Cu" "*.Mask"))
   (pad "2" thru_hole circle (at 0.000 2.540) (size 1.500 1.500) (drill 0.850) (layers "*.Cu" "*.Mask"))
-  (model
-    (type extruded)
-    (overall_height 5.00)
-    (body_pcb_gap 0.00)
-    (layer "F.Fab")
-    (color 0.820 0.620 0.180 1.000)
+  (model "${KIPRJMOD}/../libs/CadaCar.3dshapes/Cap_Cer_P2.54.wrl"
+    (offset (xyz 0 0 0))
+    (scale (xyz 0.3937008 0.3937008 0.3937008))
+    (rotate (xyz 0 0 0))
   )
 )
