@@ -37,7 +37,7 @@
 Дозвіл на автономні заїзди в житловій кімнаті (закриття віхи **M4** у [`../aspice-development-guide.md`](../aspice-development-guide.md)) видається після виконання всіх п'яти пунктів:
 
 - [x] Усі автоматичні тести ядра й клієнта (`ctest` 3/3) та Android unit-тести мають статус **PASS**.
-- [x] Усі 6 проєктів KiCad 11 проходять `make -C schematics verify` із **0 ERC / 0 DRC / 0 unrouted / 0 parity / 0 off-grid vias**.
+- [x] Усі 5 проєктів KiCad 11 проходять `make -C schematics verify` із **0 ERC / 0 DRC / 0 unrouted / 0 parity / 0 off-grid vias**.
 - [ ] Пройдено передпусковий чеклист мультиметром ([`../pre-power-multimeter-checklist.md`](../pre-power-multimeter-checklist.md)) та поплатні тести `BT-F1-01..05` і `BT-F2-01..05`.
 - [ ] Логічним аналізатором **Pico / Pico 2 + LogicTracer** зафіксовано `INA_ALERT → ШІМ = 0` за ≤ 10 мс та 0 % перекриття входів `MX1508` (`IT-03`, `IT-04`).
 - [ ] Успішно пройдено всі п'ять ходових приймальних тестів **`TC-01..TC-05`**.

@@ -8,9 +8,23 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 DEFAULT_CLI = "/home/mfedchyk/.local/bin/kicad11-cli"
+
+
+SHEET_PANEL_LAYERS = {"Dwgs.User", "Cmts.User", "Eco1.User", "Eco2.User", *(f"User.{n}" for n in range(5, 10))}
+
+
+def strip_sheet_panel(pcb_text: str) -> str:
+    """Drop the A4 sheet's mirrored bottom-view drawing, which would inflate `--fit-page-to-board`."""
+
+    def keep_or_drop(match: re.Match[str]) -> str:
+        layer = re.search(r'\(layer "([^"]+)"', match.group(0))
+        return "" if layer and layer.group(1) in SHEET_PANEL_LAYERS else match.group(0)
+
+    return re.sub(r"^\t\(gr_\w+.*?^\t\)\n", keep_or_drop, pcb_text, flags=re.M | re.S)
 
 
 def normalize_svg_for_web(
@@ -269,6 +283,10 @@ def main() -> None:
         if not run_step(drc_cmd, "PCB DRC", report_path=drc_rpt):
             failures.append("PCB DRC")
 
+        plot_dir = tempfile.TemporaryDirectory(dir=out_dir)
+        plot_pcb = Path(plot_dir.name) / pcb.name
+        plot_pcb.write_text(strip_sheet_panel(pcb.read_text(encoding="utf-8")), encoding="utf-8")
+
         top_svg = out_dir / f"{stem}-top.svg"
         if not run_step(
             [
@@ -287,7 +305,7 @@ def main() -> None:
                 "F.Cu,User.1,F.SilkS,F.Fab,Edge.Cuts,User.3",
                 "-o",
                 str(top_svg),
-                str(pcb),
+                str(plot_pcb),
             ],
             "PCB Top SVG",
         ):
@@ -314,15 +332,15 @@ def main() -> None:
                 "B.Cu,User.2,B.SilkS,B.Fab,Edge.Cuts,User.4",
                 "-o",
                 str(bot_svg),
-                str(pcb),
+                str(plot_pcb),
             ],
             "PCB Bottom Mirrored SVG",
         ):
             failures.append("PCB Bottom Mirrored SVG")
         else:
             normalize_svg_for_web(bot_svg, target_width_px=1000, pad_mm=10.5)
+        plot_dir.cleanup()
         if not args.skip_3d:
-            import tempfile
             # High-quality 3D raytraced isometric renders (full-frame zoom=0.68 on 2200x1900 so
             # Orthographic isometric 3D raytraced renders (zero perspective parallax so U19 OLED
             # and tall modules align 1:1 with outer A..R / 01..24 coordinate rulers!)

@@ -10,7 +10,7 @@
 
 * **Об'єкт оцінки:** CaDA Rover (проєкт `cada-car`, гілка `main`).
 * **Цільовий етап:** перехід між віхою **M2** (верифікація проєкту ПЗ і плат) та **M3** (фізична збірка плат, Фаза 2).
-* **Охоплення:** HARA, FSC/TSC, FMEA/FTA, DFAR, SW-SEooC (`core/cada_fsm.c`), 6 проєктів KiCad 11, хост-тести `ctest`.
+* **Охоплення:** HARA, FSC/TSC, FMEA/FTA, DFAR, SW-SEooC (`core/cada_fsm.c`), 5 проєктів KiCad 11, хост-тести `ctest`.
 * **Рівень незалежності оцінки:** I1 (tailored для ASIL A: автоматизовані перевірки KiCad/ctest + незалежне рев'ю артефактів).
 
 ---
@@ -25,9 +25,9 @@
 | 2 | Повнота Item Definition, HARA та цілей безпеки SG-01..04 | `docs/safety/01-item-definition-and-hara.md` | **PASS** | Покрито рух, перевантаження струмом, перенапругу MT3608 і втрату зв'язку |
 | 3 | Узгодженість FSC/TSC і розподіл на HW/SW | `docs/safety/02-functional-and-technical-safety-concept.md` | **PASS** | Усі SG мають трасування до FSR/TSR і числових FTTI |
 | 4 | Виконання аналізів безпеки (FMEA, FTA, DFAR) | `03-safety-analysis-fmea-and-fta.md`, `05-dfar-dependent-failure-analysis.md` | **PASS** | Спільні ресурси (+5V, I²C0, ESP32, XP1) мають незалежні бар'єри |
-| 5 | Верифікація схем і плат (HWE.2/HWE.3) | `make -C schematics verify` | **PASS** | 0 ERC, 0 DRC, 0 unrouted, 0 parity, 0 off-grid vias на всіх 6 платах |
+| 5 | Верифікація схем і плат (HWE.2/HWE.3) | `make -C schematics verify` | **PASS** | 0 ERC, 0 DRC, 0 unrouted, 0 parity, 0 off-grid vias у всіх 5 проєктах |
 | 6 | Верифікація ПЗ та SW-SEooC (SWE.4/SWE.5) | `ctest` (3/3 PASS), `06-sw-seooc-cada-fsm.md` | **PASS** | C11 `-Werror`, 0 `malloc`, підтверджені AoU-01..05, AoU-07 |
-| 7 | Стендові вимірювання плат і калібрування MT3608 (HWE.4) | `pre-power-multimeter-checklist.md`, `board-assembly-and-unit-testing.md` | **OPEN (M3)** | Заплановано на Фазу 2 після пайки Плати № 1 і № 2 |
+| 7 | Стендові вимірювання плат і калібрування MT3608 (HWE.4) | `pre-power-multimeter-checklist.md`, `board-assembly-and-unit-testing.md` | **OPEN (M3)** | Заплановано на Фазу 2 після пайки плат BB1 і BB2 |
 | 8 | Інструментальне підтвердження FTTI на зібраному шасі (SYS.4/SYS.5) | `system-integration-and-testing.md` (Pico + LogicTracer), TC-01..TC-05 | **OPEN (M4–M5)** | Підтвердити `INA_ALERT → GPIO34` ≤ 10 мс і deadman ≤ 300 мс на реальному залізі |
 
 ---

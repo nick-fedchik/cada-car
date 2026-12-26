@@ -7,6 +7,7 @@ All footprints use exact 2.54 mm perfboard hole pitches and native KiCad 11 Extr
 
 from __future__ import annotations
 
+import math
 from pathlib import Path
 from typing import Iterable
 
@@ -44,8 +45,8 @@ def make_box_symbol(
             px, ang = round(hw + 2.54, 4), 180
         pin_lines.append(
             f'\t\t\t(pin {ptype} line (at {px:g} {py:g} {ang}) (length 2.54)\n'
-            f'\t\t\t\t(name "{pname}" (effects (font (size 1.27 1.27))))\n'
-            f'\t\t\t\t(number "{num}" (effects (font (size 1.27 1.27))))\n'
+            f'\t\t\t\t(name "{pname}" (effects (font (face "DejaVu Sans") (size 1.27 1.27))))\n'
+            f'\t\t\t\t(number "{num}" (effects (font (face "DejaVu Sans") (size 1.27 1.27))))\n'
             f'\t\t\t)'
         )
     pins_block = "\n".join(pin_lines)
@@ -56,10 +57,10 @@ def make_box_symbol(
         f'\t\t(exclude_from_sim no)\n'
         f'\t\t(in_bom yes)\n'
         f'\t\t(on_board yes)\n'
-        f'\t\t(property "Reference" "{ref_prefix}" (at 0 {ref_y:g} 0) (effects (font (size 1.27 1.27))))\n'
-        f'\t\t(property "Value" "{name}" (at 0 {val_y:g} 0) (effects (font (size 1.27 1.27))))\n'
-        f'\t\t(property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))\n'
-        f'\t\t(property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))\n'
+        f'\t\t(property "Reference" "{ref_prefix}" (at 0 {ref_y:g} 0) (effects (font (face "DejaVu Sans") (size 1.27 1.27))))\n'
+        f'\t\t(property "Value" "{name}" (at 0 {val_y:g} 0) (effects (font (face "DejaVu Sans") (size 1.27 1.27))))\n'
+        f'\t\t(property "Footprint" "" (at 0 0 0) (effects (font (face "DejaVu Sans") (size 1.27 1.27)) (hide yes)))\n'
+        f'\t\t(property "Datasheet" "" (at 0 0 0) (effects (font (face "DejaVu Sans") (size 1.27 1.27)) (hide yes)))\n'
         f'\t\t(symbol "{name}_0_1"\n'
         f'\t\t\t(rectangle (start {-hw:g} {hh:g}) (end {hw:g} {-hh:g})\n'
         f'\t\t\t\t(stroke (width 0.254) (type default))\n'
@@ -148,44 +149,71 @@ def build_symbol_library() -> None:
         ],
     ))
 
-    # v2.0 14-pin inter-floor header XP1 on LEFT edge (04A..10B on both Floor 1 & Floor 2, mouth facing -X, 1-to-1!)
+    # v2.0 10-pin inter-floor header XP1 on LEFT edge (06A..10B on both BB1 & BB2, mouth facing -X, 1-to-1!)
+    xp1_spec = [
+        ("1", "1: STR_IN4 (06A)", "passive", 11.43),
+        ("2", "2: STR_IN3 (06B)", "passive", 8.89),
+        ("3", "3: DRV_IN2 (07A)", "passive", 6.35),
+        ("4", "4: DRV_IN1 (07B)", "passive", 3.81),
+        ("5", "5: GND (08A)", "passive", 1.27),
+        ("6", "6: INA_ALE (08B)", "passive", -1.27),
+        ("7", "7: I2C_SCL (09A)", "passive", -3.81),
+        ("8", "8: I2C_SDA (09B)", "passive", -6.35),
+        ("9", "9: +3V3_IO (10A)", "passive", -8.89),
+        ("10", "10: +5V_LOGIC (10B)", "passive", -11.43),
+    ]
+    xp1_spec_type = {"R": {"5": "power_out"}}  # on BB2, XP1:5 is where ground enters the board
+    for xp1_name, xp1_side in (("Conn_J_STACK_10P", "L"), ("Conn_J_STACK_10P_R", "R")):
+        symbols.append(make_box_symbol(
+            xp1_name, "XP", 27.94, 27.94,
+            [(num, lbl, xp1_spec_type.get(xp1_side, {}).get(num, pt), xp1_side, py) for num, lbl, pt, py in xp1_spec],
+        ))
+
+    # v2.0 5-pin inter-stack bridge XP2 (BB2 01M..01Q) <-> FB1 (20F..20J), 1-to-1
     symbols.append(make_box_symbol(
-        "Conn_J_STACK_14P", "XP", 27.94, 40.64,
+        "Conn_Bridge_5P_L", "XP", 25.40, 15.24,
         [
-            ("1", "1: GND (04A)", "passive", "L", 16.51),
-            ("2", "2: GND (04B)", "passive", "L", 13.97),
-            ("3", "3: FRONT_RX (05A)", "passive", "L", 11.43),
-            ("4", "4: FRONT_TX (05B)", "passive", "L", 8.89),
-            ("5", "5: STR_IN4 (06A)", "passive", "L", 6.35),
-            ("6", "6: STR_IN3 (06B)", "passive", "L", 3.81),
-            ("7", "7: DRV_IN2 (07A)", "passive", "L", 1.27),
-            ("8", "8: DRV_IN1 (07B)", "passive", "L", -1.27),
-            ("9", "9: GND (08A)", "passive", "L", -3.81),
-            ("10", "10: INA_ALE (08B)", "passive", "L", -6.35),
-            ("11", "11: I2C_SCL (09A)", "passive", "L", -8.89),
-            ("12", "12: I2C_SDA (09B)", "passive", "L", -11.43),
-            ("13", "13: +3V3_IO (10A)", "passive", "L", -13.97),
-            ("14", "14: +5V_LOGIC (10B)", "passive", "L", -16.51),
+            ("1", "1: GND (01M)", "passive", "L", 5.08),
+            ("2", "2: +5V_CAM (01N)", "passive", "L", 2.54),
+            ("3", "3: FRONT_TX (01O)", "passive", "L", 0.00),
+            ("4", "4: FRONT_RX (01P)", "passive", "L", -2.54),
+            ("5", "5: RADAR_OUT (01Q)", "passive", "L", -5.08),
+        ],
+    ))
+    # FB1 receiver side ("R" = rear socket); pins face left toward R9/R10 and the radar.
+    symbols.append(make_box_symbol(
+        "Conn_Bridge_5P_R", "XP", 25.40, 30.48,
+        [
+            ("1", "1: GND (20F)", "power_out", "L", 10.16),
+            ("2", "2: +5V_CAM (20G)", "power_out", "L", 5.08),
+            ("3", "3: FRONT_TX (20H)", "passive", "L", 0.00),
+            ("4", "4: FRONT_RX (20I)", "passive", "L", -7.62),
+            ("5", "5: RADAR_OUT (20J)", "passive", "L", -12.70),
         ],
     ))
 
-    # v2.0 4-pin inter-stack bridge XP2 (Floor 1 01L..01O) <-> XP2_IN (Front F1 20G..20J)
+    # v2.0 front stack 10-pin XF1 (ZL231-10KG + AWP-10, 08A..12B on both FB1 and FB2, 1-to-1).
+    xf1_pins = [
+        ("1", "HEAD_CTRL (08A)"), ("2", "TURN_FL_CTRL (08B)"), ("3", "TURN_FR_CTRL (09A)"), ("4", "GND (09B)"),
+        ("5", "NOSE_SCL (10A)"), ("6", "NOSE_SDA (10B)"), ("7", "+3V3_CAM (11A)"), ("8", "CAM_RX0 (11B)"),
+        ("9", "CAM_TX0 (12A)"), ("10", "+5V_CAM (12B)"),
+    ]
+    # FB1: numeric order, pins face right; +3V3 arrives from FB2, so FB1 XF1:7 is the source.
     symbols.append(make_box_symbol(
-        "Conn_Bridge_4P_L", "XP", 25.40, 15.24,
+        "Conn_XF1_10P_R", "XF", 30.48, 50.80,
         [
-            ("1", "1: GND (01L)", "passive", "L", 3.81),
-            ("2", "2: +5V_CAM (01M)", "passive", "L", 1.27),
-            ("3", "3: FRONT_TX (01N)", "passive", "L", -1.27),
-            ("4", "4: FRONT_RX (01O)", "passive", "L", -3.81),
+            (num, f"{num}: {name}", "power_out" if num == "7" else "passive", "R", round(22.86 - 5.08 * i, 2))
+            for i, (num, name) in enumerate(xf1_pins)
         ],
     ))
+    # FB2: pins face left, placed level with the ESP32-CAM pins; GND and +5V arrive from FB1.
+    xf1_fb2_y = {"7": 27.94, "5": 20.32, "6": 17.78, "1": 7.62, "2": 0.0, "3": -5.08,
+                 "4": -12.70, "9": -20.32, "8": -25.40, "10": -30.48}
     symbols.append(make_box_symbol(
-        "Conn_Bridge_4P_R", "XP", 25.40, 15.24,
+        "Conn_XF1_10P_L", "XF", 30.48, 66.04,
         [
-            ("1", "1: GND (20G)", "passive", "R", 3.81),
-            ("2", "2: +5V_CAM (20H)", "passive", "R", 1.27),
-            ("3", "3: FRONT_TX (20I)", "passive", "R", -1.27),
-            ("4", "4: FRONT_RX (20J)", "passive", "R", -3.81),
+            (num, f"{num}: {name}", "power_out" if num in ("4", "10") else "passive", "L", xf1_fb2_y[num])
+            for num, name in xf1_pins
         ],
     ))
 
@@ -263,17 +291,82 @@ def build_symbol_library() -> None:
         "Conn_2Pin_R", "XS", 17.78, 10.16,
         [("1", "1 (+)", "passive", "R", 2.54), ("2", "2 (-)", "passive", "R", -2.54)],
     ))
-    symbols.append(make_box_symbol(
-        "Conn_2Pin_L", "XS", 17.78, 10.16,
-        [("1", "1 (+)", "passive", "L", 2.54), ("2", "2 (-)", "passive", "L", -2.54)],
-    ))
-    symbols.append(make_box_symbol(
-        "Conn_2Pin_Bat", "J", 17.78, 10.16,
-        [
-            ("1", "1 (+BAT)", "passive", "R", 2.54),
-            ("2", "2 (GND)", "passive", "R", -2.54),
-        ],
-    ))
+    # Reversible H-bridge outputs: no fixed (+)/(-) on motor connectors or motors.
+    symbols.append(
+        '\t(symbol "Conn_2Pin_Motor_Inline"\n'
+        '\t\t(pin_numbers (hide yes))\n'
+        '\t\t(pin_names (offset 0) (hide yes))\n'
+        '\t\t(exclude_from_sim no)\n'
+        '\t\t(in_bom yes)\n'
+        '\t\t(on_board yes)\n'
+        '\t\t(property "Reference" "J" (at 0 7.62 0) (effects (font (face "DejaVu Sans") (size 1.27 1.27) bold)))\n'
+        '\t\t(property "Value" "Motor" (at 0 -7.62 0) (effects (font (face "DejaVu Sans") (size 1.15 1.15))))\n'
+        '\t\t(property "Footprint" "" (at 0 0 0) (effects (font (face "DejaVu Sans") (size 1.27 1.27)) (hide yes)))\n'
+        '\t\t(property "Datasheet" "" (at 0 0 0) (effects (font (face "DejaVu Sans") (size 1.27 1.27)) (hide yes)))\n'
+        '\t\t(symbol "Conn_2Pin_Motor_Inline_0_1"\n'
+        '\t\t\t(rectangle (start -2.54 5.08) (end 2.54 -5.08) (stroke (width 0.254) (type default)) (fill (type background)))\n'
+        '\t\t\t(rectangle (start -1.27 3.81) (end 1.27 1.27) (stroke (width 0.22) (type default)) (fill (type background)))\n'
+        '\t\t\t(circle (center 0 -2.54) (radius 1.27) (stroke (width 0.22) (type default)) (fill (type background)))\n'
+        '\t\t)\n'
+        '\t\t(symbol "Conn_2Pin_Motor_Inline_1_1"\n'
+        '\t\t\t(pin passive line (at 0 2.54 0) (length 0) (name "1 (±)" (effects (font (face "DejaVu Sans") (size 1.0 1.0)))) (number "1" (effects (font (face "DejaVu Sans") (size 1.0 1.0)))))\n'
+        '\t\t\t(pin passive line (at 0 -2.54 0) (length 0) (name "2 (∓)" (effects (font (face "DejaVu Sans") (size 1.0 1.0)))) (number "2" (effects (font (face "DejaVu Sans") (size 1.0 1.0)))))\n'
+        '\t\t)\n'
+        '\t\t(embedded_fonts no)\n'
+        '\t)'
+    )
+    symbols.append(
+        '\t(symbol "Motor_DC_Bi"\n'
+        '\t\t(pin_numbers (hide yes))\n'
+        '\t\t(pin_names (offset 1.016))\n'
+        '\t\t(exclude_from_sim no)\n'
+        '\t\t(in_bom yes)\n'
+        '\t\t(on_board yes)\n'
+        '\t\t(property "Reference" "M" (at 7.62 1.27 0) (effects (font (face "DejaVu Sans") (size 1.27 1.27) bold) (justify left)))\n'
+        '\t\t(property "Value" "Motor_DC_Bi" (at 7.62 -1.27 0) (effects (font (face "DejaVu Sans") (size 1.15 1.15)) (justify left)))\n'
+        '\t\t(property "Footprint" "" (at 0 0 0) (effects (font (face "DejaVu Sans") (size 1.27 1.27)) (hide yes)))\n'
+        '\t\t(property "Datasheet" "" (at 0 0 0) (effects (font (face "DejaVu Sans") (size 1.27 1.27)) (hide yes)))\n'
+        '\t\t(symbol "Motor_DC_Bi_0_1"\n'
+        '\t\t\t(circle (center 0 0) (radius 5.08) (stroke (width 0.254) (type default)) (fill (type background)))\n'
+        '\t\t\t(polyline (pts (xy -5.08 2.54) (xy -4.399 2.54)) (stroke (width 0.152) (type default)) (fill (type none)))\n'
+        '\t\t\t(polyline (pts (xy -5.08 -2.54) (xy -4.399 -2.54)) (stroke (width 0.152) (type default)) (fill (type none)))\n'
+        '\t\t\t(polyline (pts (xy -1.524 2.54) (xy -1.524 3.556) (xy 1.524 3.556) (xy 1.524 2.54)) (stroke (width 0.254) (type default)) (fill (type none)))\n'
+        '\t\t\t(polyline (pts (xy -1.524 -2.54) (xy -1.524 -3.556) (xy 1.524 -3.556) (xy 1.524 -2.54)) (stroke (width 0.254) (type default)) (fill (type none)))\n'
+        '\t\t\t(text "M" (at 0 0 0) (effects (font (face "DejaVu Sans") (size 2.54 2.54) bold)))\n'
+        '\t\t)\n'
+        '\t\t(symbol "Motor_DC_Bi_1_1"\n'
+        '\t\t\t(pin passive line (at -7.62 2.54 0) (length 2.54) (name "±" (effects (font (face "DejaVu Sans") (size 1.27 1.27)))) (number "1" (effects (font (face "DejaVu Sans") (size 1.27 1.27)))))\n'
+        '\t\t\t(pin passive line (at -7.62 -2.54 0) (length 2.54) (name "∓" (effects (font (face "DejaVu Sans") (size 1.27 1.27)))) (number "2" (effects (font (face "DejaVu Sans") (size 1.27 1.27)))))\n'
+        '\t\t)\n'
+        '\t\t(embedded_fonts no)\n'
+        '\t)'
+    )
+    symbols.append(
+        '\t(symbol "Conn_2Pin_Bat"\n'
+        '\t\t(pin_numbers (hide yes))\n'
+        '\t\t(pin_names (offset 0) (hide yes))\n'
+        '\t\t(exclude_from_sim no)\n'
+        '\t\t(in_bom yes)\n'
+        '\t\t(on_board yes)\n'
+        '\t\t(property "Reference" "J" (at 0 7.62 0) (effects (font (face "DejaVu Sans") (size 1.27 1.27) bold)))\n'
+        '\t\t(property "Value" "DT-166-5,0-2P" (at 0 -7.62 0) (effects (font (face "DejaVu Sans") (size 1.15 1.15))))\n'
+        '\t\t(property "Footprint" "" (at 0 0 0) (effects (font (face "DejaVu Sans") (size 1.27 1.27)) (hide yes)))\n'
+        '\t\t(property "Datasheet" "" (at 0 0 0) (effects (font (face "DejaVu Sans") (size 1.27 1.27)) (hide yes)))\n'
+        '\t\t(symbol "Conn_2Pin_Bat_0_1"\n'
+        '\t\t\t(rectangle (start -2.54 5.08) (end 2.54 -5.08) (stroke (width 0.254) (type default)) (fill (type background)))\n'
+        '\t\t\t(polyline (pts (xy -2.54 0) (xy 2.54 0)) (stroke (width 0.16) (type default)) (fill (type none)))\n'
+        '\t\t\t(circle (center 0 2.54) (radius 1.27) (stroke (width 0.22) (type default)) (fill (type background)))\n'
+        '\t\t\t(polyline (pts (xy -0.85 1.69) (xy 0.85 3.39)) (stroke (width 0.18) (type default)) (fill (type none)))\n'
+        '\t\t\t(circle (center 0 -2.54) (radius 1.27) (stroke (width 0.22) (type default)) (fill (type background)))\n'
+        '\t\t\t(polyline (pts (xy -0.85 -3.39) (xy 0.85 -1.69)) (stroke (width 0.18) (type default)) (fill (type none)))\n'
+        '\t\t)\n'
+        '\t\t(symbol "Conn_2Pin_Bat_1_1"\n'
+        '\t\t\t(pin passive line (at 0 2.54 0) (length 0) (name "1 (+BAT)" (effects (font (face "DejaVu Sans") (size 1.0 1.0)))) (number "1" (effects (font (face "DejaVu Sans") (size 1.0 1.0)))))\n'
+        '\t\t\t(pin power_out line (at 0 -2.54 0) (length 0) (name "2 (GND)" (effects (font (face "DejaVu Sans") (size 1.0 1.0)))) (number "2" (effects (font (face "DejaVu Sans") (size 1.0 1.0)))))\n'
+        '\t\t)\n'
+        '\t\t(embedded_fonts no)\n'
+        '\t)'
+    )
     symbols.append(make_box_symbol(
         "Conn_3Pin_Bat", "J", 17.78, 12.70,
         [
@@ -288,6 +381,7 @@ def build_symbol_library() -> None:
         [
             ("L15", "VIN [L15]", "power_in", "L", 22.86),
             ("L4", "D34/INA_ALE [L4]", "input", "L", 15.24),
+            ("L5", "D35/RADAR [L5]", "input", "L", 12.70),
             ("L6", "D32/BUZZER [L6]", "output", "L", 7.62),
             ("L8", "D25/DRV1 [L8]", "output", "L", 0.00),
             ("L9", "D26/DRV2 [L9]", "output", "L", -2.54),
@@ -317,16 +411,36 @@ def build_symbol_library() -> None:
         ],
     ))
 
-    symbols.append(make_box_symbol(
-        "Conn_Rear_Light_5P", "J", 25.40, 17.78,
-        [
-            ("1", "1: GND", "passive", "L", 5.08),
-            ("2", "2: TAIL_STOP", "passive", "L", 2.54),
-            ("3", "3: REV_WHT", "passive", "L", 0.00),
-            ("4", "4: TURN_RL", "passive", "L", -2.54),
-            ("5", "5: TURN_RR", "passive", "L", -5.08),
-        ],
-    ))
+    # Inline (pass-through) rear light header: each contact takes the board wire on the left
+    # and the off-board LED wire on the right.
+    rear_pins = [("1", 15.24), ("2", 7.62), ("3", 0.0), ("4", -7.62), ("5", -15.24)]
+    symbols.append(
+        '\t(symbol "Conn_Rear_Light_5P_Inline"\n'
+        '\t\t(pin_numbers (hide yes))\n'
+        '\t\t(pin_names (offset 0) (hide yes))\n'
+        '\t\t(exclude_from_sim no)\n'
+        '\t\t(in_bom yes)\n'
+        '\t\t(on_board yes)\n'
+        '\t\t(property "Reference" "J" (at 0 20.32 0) (effects (font (face "DejaVu Sans") (size 1.27 1.27) bold)))\n'
+        '\t\t(property "Value" "J_REAR" (at 0 -20.32 0) (effects (font (face "DejaVu Sans") (size 1.15 1.15))))\n'
+        '\t\t(property "Footprint" "" (at 0 0 0) (effects (font (face "DejaVu Sans") (size 1.27 1.27)) (hide yes)))\n'
+        '\t\t(property "Datasheet" "" (at 0 0 0) (effects (font (face "DejaVu Sans") (size 1.27 1.27)) (hide yes)))\n'
+        '\t\t(symbol "Conn_Rear_Light_5P_Inline_0_1"\n'
+        '\t\t\t(rectangle (start -2.54 17.78) (end 2.54 -17.78) (stroke (width 0.254) (type default)) (fill (type background)))\n'
+        + "".join(
+            f'\t\t\t(text "{num}" (at 0 {py + 1.27:g} 0) (effects (font (face "DejaVu Sans") (size 1.0 1.0))))\n'
+            for num, py in rear_pins
+        )
+        + '\t\t)\n'
+        '\t\t(symbol "Conn_Rear_Light_5P_Inline_1_1"\n'
+        + "".join(
+            f'\t\t\t(pin passive line (at 0 {py:g} 0) (length 0) (name "{num}" (effects (font (face "DejaVu Sans") (size 1.0 1.0)))) (number "{num}" (effects (font (face "DejaVu Sans") (size 1.0 1.0)))))\n'
+            for num, py in rear_pins
+        )
+        + '\t\t)\n'
+        '\t\t(embedded_fonts no)\n'
+        '\t)'
+    )
 
     symbols.append(make_box_symbol(
         "ESP32_CAM_Nose", "U", 43.18, 43.18,
@@ -376,8 +490,14 @@ def build_symbol_library() -> None:
         [("1", "VCC (5V)", "power_in", "L", 3.81), ("2", "GND", "power_in", "L", -3.81), ("3", "OUT (OC)", "open_collector", "R", 0.0)],
     ))
     symbols.append(make_box_symbol(
-        "RCWL_0516", "U", 20.32, 12.70,
-        [("1", "VIN (5V)", "power_in", "L", 3.81), ("2", "GND", "power_in", "L", -3.81), ("3", "OUT (3V3)", "output", "R", 0.0)],
+        "RCWL_0516_5P", "U", 22.86, 15.24,
+        [
+            ("1", "3V3 (NC)", "passive", "L", 5.08),
+            ("4", "VIN (5V)", "power_in", "L", 0.0),
+            ("2", "GND", "power_in", "L", -5.08),
+            ("3", "OUT (3V3)", "output", "R", 0.0),
+            ("5", "CDS (NC)", "passive", "R", -5.08),
+        ],
     ))
     symbols.append(make_box_symbol(
         "SR505_PIR", "U", 20.32, 12.70,
@@ -537,7 +657,15 @@ def build_symbol_library() -> None:
         '\t)'
     )
 
-    # Native horizontal resistor symbol (0 deg orientation -> strictly horizontal Reference above & Value below!)
+    # Same jumper with pin 1 as the driving side (BB1 JW11: pad 1 sits at U1:VCC 19L).
+    symbols.append(
+        symbols[-1]
+        .replace("WireJumper_Pwr", "WireJumper_Pwr1")
+        .replace("(pin passive line (at -2.54", "(pin power_out line (at -2.54")
+        .replace("(pin power_out line (at 2.54", "(pin passive line (at 2.54")
+    )
+
+    # Native horizontal & vertical resistor symbols with crisp DejaVu Sans labels!
     symbols.append(
         '\t(symbol "R_H"\n'
         '\t\t(pin_numbers (hide yes))\n'
@@ -545,8 +673,8 @@ def build_symbol_library() -> None:
         '\t\t(exclude_from_sim no)\n'
         '\t\t(in_bom yes)\n'
         '\t\t(on_board yes)\n'
-        '\t\t(property "Reference" "R" (at 0 3.2 0) (effects (font (size 1.27 1.27) bold)))\n'
-        '\t\t(property "Value" "R" (at 0 -3.4 0) (effects (font (size 1.15 1.15))))\n'
+        '\t\t(property "Reference" "R" (at 0 2.6 0) (effects (font (face "DejaVu Sans") (size 1.15 1.15) bold)))\n'
+        '\t\t(property "Value" "R" (at 0 -2.8 0) (effects (font (face "DejaVu Sans") (size 1.05 1.05))))\n'
         '\t\t(property "Footprint" "" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))\n'
         '\t\t(property "Datasheet" "" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))\n'
         '\t\t(symbol "R_H_0_1"\n'
@@ -555,6 +683,27 @@ def build_symbol_library() -> None:
         '\t\t(symbol "R_H_1_1"\n'
         '\t\t\t(pin passive line (at -5.08 0 0) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))\n'
         '\t\t\t(pin passive line (at 5.08 0 180) (length 2.54) (name "2" (effects (font (size 1.0 1.0)))) (number "2" (effects (font (size 1.0 1.0)))))\n'
+        '\t\t)\n'
+        '\t\t(embedded_fonts no)\n'
+        '\t)'
+    )
+    symbols.append(
+        '\t(symbol "R_V"\n'
+        '\t\t(pin_numbers (hide yes))\n'
+        '\t\t(pin_names (offset 0) (hide yes))\n'
+        '\t\t(exclude_from_sim no)\n'
+        '\t\t(in_bom yes)\n'
+        '\t\t(on_board yes)\n'
+        '\t\t(property "Reference" "R" (at 1.8 1.2 0) (effects (font (face "DejaVu Sans") (size 1.15 1.15) bold) (justify left)))\n'
+        '\t\t(property "Value" "R" (at 1.8 -1.2 0) (effects (font (face "DejaVu Sans") (size 1.05 1.05)) (justify left)))\n'
+        '\t\t(property "Footprint" "" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))\n'
+        '\t\t(property "Datasheet" "" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes)))\n'
+        '\t\t(symbol "R_V_0_1"\n'
+        '\t\t\t(rectangle (start -1.016 2.54) (end 1.016 -2.54) (stroke (width 0.254) (type default)) (fill (type none)))\n'
+        '\t\t)\n'
+        '\t\t(symbol "R_V_1_1"\n'
+        '\t\t\t(pin passive line (at 0 3.81 270) (length 1.27) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))\n'
+        '\t\t\t(pin passive line (at 0 -3.81 90) (length 1.27) (name "2" (effects (font (size 1.0 1.0)))) (number "2" (effects (font (size 1.0 1.0)))))\n'
         '\t\t)\n'
         '\t\t(embedded_fonts no)\n'
         '\t)'
@@ -636,7 +785,8 @@ def write_footprint(
 ) -> None:
     """Write a KiCad 11 .kicad_mod footprint with detailed F.Fab & mirrored B.Fab outlines + Extruded 3D Body.
 
-    pads tuple: (pad_num, x_mm, y_mm, shape['rect'|'circle'|'oval'], size_mm, drill_mm)
+    pads tuple: (pad_num, x_mm, y_mm, shape['rect'|'circle'|'oval'|'smd'|'smd_oval'], size_mm, drill_mm)
+    'smd*' pads are F.Cu only (no drill); 'smd_oval' takes size_mm as (width, height).
     Use pad_num="" for unnumbered mechanical socket holes (e.g. unused ESP32 pins).
     """
     x0, y0, x1, y1 = fab_rect
@@ -692,6 +842,10 @@ def write_footprint(
             lines.append(
                 f'  (pad "" np_thru_hole circle (at {px:.3f} {py:.3f}) (size {drill:.3f} {drill:.3f}) '
                 f'(drill {drill:.3f}) (layers "*.Cu" "*.Mask"))'
+            )
+        elif shape == "smd_oval":
+            lines.append(
+                f'  (pad "{pnum}" smd oval (at {px:.3f} {py:.3f}) (size {sz[0]:.3f} {sz[1]:.3f}) (layers "F.Cu" "F.Mask"))'
             )
         elif shape == "smd":
             lines.append(
@@ -758,24 +912,25 @@ def build_footprint_library() -> None:
         descr="3-pin 5.0 mm blue PCB screw terminal DG301-5.0-3P12 (starboard edge, wire mouth +X)",
     )
 
-    # 1b. 2-pin blue screw terminal DT-166-5,0-2P / ВП301-5.0-02P on RIGHT edge (origin at pin 1 top = 15R (+BAT), pin 2 = 17R (GND); wire mouth +X!)
+    # 1b. 2-pin blue screw terminal DT-166-5,0-2P / ВП301-5.0-02P mounted on the BOTTOM (B.Cu) of BB1 at col R.
+    # Drawn before flip_items() (X -> -X): origin at pin 1 = 14R (+BAT), pin 2 = 12R (GND); wire mouth -X here -> +X after flip.
     write_footprint(
-        "DT166_5.0_2P_Right", "J",
-        (-3.2, -2.0, 2.0, 7.08),
+        "DT166_5.0_2P_Right_Bot", "J",
+        (-2.0, -7.08, 3.2, 2.0),
         [
             ("1", 0.0, 0.0, "rect", 1.8, 1.1),
-            ("2", 0.0, 2 * P, "circle", 1.8, 1.1),
+            ("2", 0.0, -2 * P, "circle", 1.8, 1.1),
         ],
-        height_mm=10.2, gap_mm=0.0, color=(0.12, 0.36, 0.85, 1.0),
-        ref_pos=(-1.0, -3.0),
-        crtyd_rect=(-3.3, -2.1, 2.1, 7.18),
+        height_mm=0.0, gap_mm=0.0, color=(0.12, 0.36, 0.85, 1.0),
+        ref_pos=(1.0, -8.0),
+        crtyd_rect=(-2.1, -7.18, 3.3, 2.1),
         fab_extra=[
-            '(fp_line (start -3.2 2.54) (end 2.0 2.54) (stroke (width 0.14) (type solid)) (layer "F.Fab"))',
-            '(fp_line (start 1.8 -2.0) (end 1.8 7.08) (stroke (width 0.35) (type solid)) (layer "F.Fab"))',
-            '(fp_circle (center -1.8 0.0) (end -1.0 0.0) (stroke (width 0.12) (type solid)) (fill none) (layer "F.Fab"))',
-            '(fp_circle (center -1.8 5.08) (end -1.0 5.08) (stroke (width 0.12) (type solid)) (fill none) (layer "F.Fab"))',
+            '(fp_line (start -2.0 -2.54) (end 3.2 -2.54) (stroke (width 0.14) (type solid)) (layer "F.Fab"))',
+            '(fp_line (start -1.8 -7.08) (end -1.8 2.0) (stroke (width 0.35) (type solid)) (layer "F.Fab"))',
+            '(fp_circle (center 1.8 0.0) (end 2.6 0.0) (stroke (width 0.12) (type solid)) (fill none) (layer "F.Fab"))',
+            '(fp_circle (center 1.8 -5.08) (end 2.6 -5.08) (stroke (width 0.12) (type solid)) (fill none) (layer "F.Fab"))',
         ],
-        descr="2-pin 5.0 mm blue PCB screw terminal DT-166-5.0-2P (starboard edge 15R..17R, wire mouth +X)",
+        descr="Bottom-mounted 2-pin 5.0 mm blue PCB screw terminal DT-166-5.0-2P (B.Cu, 12R=GND / 14R=+BAT, wire mouth +X)",
     )
 
     # 2. 2-pin blue screw terminal DT-166-5,0-2P on LEFT edge (origin at pin 1 top = 11A, pin 2 = 13A; wire mouth -X!)
@@ -872,18 +1027,18 @@ def build_footprint_library() -> None:
     )
 
     # 6. Right-angle shrouded IDC box header XP1: ZL231-16KG (03Q..10R) & v2.0 ZL231-14KG on LEFT edge (04A..10B, mouth -X)
-    xp1_14_pads = []
-    for k in range(7):
-        xp1_14_pads.append((str(2 * k + 1), 0.0, k * P, "rect" if k == 0 else "circle", 1.65, 0.95))
-        xp1_14_pads.append((str(2 * k + 2), P, k * P, "circle", 1.65, 0.95))
+    xp1_pads = []
+    for k in range(5):
+        xp1_pads.append((str(2 * k + 1), 0.0, k * P, "rect" if k == 0 else "circle", 1.65, 0.95))
+        xp1_pads.append((str(2 * k + 2), P, k * P, "circle", 1.65, 0.95))
     write_footprint(
-        "IDC_RA_2x7_ZL231_14KG_Left", "XP",
-        (-9.4, -3.8, P + 1.1, 6 * P + 3.8),
-        xp1_14_pads,
+        "IDC_RA_2x5_ZL231_10KG_Left", "XP",
+        (-9.4, -5.0, P + 1.1, 4 * P + 5.0),
+        xp1_pads,
         height_mm=9.0, gap_mm=0.0, color=(0.14, 0.16, 0.20, 1.0),
-        ref_pos=(-5.2, 3.0 * P),
-        crtyd_rect=(-9.5, -3.9, P + 1.0, 6 * P + 3.9),
-        descr="Right-angle shrouded IDC 2x7 box header ZL231-14KG on left edge (mouth -X, pin 1 at 04A)",
+        ref_pos=(-5.2, 2.0 * P),
+        crtyd_rect=(-9.5, -5.1, P + 1.0, 4 * P + 5.1),
+        descr="Right-angle shrouded IDC 2x5 box header ZL231-10KG (BH-10R) on left edge (mouth -X, pin 1 at 06A)",
     )
 
     # 6b. Compact 2-pin 2.54 mm right-angle motor pairs (ZL263-2SG + ZL211-2KG) & vertical rear-facing 0.96" OLED (ZL263-4SG)
@@ -897,6 +1052,17 @@ def build_footprint_library() -> None:
         height_mm=4.3, gap_mm=0.0, color=(0.14, 0.16, 0.20, 1.0),
         crtyd_rect=(-1.0, -1.0, P + 1.0, 5.2),
         descr="2-pin 2.54 mm right-angle motor pair J2 M1 (top variant)",
+    )
+    write_footprint(
+        "Conn_Motor_2P_Right_Bot", "J",
+        (-7.6, -1.05, 1.1, P + 1.05),
+        [
+            ("1", 0.0, 0.0, "rect",   1.6, 0.95),
+            ("2", 0.0, P,   "circle", 1.6, 0.95),
+        ],
+        height_mm=0.0, gap_mm=0.0, color=(0.14, 0.16, 0.20, 1.0),
+        crtyd_rect=(-5.2, -0.95, 0.95, P + 0.95),
+        descr="Bottom-mounted 2-pin 2.54 mm right-angle motor socket/header at col Q (flip to B.Cu -> mouth +X right, legs soldered straight into the MX1508 MOTOR_A/B holes)",
     )
     write_footprint(
         "Conn_Motor_2P_Rear_Bot", "J",
@@ -922,20 +1088,20 @@ def build_footprint_library() -> None:
     )
     write_footprint(
         "OLED_096_Rear_ZL263_4P", "U",
-        (-1.15, -1.1, 3 * P + 1.15, 3 * P + 3.8),
+        (-1.15, -1.1, 3 * P + 1.15, 5.2),
         [
-            ("4", 0 * P, 0.0, "circle", 1.6, 0.95),  # 21H = SDA
-            ("3", 1 * P, 0.0, "circle", 1.6, 0.95),  # 21I = SCL
-            ("2", 2 * P, 0.0, "circle", 1.6, 0.95),  # 21J = +3V3
-            ("1", 3 * P, 0.0, "rect",   1.6, 0.95),  # 21K = GND
+            ("4", 0 * P, 0.0, "circle", 1.6, 0.95),  # 24H = SDA
+            ("3", 1 * P, 0.0, "circle", 1.6, 0.95),  # 24I = SCL
+            ("2", 2 * P, 0.0, "circle", 1.6, 0.95),  # 24J = +3V3
+            ("1", 3 * P, 0.0, "rect",   1.6, 0.95),  # 24K = GND
         ],
         height_mm=27.0, gap_mm=0.0, color=(0.10, 0.24, 0.56, 1.0),
         fab_extra=[
-            f'(fp_rect (start {1.5 * P - 13.6:.2f} 13.5) (end {1.5 * P + 13.6:.2f} 15.2) (stroke (width 0.20) (type solid)) (fill none) (layer "F.Fab"))',
-            f'(fp_rect (start {1.5 * P - 13.6:.2f} 13.5) (end {1.5 * P + 13.6:.2f} 15.2) (stroke (width 0.16) (type dash)) (fill none) (layer "B.Fab"))',
+            f'(fp_rect (start {1.5 * P - 13.5:.2f} 6.2) (end {1.5 * P + 13.5:.2f} 7.8) (stroke (width 0.20) (type solid)) (fill none) (layer "F.Fab"))',
+            f'(fp_rect (start {1.5 * P - 13.5:.2f} 6.2) (end {1.5 * P + 13.5:.2f} 7.8) (stroke (width 0.16) (type dash)) (fill none) (layer "B.Fab"))',
         ],
-        crtyd_rect=(-1.0, -1.0, 3 * P + 1.0, 3 * P + 1.4),
-        descr="Vertical rear-facing 0.96 inch OLED SSD1306 via ZL263-4SG socket (21H=SDA..21K=GND, centered over D..O)",
+        crtyd_rect=(-0.95, -0.95, 3 * P + 0.95, 5.2),
+        descr="Vertical rear-facing 0.96 inch OLED SSD1306 (27x27 mm) via ZL263-4SG socket on Floor 2 rear row (24H=SDA..24K=GND)",
     )
     # Origin at pin 1 (03Q): odd pins at x=0 (col Q), even pins at x=+2.54 (col R), rows y=0..7*2.54
     xp1_pads = []
@@ -993,32 +1159,38 @@ def build_footprint_library() -> None:
         descr="Right-angle IDC 2x7 ZL231-14KG for F1 rear under-board (flip to B.Cu -> pin 1 at 19D, pin 14 at 20J, mouth +Y)",
     )
 
-    # 8b. v2.0 4-pin right-angle inter-stack sockets (ZL263-4SG / XH2.54-4P) & 5-pin XF1 right-edge socket
+    # 8b. v2.0 5-pin right-angle inter-stack sockets (ZL263-5SG cut from ZL263-40SG) & 5-pin XF1 right-edge socket
+    bridge_pads = [(str(k + 1), k * P, 0.0, "rect" if k == 0 else "circle", 1.6, 0.95) for k in range(5)]
     write_footprint(
-        "Conn_Bridge_4P_Fwd", "XP",
-        (-1.2, -5.2, 3 * P + 1.2, 1.2),
-        [
-            ("1", 0 * P, 0.0, "rect", 1.6, 0.95),
-            ("2", 1 * P, 0.0, "circle", 1.6, 0.95),
-            ("3", 2 * P, 0.0, "circle", 1.6, 0.95),
-            ("4", 3 * P, 0.0, "circle", 1.6, 0.95),
-        ],
+        "Conn_Bridge_5P_Fwd", "XP",
+        (-1.2, -5.2, 4 * P + 1.2, 1.2),
+        bridge_pads,
         height_mm=5.5, gap_mm=0.0, color=(0.14, 0.16, 0.20, 1.0),
-        ref_pos=(1.5 * P, -6.2),
-        descr="4-pin 2.54 mm right-angle socket XP2 on Floor 1 front edge (01L..01O, mouth forward -Y)",
+        ref_pos=(2.0 * P, -6.2),
+        crtyd_rect=(-0.95, -5.2, 4 * P + 0.95, 0.95),
+        descr="5-pin 2.54 mm right-angle socket XP2 on BB2 front edge (01M..01Q, mouth forward -Y)",
     )
     write_footprint(
-        "Conn_Bridge_4P_Rear", "XP",
-        (-1.2, -1.2, 3 * P + 1.2, 5.2),
-        [
-            ("1", 0 * P, 0.0, "rect", 1.6, 0.95),
-            ("2", 1 * P, 0.0, "circle", 1.6, 0.95),
-            ("3", 2 * P, 0.0, "circle", 1.6, 0.95),
-            ("4", 3 * P, 0.0, "circle", 1.6, 0.95),
-        ],
+        "Conn_Bridge_5P_Rear", "XP",
+        (-1.2, -1.2, 4 * P + 1.2, 5.2),
+        bridge_pads,
         height_mm=5.5, gap_mm=0.0, color=(0.14, 0.16, 0.20, 1.0),
-        ref_pos=(1.5 * P, 6.2),
-        descr="4-pin 2.54 mm right-angle socket XP2_IN on Front F1 rear edge (20G..20J, mouth rear +Y)",
+        ref_pos=(2.0 * P, 6.2),
+        descr="5-pin 2.54 mm right-angle socket XP2 on FB1 rear edge (20F..20J, mouth rear +Y)",
+    )
+
+    # RCWL-0516 radar: 35.9 x 17.3 mm PCB standing on a 1x5 header at its short end (antenna at the far end).
+    write_footprint(
+        "Header_1x5_RCWL0516", "U",
+        (-1.5, 2 * P - 8.65, 34.4, 2 * P + 8.65),
+        [(str(k + 1), 0.0, k * P, "rect" if k == 0 else "circle", 1.6, 0.95) for k in range(5)],
+        height_mm=10.0, gap_mm=8.0, color=(0.10, 0.45, 0.22, 1.0),
+        fab_extra=[
+            f'(fp_rect (start 18.0 {2 * P - 7.2:.2f}) (end 33.0 {2 * P + 7.2:.2f}) (stroke (width 0.14) (type dash)) (fill none) (layer "F.Fab"))',
+            f'(fp_text user "ANT" (at 25.5 {2 * P + 3.5:.2f} 0) (layer "F.Fab") (effects (font (size 0.90 0.90) (thickness 0.15))))',
+        ],
+        ref_pos=(10.0, 2 * P),
+        descr="RCWL-0516 Doppler radar on 1x5 header (1=3V3 NC, 2=GND, 3=OUT, 4=VIN, 5=CDS NC), antenna end +X",
     )
     write_footprint(
         "Conn_Front_5P_Right", "XF",
@@ -1065,35 +1237,46 @@ def build_footprint_library() -> None:
         height_mm=12.5, gap_mm=8.5, color=(0.42, 0.16, 0.72, 1.0),
         descr="INA226 module on ZL262 socket (Floor 1 compact 6x4 zone 12N..17Q)",
     )
-    # Real measured INA226 module (20.0 x 20.5 mm blue PCB, 1x8 header + 2 large Ø1.9mm shunt holes 15.24 mm = 6*P right,
-    # shifted by half-pitch 1.27 mm = 0.5*P along the row: IN+ at 2.5*P, IN- at 4.5*P; corner M2.5/M3 holes at 0.5*P & 6.5*P).
-    # Origin at 12J: 12J..19J = [IN+(hdr), IN-(hdr), VBS(2), ALE(8), SCL(7), SDA(6), GND(4), VS(3)];
-    # Shunt pads sit at exact off-grid coordinates 14.5P = (6*P, 2.5*P) [IN+] & 16.5P = (6*P, 4.5*P) [IN-], wired via 15P & 17P!
+    # Real measured INA226 module (20.0 x 20.5 mm blue PCB, 1x8 header + 4 large rings 15.24 mm = 6*P right of the header,
+    # sitting half a pitch (1.27 mm) below the grid rows). The builder reams each ring upwards into an oval slot so it
+    # also covers the whole FR4 hole above it: 12R (GND lead of J1), 14R (IN+), 16R (IN-), 18R.
+    # Origin at 12L: 12L..19L = [IN+(hdr), IN-(hdr), VBS(2), ALE(8), SCL(7), SDA(6), GND(4), VS(3)].
+    # Pad 1 is an SMD slot on F.Cu lying over J1 pin 1 (14R), so +BAT needs no track; pad 5 takes the V_SHUNT lead at 16R.
+    def reamed_slot(cx: float, y_top: float, y_bot: float, r: float = 1.5) -> list[str]:
+        pts = [(cx + r * math.cos(math.radians(a)), y_top + r * math.sin(math.radians(a))) for a in range(180, 361, 30)]
+        pts += [(cx + r * math.cos(math.radians(a)), y_bot + r * math.sin(math.radians(a))) for a in range(0, 181, 30)]
+        return [
+            f'(fp_line (start {x0:.3f} {y0:.3f}) (end {x1:.3f} {y1:.3f}) (stroke (width 0.14) (type solid)) (layer "F.Fab"))'
+            for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1])
+        ]
+
     write_footprint(
         "INA226_Direct_8plus2", "U",
         (-2.5, -1.35, 6 * P + 2.26, 7 * P + 1.35),
         [
-            ("",  0.0,   0 * P,   "circle", 1.6, 0.95),  # 12J: IN+ header pin
-            ("",  0.0,   1 * P,   "circle", 1.6, 0.95),  # 13J: IN- header pin
-            ("2", 0.0,   2 * P,   "circle", 1.6, 0.95),  # 14J: VBS (VBUS)
-            ("8", 0.0,   3 * P,   "circle", 1.6, 0.95),  # 15J: ALE (INA_ALERT)
-            ("7", 0.0,   4 * P,   "circle", 1.6, 0.95),  # 16J: SCL
-            ("6", 0.0,   5 * P,   "circle", 1.6, 0.95),  # 17J: SDA
-            ("4", 0.0,   6 * P,   "circle", 1.6, 0.95),  # 18J: GND
-            ("3", 0.0,   7 * P,   "rect",   1.6, 0.95),  # 19J: VS / VCC (+3V3)
-            ("1", 6 * P, 2.5 * P, "rect",   2.1, 1.30),  # 14.5P: real shunt hole IN+ (+BAT, 1.27 mm half-grid offset)
-            ("5", 6 * P, 4.5 * P, "circle", 2.1, 1.30),  # 16.5P: real shunt hole IN- (V_SHUNT, 1.27 mm half-grid offset)
+            ("",  0.0,   0 * P,   "circle", 1.6, 0.95),  # 12L: IN+ header pin
+            ("",  0.0,   1 * P,   "circle", 1.6, 0.95),  # 13L: IN- header pin
+            ("2", 0.0,   2 * P,   "circle", 1.6, 0.95),  # 14L: VBS (VBUS)
+            ("8", 0.0,   3 * P,   "circle", 1.6, 0.95),  # 15L: ALE (INA_ALERT)
+            ("7", 0.0,   4 * P,   "circle", 1.6, 0.95),  # 16L: SCL
+            ("6", 0.0,   5 * P,   "circle", 1.6, 0.95),  # 17L: SDA
+            ("4", 0.0,   6 * P,   "circle", 1.6, 0.95),  # 18L: GND
+            ("3", 0.0,   7 * P,   "rect",   1.6, 0.95),  # 19L: VS / VCC (+3V3)
+            ("1", 6 * P, 2 * P,   "smd_oval", (2.2, 3.6), 0.0),  # 14R: IN+ (+BAT) over J1 pin 1
+            ("5", 6 * P, 4 * P,   "circle", 2.1, 1.10),  # 16R: IN- (V_SHUNT)
         ],
         height_mm=5.2, gap_mm=2.5, color=(0.12, 0.36, 0.72, 1.0),
         fab_extra=[
-            f'(fp_circle (center {6 * P:.2f} {0.5 * P:.2f}) (end {6 * P + 1.5:.2f} {0.5 * P:.2f}) (stroke (width 0.14) (type dash)) (fill none) (layer "F.Fab"))',
-            f'(fp_circle (center {6 * P:.2f} {6.5 * P:.2f}) (end {6 * P + 1.5:.2f} {6.5 * P:.2f}) (stroke (width 0.14) (type dash)) (fill none) (layer "F.Fab"))',
+            line
+            for k in (0, 2, 4, 6)
+            for line in reamed_slot(6 * P, k * P, (k + 0.5) * P)
         ],
-        crtyd_rect=(-1.0, -1.0, 6 * P + 1.15, 7 * P + 1.0),
-        descr="Real INA226 20x20.5 mm module (1x8 header 12J..19J + real 1.27mm-offset shunt holes at 14.5P=IN+, 16.5P=IN-)",
+        crtyd_rect=(-1.0, -1.0, 6 * P - 0.8, 7 * P + 1.0),  # ends before the J1 holes at col R
+        descr="Real INA226 20x20.5 mm module (1x8 header 12L..19L; rings reamed onto col R: 14R=IN+, 16R=IN-)",
     )
 
     # 10. MX1508 motor driver modules
+    # MOTOR_A/B header pins are desoldered: J2/J3 legs go straight into these holes, so pads 7..10 are F.Cu-only here.
     # Real measured MX1508 module (24.8 x 21.0 mm red PCB, chips & 2x 100uF SMD cans facing UP, 10 pins soldered DOWN):
     # Origin at 03D (+ = VDD): 03D=+(1), 04D=-(6), [row 05 empty!], 06E..09E=IN1..IN4(2..5), 06K..09K=Motor A/B(7..10) (15.24 mm between E & K)!
     write_footprint(
@@ -1106,14 +1289,14 @@ def build_footprint_library() -> None:
             ("3",  1 * P, 4 * P, "circle", 1.65, 0.95),  # 07E: IN2 (DRV_IN2)
             ("4",  1 * P, 5 * P, "circle", 1.65, 0.95),  # 08E: IN3 (STR_IN3)
             ("5",  1 * P, 6 * P, "circle", 1.65, 0.95),  # 09E: IN4 (STR_IN4)
-            ("7",  7 * P, 3 * P, "rect",   1.65, 0.95),  # 06K: MOTOR_A1 (M1+)
-            ("8",  7 * P, 4 * P, "circle", 1.65, 0.95),  # 07K: MOTOR_A2 (M1-)
-            ("9",  7 * P, 5 * P, "circle", 1.65, 0.95),  # 08K: MOTOR_B1 (MR)
-            ("10", 7 * P, 6 * P, "circle", 1.65, 0.95),  # 09K: MOTOR_B2 (ML)
+            ("7",   7 * P, 3 * P, "smd",    1.65, 0.0),   # 06Q: MOTOR_A1 (M1+) - hole drilled by J2/J3
+            ("8",   7 * P, 4 * P, "smd",    1.65, 0.0),   # 07Q: MOTOR_A2 (M1-) - hole drilled by J2/J3
+            ("9",   7 * P, 5 * P, "smd",    1.65, 0.0),   # 08Q: MOTOR_B1 (MR) - hole drilled by J2/J3
+            ("10",  7 * P, 6 * P, "smd",    1.65, 0.0),   # 09Q: MOTOR_B2 (ML) - hole drilled by J2/J3
         ],
         height_mm=7.8, gap_mm=2.5, color=(0.82, 0.16, 0.16, 1.0),
-        crtyd_rect=(-2.5, -1.85, 7 * P + 5.0, 6 * P + 1.85),
-        descr="Real 21x25 mm MX1508 dual H-bridge module (chips UP, pins DOWN, 03D=+, 04D=-, [05 empty], 06E..09E=IN1..4, 06K..09K=MOTOR)",
+        crtyd_rect=(-1.0, -1.0, 7 * P - 1.0, 6 * P + 1.0),  # ends before the J2/J3 holes at col Q
+        descr="Real 21x25 mm MX1508 dual H-bridge module at right edge (03J=+, 04J=-, [05 empty], 06K..09K=IN1..4, 06Q..09Q=MOTOR_A/B)",
     )
     write_footprint(
         "MX1508_Floor1_6x6", "U",
@@ -1195,7 +1378,7 @@ def build_footprint_library() -> None:
     # 12. ESP32 30-pin transverse socket (caliper: 51.0 x 28.5 mm PCB, 53.3 mm with 2.3 mm USB-C overhang, 25.4 mm row spacing)
     # Origin at 13C (L15 = VIN). Active pins match SHR v2.0 ESP32_30Pin_Host; unused socket holes get ""!
     active_esp32 = {
-        "L15", "L14", "L13", "L11", "L10", "L9", "L8", "L7", "L6", "L4",
+        "L15", "L14", "L13", "L11", "L10", "L9", "L8", "L7", "L6", "L5", "L4",
         "R15", "R14", "R10", "R9", "R8", "R7", "R6", "R5", "R2", "R1",
     }
     esp_pads = []
@@ -1550,8 +1733,9 @@ def build_footprint_library() -> None:
         descr="Corner M2.5 mounting hole (2.5 mm drill + M2.5x4x3.5 brass knurled sleeve)",
     )
 
-    build_perfboard_3d_carrier("Perfboard_FR4_Floor2", 18, 24)
-    build_perfboard_3d_carrier("Perfboard_FR4_FrontF1", 14, 20)
+    build_perfboard_3d_carrier("Perfboard_FR4_BB2", 18, 24)
+    build_perfboard_3d_carrier("Perfboard_FR4_FB1", 14, 20)
+    build_perfboard_3d_carrier("Perfboard_FR4_FB2", 14, 20)
 
     mods = sorted(PRETTY_DIR.glob("*.kicad_mod"))
     print(f"[OK] Generated {PRETTY_DIR} ({len(mods)} footprints with 3D Models)")

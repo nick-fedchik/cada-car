@@ -36,7 +36,7 @@
 | **M0** | Ініціація та концепт | Item Definition, HARA (`01-item-definition-and-hara.md`), призначення QM / ASIL A | **Виконано** |
 | **M1** | Системна архітектура | FSC/TSC (`02-functional-and-technical-safety-concept.md`), FMEA/FTA (`03-safety-analysis-fmea-and-fta.md`), DFAR (`05-dfar-dependent-failure-analysis.md`), ADR-001..009 | **Виконано** |
 | **M2** | Верифікація проєкту (ПЗ + PCB) | `make -C schematics verify` (0 ERC/DRC/unrouted/parity), `ctest` (3/3 PASS), специфікація SW-SEooC (`06-sw-seooc-cada-fsm.md`), попередній SAR | **Виконано (Conditional)** |
-| **M3** | Збірка та юніт-тести плат (HWE.4) | Передпускова перевірка мультиметром (`pre-power-multimeter-checklist.md`), калібрування MT3608 = 5,00 В, стендові тести Плати № 1 і № 2 (`board-assembly-and-unit-testing.md`) | **Наступний етап (Фаза 2)** |
+| **M3** | Збірка та юніт-тести плат (HWE.4) | Передпускова перевірка мультиметром (`pre-power-multimeter-checklist.md`), калібрування MT3608 = 5,00 В, стендові тести плат BB1 і BB2 (`board-assembly-and-unit-testing.md`) | **Наступний етап (Фаза 2)** |
 | **M4** | Інтеграція системи (SYS.4) | Складання стеків, вимірювання FTTI струмового відсікання (`INA_ALERT → GPIO34` ≤ 10 мс) та deadman (≤ 300 мс) через Pico + LogicTracer (`system-integration-and-testing.md`) | **Заплановано** |
 | **M5** | Приймання та реліз (SYS.5) | Заїзди TC-01..TC-05, закриття Safety Case (`04-safety-verification-and-case.md`), фінальний підпис SAR (`07-sar-safety-assessment-report.md`) | **Заплановано** |
 

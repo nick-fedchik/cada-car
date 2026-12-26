@@ -36,6 +36,7 @@ core.*
 
 # KiCad temporary and backup files
 *-backups/
+.history/
 *.kicad_prl
 *.lck
 *.rpt

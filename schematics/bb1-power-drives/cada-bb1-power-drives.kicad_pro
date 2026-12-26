@@ -351,11 +351,35 @@
       "mpn": "",
       "net_names": "",
       "ref_des": "",
-      "sch_revision": "1.1",
+      "sch_revision": "v2.0",
       "sections": ""
     },
     "layer_pairs": [],
-    "layer_presets": [],
+    "layer_presets": [
+      {
+        "activeLayer": 0,
+        "flipBoard": false,
+        "layers": [
+          0,
+          1,
+          5,
+          17,
+          19,
+          21,
+          23,
+          25,
+          35,
+          39,
+          43,
+          47,
+          49,
+          51,
+          53,
+          55
+        ],
+        "name": "CaDA: вигляд зверху + знизу"
+      }
+    ],
     "viewports": []
   },
   "boards": [],
@@ -614,7 +638,7 @@
     "pinned_symbol_libs": []
   },
   "meta": {
-    "filename": "cada-floor1-power-drives-schematic.kicad_pro",
+    "filename": "cada-bb1-power-drives.kicad_pro",
     "version": 4
   },
   "net_settings": {
@@ -660,7 +684,7 @@
       "step": "",
       "vrml": ""
     },
-    "page_layout_descr_file": ""
+    "page_layout_descr_file": "../libs/cada_titleblock.kicad_wks"
   },
   "schematic": {
     "annotate_start_num": 0,
@@ -777,7 +801,7 @@
       "default_line_thickness": 6.0,
       "default_text_size": 50.0,
       "field_names": [],
-      "hop_over_size_choice": 0,
+      "hop_over_size_choice": 2,
       "intersheets_ref_own_page": true,
       "intersheets_ref_prefix": "[",
       "intersheets_ref_short": false,
@@ -808,16 +832,16 @@
       "options": {},
       "workbook_filename": ""
     },
-    "page_layout_descr_file": "",
+    "page_layout_descr_file": "../libs/cada_titleblock.kicad_wks",
     "plot_directory": "",
     "reuse_designators": true,
     "subpart_first_id": 65,
     "subpart_id_separator": 0,
     "top_level_sheets": [
       {
-        "filename": "cada-floor1-power-drives-schematic.kicad_sch",
+        "filename": "cada-bb1-power-drives.kicad_sch",
         "name": "",
-        "uuid": "b357b42b-b766-431a-93f2-f762bfaa6854"
+        "uuid": "73db006d-eb79-45dd-8b68-ae0b04c5f8cf"
       }
     ],
     "used_designators": "",
@@ -825,7 +849,7 @@
   },
   "sheets": [
     [
-      "b357b42b-b766-431a-93f2-f762bfaa6854",
+      "73db006d-eb79-45dd-8b68-ae0b04c5f8cf",
       ""
     ]
   ],

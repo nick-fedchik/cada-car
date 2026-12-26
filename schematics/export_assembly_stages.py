@@ -18,7 +18,8 @@ from pathlib import Path
 from typing import Callable, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 import math
 
-from export_views import DEFAULT_CLI, normalize_svg_for_web, resolve_cli
+from export_views import DEFAULT_CLI, normalize_svg_for_web, resolve_cli, strip_sheet_panel
+from vrml_cadacar import f1_rc_xy
 
 ROOT = Path(__file__).resolve().parent
 OUT_STAGES_DIR = ROOT.parent / "docs" / "kicad11" / "stages"
@@ -225,7 +226,7 @@ def _prune_dangling_segments_and_vias(
 
 
 def build_stage_pcb(src_pcb: Path, spec: StageSpec, dst_pcb: Path) -> None:
-    raw = src_pcb.read_text(encoding="utf-8")
+    raw = strip_sheet_panel(src_pcb.read_text(encoding="utf-8"))
     head_items: List[str] = ["(kicad_pcb"]
     seg_candidates: List[str] = []
     via_candidates: List[str] = []
@@ -371,11 +372,17 @@ def f1_stage1_seg(chunk: str) -> bool:
         if not c:
             return False
         x1, y1, x2, y2 = c
-        # Star GND main spine along Col L (x = 33.02 mm) + right-edge battery GND bridge 17R..24R..24L
-        if abs(x1 - 33.02) < 0.05 and abs(x2 - 33.02) < 0.05:
+        # Star GND main spine along Col I + C4- return (row 23) + J1 minus bridge 12R -> 11R -> 11I
+        x_i, y_11 = f1_rc_xy(11, "I")
+        x_r, y_12 = f1_rc_xy(12, "R")
+        y_23 = f1_rc_xy(23, "I")[1]
+        if abs(x1 - x_i) < 0.05 and abs(x2 - x_i) < 0.05:
             return True
-        if min(x1, x2) >= 32.95 and min(y1, y2) >= 48.20 and max(y1, y2) <= 66.20:
-            return True
+        if min(x1, x2) >= x_i - 0.07:
+            if any(abs(y1 - y) < 0.05 and abs(y2 - y) < 0.05 for y in (y_11, y_23)):
+                return True
+            if abs(x1 - x_r) < 0.05 and abs(x2 - x_r) < 0.05 and max(y1, y2) <= y_12 + 0.07:
+                return True
     return False
 
 
@@ -385,88 +392,74 @@ def f1_stage2_seg(chunk: str) -> bool:
 
 F2_STAGE1_NETS = {
     "GND", "+3V3", "+5V_LOGIC", "/+5V_LOGIC", "/ESP_VIN", "ESP_VIN",
-    "/FRONT_TX", "FRONT_TX", "/FRONT_RX", "FRONT_RX",
+    "/FRONT_TX", "FRONT_TX", "/FRONT_RX", "FRONT_RX", "/RADAR_OUT", "RADAR_OUT",
     "/DRV_IN1", "DRV_IN1", "/DRV_IN2", "DRV_IN2",
     "/STR_IN3", "STR_IN3", "/STR_IN4", "STR_IN4",
     "/INA_ALERT", "INA_ALERT",
 }
 
-FF1_STAGE1_NETS = {
-    "GND", "+3V3", "+5V_CAM", "/+5V_CAM",
-    "FRONT_TX", "/FRONT_TX", "FRONT_RX", "/FRONT_RX",
-    "CAM_RX0", "/CAM_RX0", "CAM_TX0", "/CAM_TX0",
-    "CAM_BOOT", "/CAM_BOOT",
-    "NOSE_SCL", "/NOSE_SCL", "NOSE_SDA", "/NOSE_SDA",
-    "XSHUT_F", "/XSHUT_F",
-}
-
-
-def ff1_stage1_net_ok(ch: str) -> bool:
-    n = _seg_net(ch)
-    return n in FF1_STAGE1_NETS or n.startswith("Net-(XP2-")
-
 
 STAGES: Sequence[StageSpec] = [
-    # --- Floor 1 (Power & Drives, 70x50 mm, A..R) ---
+    # --- Board BB1 (Back Board, Floor 1 — Power & Drives, 70x50 mm, A..R) ---
     StageSpec(
-        out_name="floor1-stage1.svg",
-        pcb_rel="floor1-power-drives/cada-floor1-power-drives-schematic.kicad_pcb",
-        header_title="Плата № 1 — Етап 1.1: магістраль Star GND (колонка L), правий ввід батареї J1 та контрольні штирі TP1, TP2",
+        out_name="bb1-stage1.svg",
+        pcb_rel="bb1-power-drives/cada-bb1-power-drives.kicad_pcb",
+        header_title="Плата BB1 — Етап 1.1: магістраль Star GND (колонка I), нижній правий ввід батареї J1 та контрольні штирі TP1, TP2",
         right_col_letter="R",
         keep_refs={"J1", "TP1", "TP2"},
         keep_segment_pred=f1_stage1_seg,
         keep_via_pred=lambda _: False,
     ),
     StageSpec(
-        out_name="floor1-stage2.svg",
-        pcb_rel="floor1-power-drives/cada-floor1-power-drives-schematic.kicad_pcb",
-        header_title="Плата № 1 — Етап 1.2: U1 (INA226), U2 (MX1508), один U4 (MT3608 плазом на 4 штирях), C1/C4/C5 (Ø10×13 мм) і калібрування +5,00 В на TP2",
+        out_name="bb1-stage2.svg",
+        pcb_rel="bb1-power-drives/cada-bb1-power-drives.kicad_pcb",
+        header_title="Плата BB1 — Етап 1.2: U1 (INA226), U2 (MX1508 на правому краю), U4 (MT3608 плазом), C1/C4/C5 (Ø10×13 мм) і калібрування +5,00 В на TP2",
         right_col_letter="R",
         keep_refs={
             "U1", "U2", "U4",
             "C1", "C4", "C5",
             "J1", "TP1", "TP2",
-            "JW1", "JW21", "JW22", "JW23", "JW24",
+            "JW1", "JW12", "JW13", "JW14",
         },
         keep_segment_pred=f1_stage2_seg,
         keep_via_pred=lambda _: False,
         prune_dangling=True,
     ),
     StageSpec(
-        out_name="floor1-stage3.svg",
-        pcb_rel="floor1-power-drives/cada-floor1-power-drives-schematic.kicad_pcb",
-        header_title="Плата № 1 — Етап 1.3: роз'єми J2 (23M..23N знизу B.Cu), J3 (зверху), XP1 (14P), XP2 (4P), кормовий U19 (OLED у 21I..21L) і 24 провідники JW1..JW24",
+        out_name="bb1-stage3.svg",
+        pcb_rel="bb1-power-drives/cada-bb1-power-drives.kicad_pcb",
+        header_title="Плата BB1 — Етап 1.3: роз'єми J2, J3 знизу B.Cu в отворах MOTOR_A/B (06Q..09Q), XP1 (10P) і 14 провідників JW1..JW14",
         right_col_letter="R",
         keep_refs={
-            "U1", "U2", "U4", "U19",
+            "U1", "U2", "U4",
             "C1", "C4", "C5",
             "J1", "J2", "J3",
-            "TP1", "TP2", "XP1", "XP2",
-            *(f"JW{k}" for k in range(1, 25)),
+            "TP1", "TP2", "XP1",
+            *(f"JW{k}" for k in range(1, 15)),
         },
         keep_segment_pred=lambda _: True,
         keep_via_pred=lambda _: True,
     ),
 
-    # --- Floor 2 (Central ESP32, Navigation, Rear Lights & Buzzer, 70x50 mm, A..R) ---
+    # --- Board BB2 (Back Board, Floor 2 — ESP32, Navigation, Rear OLED U19, XP2 Bridge, Rear Lights & Buzzer, 70x50 mm, A..R) ---
     StageSpec(
-        out_name="floor2-stage1.svg",
-        pcb_rel="floor2-esp32-sensors/cada-floor2-esp32-sensors-schematic.kicad_pcb",
-        header_title="Плата № 2 — Етап 2.1: підтяжка R3, джампер JP1, штир TP4, фільтр C8/C9, сокети U6 (ESP32) і ліва вилка XP1 (14P)",
+        out_name="bb2-stage1.svg",
+        pcb_rel="bb2-esp32-sensors/cada-bb2-esp32-sensors.kicad_pcb",
+        header_title="Плата BB2 — Етап 2.1: підтяжка R3, джампер JP1, штир TP4, фільтр C8/C9, сокети U6 (ESP32), вилка XP1 (10P) та міст XP2 (5P, 01M..01Q)",
         right_col_letter="R",
-        keep_refs={"R3", "JP1", "TP4", "C8", "C9", "U6", "XP1"},
+        keep_refs={"R3", "JP1", "TP4", "C8", "C9", "U6", "XP1", "XP2"},
         keep_segment_pred=lambda ch: _seg_net(ch) in F2_STAGE1_NETS,
         keep_via_pred=lambda ch: _seg_net(ch) in F2_STAGE1_NETS,
         prune_dangling=True,
     ),
     StageSpec(
-        out_name="floor2-stage2.svg",
-        pcb_rel="floor2-esp32-sensors/cada-floor2-esp32-sensors-schematic.kicad_pcb",
-        header_title="Плата № 2 — Етап 2.2: навігація U7 (HW-127), U10 (LSM6DS3), U15 (VL53L0X_R), зумер BZ1 + R2 та задня автосвітлотехніка J4 + R4..R7",
+        out_name="bb2-stage2.svg",
+        pcb_rel="bb2-esp32-sensors/cada-bb2-esp32-sensors.kicad_pcb",
+        header_title="Плата BB2 — Етап 2.2: навігація U7 (HW-127), U10 (LSM6DS3), U15 (VL53L0X_R), кормовий OLED U19 (24H..24K), зумер BZ1 + R2 та світло J4 (24M..24Q) + R4..R7",
         right_col_letter="R",
         keep_refs={
-            "R3", "JP1", "TP4", "C8", "C9", "U6", "XP1",
-            "U7", "U10", "U15",
+            "R3", "JP1", "TP4", "C8", "C9", "U6", "XP1", "XP2",
+            "U7", "U10", "U15", "U19",
             "R2", "BZ1",
             "R4", "R5", "R6", "R7", "J4",
         },
@@ -474,26 +467,47 @@ STAGES: Sequence[StageSpec] = [
         keep_via_pred=lambda _: True,
     ),
 
-    # --- Unified Front F1 (Fixed ESP32-CAM, VL53L0X, Headlights & Turn Signals, 60x40 mm, A..N) ---
+    # --- Board FB1 (Front Board, Floor 1 — RCWL-0516 radar, VL53L0X, Headlights & Turn Signals, 60x40 mm, A..N) ---
     StageSpec(
-        out_name="front-f1-stage1.svg",
-        pcb_rel="front-f1-sensors/cada-front-f1-sensors.kicad_pcb",
-        header_title="Плата F1 — Етап 3.1: роз'єм моста XP2 (4P), захисні R9, R10, буфер C1 (470 мкФ), C2, джампер JP2, підтяжки R11..R13 і сокети U16 (ESP32-CAM)",
+        out_name="fb1-stage1.svg",
+        pcb_rel="fb1-sensors/cada-fb1-sensors.kicad_pcb",
+        header_title="Плата FB1 — Етап 3.1: міст XP2 (5P, 20F..20J), R9, R10, C2, підтяжки R11..R13 та вилка XF1 (10P, 08A..12B)",
         right_col_letter="N",
-        keep_refs={"XP2", "R9", "R10", "C1", "C2", "JP2", "R11", "R12", "R13", "U16"},
-        keep_segment_pred=ff1_stage1_net_ok,
-        keep_via_pred=ff1_stage1_net_ok,
+        keep_refs={"XP2", "R9", "R10", "C2", "R11", "R12", "R13", "XF1"},
+        keep_segment_pred=lambda _: True,
+        keep_via_pred=lambda _: True,
         prune_dangling=True,
     ),
     StageSpec(
-        out_name="front-f1-stage2.svg",
-        pcb_rel="front-f1-sensors/cada-front-f1-sensors.kicad_pcb",
-        header_title="Плата F1 — Етап 3.2: передній далекомір U14 (VL53L0X), білі фари HL1/HL2 (R4, R5) та жовті поворотники HL3/HL4 (R7, R8)",
+        out_name="fb1-stage2.svg",
+        pcb_rel="fb1-sensors/cada-fb1-sensors.kicad_pcb",
+        header_title="Плата FB1 — Етап 3.2: радар U9 (RCWL-0516), далекомір U14 (VL53L0X), фари HL1/HL2 (R4, R5) та поворотники HL3/HL4 (R7, R8)",
         right_col_letter="N",
         keep_refs={
-            "XP2", "R9", "R10", "C1", "C2", "JP2", "R11", "R12", "R13", "U16",
-            "U14", "R4", "R5", "R7", "R8", "HL1", "HL2", "HL3", "HL4",
+            "XP2", "R9", "R10", "C2", "R11", "R12", "R13", "XF1",
+            "U9", "U14", "R4", "R5", "R7", "R8", "HL1", "HL2", "HL3", "HL4",
         },
+        keep_segment_pred=lambda _: True,
+        keep_via_pred=lambda _: True,
+    ),
+
+    # --- Board FB2 (Front Board, Floor 2 — AI-Thinker ESP32-CAM, 60x40 mm, A..N) ---
+    StageSpec(
+        out_name="fb2-stage1.svg",
+        pcb_rel="fb2-camera/cada-fb2-camera.kicad_pcb",
+        header_title="Плата FB2 — Етап 4.1: вилка XF1 (10P, 08A..12B), C2 (100 нФ), джампер JP2 та буфер C1 (470 мкФ)",
+        right_col_letter="N",
+        keep_refs={"XF1", "C1", "C2", "JP2"},
+        keep_segment_pred=lambda _: True,
+        keep_via_pred=lambda _: True,
+        prune_dangling=True,
+    ),
+    StageSpec(
+        out_name="fb2-stage2.svg",
+        pcb_rel="fb2-camera/cada-fb2-camera.kicad_pcb",
+        header_title="Плата FB2 — Етап 4.2: сокети та камера U16 (ESP32-CAM, 04D..11D / 04M..11M)",
+        right_col_letter="N",
+        keep_refs={"XF1", "C1", "C2", "JP2", "U16"},
         keep_segment_pred=lambda _: True,
         keep_via_pred=lambda _: True,
     ),

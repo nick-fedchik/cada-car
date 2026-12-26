@@ -28,8 +28,8 @@ SHAPES_REL = "${KIPRJMOD}/../libs/CadaCar.3dshapes"
 VRML_MM_SCALE = "0.3937008"  # 1.000 VRML unit == 1.000 mm in KiCad 11 3D raytracer
 P = 2.54
 COL_LETTERS = "ABCDEFGHIJKLMNOPQR"
-FLOOR1_COL_A_X = 5.08
-FLOOR1_ROW_1_Y = 7.62
+FLOOR1_COL_A_X = 60.96  # 24 * 2.54: left half of the A4 board sheet
+FLOOR1_ROW_1_Y = 66.04  # 26 * 2.54
 PCB_THICK_MM = 1.60
 
 # Realistic 3D material diffuse colors
@@ -466,7 +466,6 @@ def build_component_3d_models() -> Dict[str, str]:
         reg(fp_name, b)
 
     make_screw_term("DG301_5.0_3P_Right", [(0, 0), (0, 2 * P), (0, 4 * P)], (-3.2, -1.3, 2.0, 11.46), "+X", CLR_TERM_BLUE)
-    make_screw_term("DT166_5.0_2P_Right", [(0, 0), (0, 2 * P)], (-3.2, -2.0, 2.0, 7.08), "+X", CLR_TERM_BLUE)
     make_screw_term("DT166_5.0_2P_Left", [(0, 0), (0, 2 * P)], (-2.0, -2.0, 3.2, 7.08), "-X", CLR_TERM_BLUE)
     make_screw_term("DT166_5.0_2P_Rear", [(0, 0), (2 * P, 0)], (-2.0, -3.2, 7.08, 2.0), "+Y", CLR_TERM_BLUE)
     make_screw_term("DT166_5.0_2P_Rear_WPT", [(0, 0), (2 * P, 0)], (-2.0, -3.2, 7.08, 2.0), "+Y", CLR_TERM_GREEN)
@@ -515,7 +514,7 @@ def build_component_3d_models() -> Dict[str, str]:
     vb.add_box(cx_bz - 3.6, 0.0, 8.66, 0.32, 1.4, 0.10, CLR_SILK_WHITE)
     reg("Buzzer_Piezo_12mm", vb)
 
-    # 4. Right-angle shrouded IDC 2x8 XP1 (03Q..10R, +X) & v2.0 2x7 XP1 on LEFT edge (04A..10B, mouth facing -X)
+    # 4. Right-angle shrouded IDC 2x8 XP1 (03Q..10R, +X) & v2.0 2x5 XP1 on LEFT edge (06A..10B, mouth facing -X)
     vb = VrmlBuilder()
     cy_xp1 = -3.5 * P
     shroud_y = 7 * P + 7.6
@@ -532,22 +531,22 @@ def build_component_3d_models() -> Dict[str, str]:
             vb.add_polyline([(px, py, 0.0), (px, py, z_row), (10.8, py, z_row)], 0.34, CLR_GOLD, shininess=0.78)
     reg("IDC_RA_2x8_ZL231_16KG", vb)
 
-    # IDC_RA_2x7_ZL231_14KG_Left: origin at Pin 1 (04A), odd pins at x=0 (col A), even pins at x=+P (col B), mouth facing LEFT (-X)!
+    # IDC_RA_2x5_ZL231_10KG_Left: origin at Pin 1 (06A), odd pins at x=0 (col A), even pins at x=+P (col B), mouth facing LEFT (-X)!
     vb = VrmlBuilder()
-    cy_xp14 = -3.0 * P
-    shroud_y14 = 6 * P + 7.6
-    vb.add_box(-1.46, cy_xp14, 4.45, 1.6, shroud_y14, 8.9, CLR_SHROUD, shininess=0.28)
-    vb.add_box(-5.06, cy_xp14, 0.65, 8.6, shroud_y14, 1.3, CLR_SHROUD, shininess=0.28)
-    vb.add_box(-5.06, cy_xp14 + 2.8, 8.25, 8.6, shroud_y14 * 0.34, 1.3, CLR_SHROUD, shininess=0.28)
-    vb.add_box(-5.06, cy_xp14 - 2.8, 8.25, 8.6, shroud_y14 * 0.34, 1.3, CLR_SHROUD, shininess=0.28)
-    vb.add_box(-5.06, cy_xp14 + 0.5 * shroud_y14 - 0.65, 4.45, 8.6, 1.3, 8.9, CLR_SHROUD, shininess=0.28)
-    vb.add_box(-5.06, cy_xp14 - 0.5 * shroud_y14 + 0.65, 4.45, 8.6, 1.3, 8.9, CLR_SHROUD, shininess=0.28)
-    for k in range(7):
+    cy_xp10 = -2.0 * P
+    shroud_y10 = 4 * P + 10.0
+    vb.add_box(-1.46, cy_xp10, 4.45, 1.6, shroud_y10, 8.9, CLR_SHROUD, shininess=0.28)
+    vb.add_box(-5.06, cy_xp10, 0.65, 8.6, shroud_y10, 1.3, CLR_SHROUD, shininess=0.28)
+    vb.add_box(-5.06, cy_xp10 + 2.8, 8.25, 8.6, shroud_y10 * 0.34, 1.3, CLR_SHROUD, shininess=0.28)
+    vb.add_box(-5.06, cy_xp10 - 2.8, 8.25, 8.6, shroud_y10 * 0.34, 1.3, CLR_SHROUD, shininess=0.28)
+    vb.add_box(-5.06, cy_xp10 + 0.5 * shroud_y10 - 0.65, 4.45, 8.6, 1.3, 8.9, CLR_SHROUD, shininess=0.28)
+    vb.add_box(-5.06, cy_xp10 - 0.5 * shroud_y10 + 0.65, 4.45, 8.6, 1.3, 8.9, CLR_SHROUD, shininess=0.28)
+    for k in range(5):
         py = -k * P
         for px, z_row in ((0.0, 5.74), (P, 3.20)):
             _add_solder_joint_bottom(vb, px, py, -2.15)
             vb.add_polyline([(px, py, 0.0), (px, py, z_row), (-8.26, py, z_row)], 0.34, CLR_GOLD, shininess=0.78)
-    reg("IDC_RA_2x7_ZL231_14KG_Left", vb)
+    reg("IDC_RA_2x5_ZL231_10KG_Left", vb)
 
     # 4a-motor. Compact 2.54 mm 2-pin right-angle motor pairs (ZL263-2SG + ZL211-2KG)
     # Note: Conn_Motor_2P_Rear_Bot (J2 on B.Cu at 23O..23P) is rendered directly in world space
@@ -604,27 +603,31 @@ def build_component_3d_models() -> Dict[str, str]:
         vb.add_box(cx_oled + 2.2, -13.25, 5.5 + k_smd * 2.3, 2.0, 0.65, 1.0, (0.68, 0.54, 0.32), shininess=0.35)
     reg("OLED_096_Rear_ZL263_4P", vb)
 
-    # 4b. v2.0 4-pin right-angle inter-stack sockets (ZL263-4SG / XH2.54-4P) & 5-pin XF1 right-edge socket
-    # Conn_Bridge_4P_Fwd: origin at Pin 1 (01L on Floor 1), pins along +X (0..3*P), mouth facing forward (-Y_pcb = +vy!)
-    vb = VrmlBuilder()
-    cx_4p = 1.5 * P
-    vb.add_box(cx_4p, 2.2, 2.75, 4 * P + 1.6, 5.8, 5.5, CLR_SHROUD, shininess=0.30)
-    vb.add_box(cx_4p, 3.8, 2.75, 4 * P - 0.2, 2.8, 3.6, (0.06, 0.07, 0.09), shininess=0.15)
-    for k in range(4):
-        px = k * P
-        _add_solder_joint_bottom(vb, px, 0.0, -2.1)
-        vb.add_polyline([(px, 0.0, 0.0), (px, 0.0, 2.75), (px, 4.6, 2.75)], 0.32, CLR_GOLD, shininess=0.78)
-    reg("Conn_Bridge_4P_Fwd", vb)
+    # 4b. v2.0 5-pin right-angle inter-stack sockets (ZL263-5SG) & 5-pin XF1 right-edge socket
+    # Conn_Bridge_5P_Fwd (BB2 01M..01Q, mouth -Y_pcb = +vy) / _Rear (FB1 20F..20J, mouth +Y_pcb = -vy)
+    cx_5p = 2.0 * P
+    for name, s in (("Conn_Bridge_5P_Fwd", 1.0), ("Conn_Bridge_5P_Rear", -1.0)):
+        vb = VrmlBuilder()
+        vb.add_box(cx_5p, s * 2.2, 2.75, 5 * P + 1.6, 5.8, 5.5, CLR_SHROUD, shininess=0.30)
+        vb.add_box(cx_5p, s * 3.8, 2.75, 5 * P - 0.2, 2.8, 3.6, (0.06, 0.07, 0.09), shininess=0.15)
+        for k in range(5):
+            px = k * P
+            _add_solder_joint_bottom(vb, px, 0.0, -2.1)
+            vb.add_polyline([(px, 0.0, 0.0), (px, 0.0, 2.75), (px, s * 4.6, 2.75)], 0.32, CLR_GOLD, shininess=0.78)
+        reg(name, vb)
 
-    # Conn_Bridge_4P_Rear: origin at Pin 1 (20G on Front F1), pins along +X (0..3*P), mouth facing rear (+Y_pcb = -vy!)
+    # Header_1x5_RCWL0516: pins along +Y_pcb (vy 0..-4*P), 35.9 x 17.3 mm radar PCB extending +X
     vb = VrmlBuilder()
-    vb.add_box(cx_4p, -2.2, 2.75, 4 * P + 1.6, 5.8, 5.5, CLR_SHROUD, shininess=0.30)
-    vb.add_box(cx_4p, -3.8, 2.75, 4 * P - 0.2, 2.8, 3.6, (0.06, 0.07, 0.09), shininess=0.15)
+    cy_r = -2.0 * P
+    for k in range(5):
+        _add_solder_joint_bottom(vb, 0.0, -k * P, -2.1)
+        vb.add_polyline([(0.0, -k * P, 0.0), (0.0, -k * P, 9.0)], 0.32, CLR_GOLD, shininess=0.78)
+    vb.add_box(0.0, cy_r, 4.0, 2.5, 5 * P, 8.0, CLR_SHROUD, shininess=0.30)
+    vb.add_box(16.45, cy_r, 9.0, 35.9, 17.3, 1.2, CLR_PCB_BLUE, shininess=0.38)
+    vb.add_box(10.0, cy_r, 10.1, 8.6, 4.0, 1.1, CLR_IC_BLACK, shininess=0.35)
     for k in range(4):
-        px = k * P
-        _add_solder_joint_bottom(vb, px, 0.0, -2.1)
-        vb.add_polyline([(px, 0.0, 0.0), (px, 0.0, 2.75), (px, -4.6, 2.75)], 0.32, CLR_GOLD, shininess=0.78)
-    reg("Conn_Bridge_4P_Rear", vb)
+        vb.add_box(20.0 + 4.0 * k, cy_r + (4.0 if k % 2 else -4.0), 9.65, 1.0, 8.0, 0.1, CLR_GOLD, shininess=0.78)
+    reg("Header_1x5_RCWL0516", vb)
 
     # Conn_Front_5P_Right: origin at Pin 1 (10N on Front F1 & F2), pins along +Y_pcb (-vy: 0..-4*P), mouth facing +X!
     vb = VrmlBuilder()
@@ -722,7 +725,7 @@ def build_component_3d_models() -> Dict[str, str]:
     reg("ESP32_C3_SuperMini_Transverse", vb)
 
     # 6. U1: INA226_Direct_8plus2 (Photo-realistic 20.0 x 20.5 mm blue PCB from boards12 scan:
-    # 1x8 header at 12J..19J + 4 large Ø3.2 mm rings at (6*P, [0.5, 2.5, 4.5, 6.5]*P), with red 22 AWG leads from 15P/17P into 14.5P/16.5P!)
+    # 1x8 header at 12L..19L + 4 large Ø3.2 mm rings reamed into slots over 12R/14R/16R/18R; V_SHUNT lead at 16R)
     vb = VrmlBuilder()
     for i in range(8):
         py = -i * P
@@ -731,18 +734,14 @@ def build_component_3d_models() -> Dict[str, str]:
         _add_solder_joint_bottom(vb, 0.0, py, -2.15)
     cx_u1, cy_u1 = 7.50, -3.5 * P
     vb.add_box(cx_u1, cy_u1, 3.30, 20.0, 20.5, 1.55, CLR_PCB_BLUE, shininess=0.38)
-    # 4 large Ø3.2 mm plated rings along x = 6*P (15.24 mm): MNT1 (0.5P), IN+ (2.5P), IN- (4.5P), MNT2 (6.5P)
-    for k_ring in (0.5, 2.5, 4.5, 6.5):
-        ry_v = -k_ring * P
-        vb.add_ring_z(6 * P, ry_v, 3.30, 0.92, 1.65, 1.62, CLR_TIN, shininess=0.74, n_sides=18)
-    # Feedthrough red AF-200 power leads rising from adjacent perfboard holes 15P (-3*P) -> 14.5P (-2.5*P) and 17P (-5*P) -> 16.5P (-4.5*P)
-    for r_perf, r_mod in ((3.0, 2.5), (5.0, 4.5)):
-        _add_solder_joint_bottom(vb, 6 * P, -r_perf * P, -2.15)
-        vb.add_polyline(
-            [(6 * P, -r_perf * P, -PCB_THICK_MM - 0.15), (6 * P, -r_perf * P, 1.10), (6 * P, -r_mod * P, 2.40), (6 * P, -r_mod * P, 4.35)],
-            0.34, WIRE_STYLES["RED"][0], shininess=0.25,
-        )
-        vb.add_cone_z(6 * P, -r_mod * P, 4.05, 4.65, 1.25, 0.38, CLR_TIN, shininess=0.74)
+    # 4 large plated rings along x = 6*P, reamed from the half-pitch centre up onto the FR4 hole: MNT1, IN+, IN-, MNT2
+    for k_ring in (0.0, 2.0, 4.0, 6.0):
+        for k_slot in (k_ring, k_ring + 0.5):
+            vb.add_ring_z(6 * P, -k_slot * P, 3.30, 0.92, 1.65, 1.62, CLR_TIN, shininess=0.74, n_sides=18)
+    # V_SHUNT lead from the 16R solder bus up into the IN- slot
+    _add_solder_joint_bottom(vb, 6 * P, -4 * P, -2.15)
+    vb.add_polyline([(6 * P, -4 * P, -PCB_THICK_MM - 0.15), (6 * P, -4 * P, 4.35)], 0.40, CLR_TIN, shininess=0.74)
+    vb.add_cone_z(6 * P, -4 * P, 4.05, 4.65, 1.25, 0.38, CLR_TIN, shininess=0.74)
     # Large R100 2512 shunt resistor centered between IN+ & IN-, MSOP-10 INA226 IC, A0/A1 jumper pads & 4 SMD passives
     vb.add_box(10.6, -3.5 * P, 4.65, 3.2, 6.4, 1.15, (0.10, 0.11, 0.13), shininess=0.25)
     vb.add_box(10.6, -3.5 * P + 2.7, 4.65, 3.24, 1.05, 1.18, CLR_TIN, shininess=0.74)
@@ -755,7 +754,7 @@ def build_component_3d_models() -> Dict[str, str]:
     # 7. U2: MX1508_Direct_8x8 (Photo-realistic 24.8 x 21.0 mm red PCB from boards12 scan:
     # 03D=+(0,0), 04D=-(0,-P), [05 empty], 06E..09E=IN1..4(P,-3P..-6P), 06K..09K=MOTOR(7P,-3P..-6P)!)
     vb = VrmlBuilder()
-    mx_pins = [(0.0, 0.0), (0.0, -P)] + [(P, -r * P) for r in range(3, 7)] + [(7 * P, -r * P) for r in range(3, 7)]
+    mx_pins = [(0.0, 0.0), (0.0, -P)] + [(P, -r * P) for r in range(3, 7)]  # MOTOR_A/B pins desoldered: J2/J3 legs replace them
     for px, py in mx_pins:
         vb.add_box(px, py, 1.25, 2.40, 2.40, 2.50, CLR_IC_BLACK, shininess=0.18)
         vb.add_cylinder_z(px, py, 0.0, 4.6, 0.34, CLR_GOLD, shininess=0.78)
@@ -935,74 +934,58 @@ def build_component_3d_models() -> Dict[str, str]:
 
 
 # ==============================================================================
-# 3. Floor 1 SHR v2.0 Real-Dimension Solder Buses & 24 Pure-Bottom AF-200 Wires (`JW1..JW24`)
+# 3. Board BB1 SHR v2.0 Real-Dimension Solder Buses & 14 Pure-Bottom AF-200 Wires (`JW1..JW14`)
 # ==============================================================================
 FLOOR1_SOLDER_BUSES: List[Tuple[str, float, List[Tuple[float, str]]]] = [
-    # Central Star GND spine along 2.54 mm hole centers on B.Cu (hits 21L = U19:GND and 01L = XP2:GND!)
-    ("GND", 0.90, [(24, "L"), (1, "L")]),
-    # Right-edge 2-pin battery J1:2 (17R) + C4- (23Q) -> row 24 -> 24L Star GND (clear around 23M..23N J2!)
-    ("GND", 0.85, [(17, "R"), (24, "R"), (24, "Q"), (23, "Q")]),
-    ("GND", 0.85, [(24, "Q"), (24, "L")]),
-    # Right column Q filter returns: C5- (05Q) -> 05L, C1- (10Q) -> 10L, U1:GND (18J) -> 18L
-    ("GND", 0.70, [(5, "Q"), (5, "L")]),
-    ("GND", 0.70, [(10, "Q"), (10, "L")]),
-    ("GND", 0.65, [(18, "J"), (18, "L")]),
-    # XP1:1,2 (04A, 04B) + U2:GND (04D, avoiding 03D=V_SYS_DRV!) -> 02L Star GND
-    ("GND", 0.75, [(4, "A"), (4, "B"), (2, "B"), (2, "E"), (2, "L")]),
-    ("GND", 0.70, [(4, "D"), (4, "E"), (2, "E")]),
-    # Single flat U4 MT3608 GND pins: VIN- (24D) <-> VOUT- (12D) -> 11D -> 11L Star GND!
-    ("GND", 0.75, [(24, "D"), (12, "D"), (11, "D"), (11, "L")]),
+    # Central Star GND spine along the free column I on B.Cu (23I up to 04I)
+    ("GND", 0.90, [(23, "I"), (4, "I")]),
+    # Battery minus J1:2 (12R) -> one step up -> free row 11 -> 11I Star GND
+    ("GND", 0.85, [(12, "R"), (11, "R"), (11, "I")]),
+    # C4- (23Q) -> 23I Star GND
+    ("GND", 0.85, [(23, "Q"), (23, "I")]),
+    # U1:GND (18L) -> 18I Star GND
+    ("GND", 0.65, [(18, "L"), (18, "I")]),
+    # Unified straight row-04 GND bar: C1- (04G) -> 04I Star GND -> U2:- (04J)
+    ("GND", 0.80, [(4, "G"), (4, "I"), (4, "J")]),
+    # Unified straight row-11 GND bar: U4:VIN- (24D) <-> U4:VOUT- (12D) -> 11D -> 11F (joins C5- at 09F!) -> 11I Star GND
+    ("GND", 0.75, [(24, "D"), (12, "D"), (11, "D"), (11, "F"), (11, "I")]),
+    ("GND", 0.75, [(9, "F"), (11, "F")]),
 
-    # Main battery +BAT: J1:1 (15R) -> feedthrough hole 15P -> U1:IN+ big hole at 14.5P!
-    ("/+BAT",           0.90, [(15, "R"), (15, "P"), (14.5, "P")]),
-    # Shunt output /V_SHUNT: U1:IN- big hole at 16.5P -> feedthrough hole 17P -> TP1 (20N) & C4+ (21Q, +1.3mm below U1)!
-    ("/V_SHUNT",        0.85, [(16.5, "P"), (17, "P"), (20, "P"), (20, "N")]),
-    ("/V_SHUNT",        0.85, [(20, "P"), (21, "P"), (21, "Q")]),
-    # Output +5,00 В filter bridge: TP2 (03N) <-> C5+ (03Q), standing clear outside Ø10mm can C5!
-    ("/+5V_LOGIC",      0.80, [(3, "N"), (3, "Q")]),
-    # Short +3V3 solder bridge from U1:VS (19J) to shifted U19:VCC (21K)!
-    ("/3V3_IO",         0.70, [(19, "J"), (20, "J"), (20, "K"), (21, "K")]),
+    # +BAT needs no bus: J1:1 and U1:IN+ share hole 14R.
+    # Shunt output /V_SHUNT: U1:IN- (16R) -> TP1 (20N) & C4+ (21Q)
+    ("/V_SHUNT",        0.85, [(16, "R"), (20, "R"), (20, "N")]),
+    ("/V_SHUNT",        0.85, [(20, "R"), (21, "R"), (21, "Q")]),
+    # Local motor H-bridge power bridge: C1+ (02G) -> 03G -> U2:+ (03J) — zero wire inductance!
+    ("/V_SYS_DRV",      0.85, [(2, "G"), (3, "G"), (3, "J")]),
+    # Output +5,00 В filter bridge: TP2 (07C) <-> C5+ (07F), standing clear outside Ø10mm can C5!
+    ("/+5V_LOGIC",      0.80, [(7, "C"), (7, "F")]),
 ]
 
-# All 24 pure-bottom AF-200 wires JW1..JW24 in the strict 6-color inventory palette (RED, BLACK, YELLOW, BLUE, GREEN, WHITE):
+# All 14 pure-bottom AF-200 wires JW1..JW14 in the strict 6-color inventory palette (U19 & XP2 moved to BB2!):
 FLOOR1_WIRE_SPECS: List[Tuple[str, str, str, List[Tuple[float, str | float]], List[Tuple[float, str | float]]]] = [
-    # Single U4:VOUT+ (12F) -> TP2/C5+ (03N) -> XP2:2 (01M, +5V_CAM) & XP1:14 (10B, +5V_LOGIC)
-    ("JW1",  "RED",    "BOT", [], [(3, "N"), (3, "M.4"), (12, "M.4"), (12, "F")]),
-    ("JW2",  "RED",    "BOT", [], [(3, "N"), (1, "N.5"), (1, "M")]),
-    ("JW3",  "RED",    "BOT", [], [(3, "N"), (3.5, "N"), (3.5, "M.8"), (10.6, "M.8"), (10.6, "B"), (10, "B")]),
+    # Single U4:VOUT+ (12F) -> TP2/C5+ (07C..07F) -> XP1:10 (10B, +5V_LOGIC to BB2 & FB1)
+    ("JW1",  "RED",    "BOT", [], [(7, "C"), (11.4, "C"), (11.4, "F"), (12, "F")]),
+    ("JW2",  "RED",    "BOT", [], [(7, "C"), (10, "C"), (10, "B")]),
 
-    # UART bridge XP1:3..4 <-> XP2:3..4
-    ("JW4",  "GREEN",  "BOT", [], [(5, "B"), (4.5, "B"), (4.5, "C.3"), (1.5, "C.3"), (1.5, "N"), (1, "N")]),
-    ("JW5",  "BLUE",   "BOT", [], [(5, "A"), (5, "A.4"), (1.8, "A.4"), (1.8, "O"), (1, "O")]),
+    # Single XP1 ground return from XP1:5 (08A) -> U4:VOUT- (12D) [BLACK AF-200]
+    ("JW3",  "BLACK",  "BOT", [], [(12, "D"), (11.4, "D"), (11.4, "A.5"), (8, "A.5"), (8, "A")]),
 
-    # Motor B -> front steering M2 (J3 top at 01H..01I) & Motor A -> rear traction M1 (J2 bottom B.Cu at 23M..23N)
-    ("JW6",  "YELLOW", "BOT", [], [(8, "K"), (8, "L.4"), (2.4, "L.4"), (2.4, "H"), (1, "H")]),
-    ("JW7",  "WHITE",  "BOT", [], [(9, "K"), (9, "K.5"), (2.8, "K.5"), (2.8, "I"), (1, "I")]),
-    ("JW8",  "YELLOW", "BOT", [], [(6, "K"), (6, "M.3"), (22.0, "M.3"), (22.0, "M"), (23, "M")]),
-    ("JW9",  "WHITE",  "BOT", [], [(7, "K"), (7, "M.7"), (22.4, "M.7"), (22.4, "N"), (23, "N")]),
+    # 4 PWM inputs of right-edge MX1508 U2 (06K=IN1 DRV_IN1, 07K=IN2 DRV_IN2, 08K=IN3 STR_IN3, 09K=IN4 STR_IN4) [YELLOW AF-200]
+    ("JW4",  "YELLOW", "BOT", [], [(6, "A"), (5.6, "A"), (5.6, "J.4"), (9, "J.4"), (9, "K")]),
+    ("JW5",  "YELLOW", "BOT", [], [(6, "B"), (6.0, "J.0"), (8, "J.0"), (8, "K")]),
+    ("JW6",  "YELLOW", "BOT", [], [(7, "K"), (6.4, "K"), (6.4, "A"), (7, "A")]),
+    ("JW7",  "YELLOW", "BOT", [], [(7, "B"), (6.8, "B"), (6.8, "I.6"), (6, "I.6"), (6, "K")]),
 
-    # 3rd ground return from XP1:9 (08A) -> U4:VOUT- (12D) [BLACK AF-200]
-    ("JW10", "BLACK",  "BOT", [], [(12, "D"), (11.4, "D"), (11.4, "B.4"), (8, "B.4"), (8, "A")]),
+    # Direct short I2C + INA_ALERT + 3V3_IO branch from XP1:6..9 solely to U1 INA226 (15L..19L)
+    ("JW8",  "BLUE",   "BOT", [], [(8, "B"), (8.5, "B"), (8.5, "H.4"), (15, "H.4"), (15, "L")]),
+    ("JW9",  "BLUE",   "BOT", [], [(16, "L"), (16, "H.0"), (9, "H.0"), (9, "A")]),
+    ("JW10", "GREEN",  "BOT", [], [(17, "L"), (17, "G.6"), (9.4, "G.6"), (9.4, "B"), (9, "B")]),
+    ("JW11", "RED",    "BOT", [], [(19, "L"), (19, "G.2"), (10.5, "G.2"), (10.5, "A"), (10, "A")]),
 
-    # 4 PWM inputs of single MX1508 U2 (06E=IN1 DRV_IN1, 07E=IN2 DRV_IN2, 08E=IN3 STR_IN3, 09E=IN4 STR_IN4) [YELLOW AF-200]
-    ("JW11", "YELLOW", "BOT", [], [(6, "A"), (5.5, "A"), (5.5, "C.3"), (9, "C.3"), (9, "E")]),
-    ("JW12", "YELLOW", "BOT", [], [(6, "B"), (6, "D.2"), (8, "D.2"), (8, "E")]),
-    ("JW13", "YELLOW", "BOT", [], [(7, "E"), (7.4, "E"), (7.4, "A"), (7, "A")]),
-    ("JW14", "YELLOW", "BOT", [], [(7, "B"), (6.5, "B"), (6.5, "E"), (6, "E")]),
-
-    # INA_ALERT [BLUE], I2C_SCL [BLUE], I2C_SDA [GREEN], 3V3_IO [RED] & Rear OLED U19 (21I=SDA, 21J=SCL)
-    ("JW15", "BLUE",   "BOT", [], [(8, "B"), (8.5, "B"), (8.5, "E.4"), (15, "E.4"), (15, "J")]),
-    ("JW16", "BLUE",   "BOT", [], [(16, "J"), (16, "G"), (11.2, "G"), (11.2, "C.3"), (9, "C.3"), (9, "A")]),
-    ("JW17", "GREEN",  "BOT", [], [(17, "J"), (17, "G.5"), (11.6, "G.5"), (11.6, "B"), (9, "B")]),
-    ("JW18", "RED",    "BOT", [], [(19, "J"), (19, "H"), (10.4, "H"), (10.4, "A"), (10, "A")]),
-    ("JW19", "BLUE",   "BOT", [], [(16, "J"), (21, "J")]),
-    ("JW20", "GREEN",  "BOT", [], [(17, "J"), (17, "I"), (21, "I")]),
-
-    # +BAT sense to U1:VBS (14J), C4+ (21Q) -> U4:VIN+ (24F), and Kelvin motor branch 17P -> C1+ (08Q) -> U2:+ (03D)!
-    ("JW21", "RED",    "BOT", [], [(15, "P"), (14, "P"), (14, "J")]),
-    ("JW22", "RED",    "BOT", [], [(21, "Q"), (21, "P.4"), (22.0, "P.4"), (22.0, "F"), (24, "F")]),
-    ("JW23", "RED",    "BOT", [], [(17, "P"), (17, "O.4"), (8, "O.4"), (8, "Q")]),
-    ("JW24", "RED",    "BOT", [], [(8, "Q"), (7.4, "Q"), (7.4, "N.6"), (2.4, "N.6"), (2.4, "D"), (3, "D")]),
+    # +BAT sense to U1:VBS (14L), C4+ (21Q) -> U4:VIN+ (24F), and Kelvin motor branch 16R -> C1+ (02G -> 03J U2:+)!
+    ("JW12", "RED",    "BOT", [], [(14, "R"), (14, "L")]),
+    ("JW13", "RED",    "BOT", [], [(21, "Q"), (21, "P.4"), (24, "P.4"), (24, "F")]),
+    ("JW14", "RED",    "BOT", [], [(16, "R"), (16, "O.4"), (10.4, "O.4"), (10.4, "I.5"), (2, "I.5"), (2, "G")]),
 ]
 
 
@@ -1244,9 +1227,9 @@ def build_floor1_perfboard_and_jumpers(
     """
     PRETTY_DIR.mkdir(parents=True, exist_ok=True)
     SHAPES_DIR.mkdir(parents=True, exist_ok=True)
-    for stale_mod in PRETTY_DIR.glob("Jumper_f1_*.kicad_mod"):
+    for stale_mod in PRETTY_DIR.glob("Jumper_bb1_*.kicad_mod"):
         stale_mod.unlink()
-    for stale_wrl in SHAPES_DIR.glob("Jumper_f1_*.wrl"):
+    for stale_wrl in SHAPES_DIR.glob("Jumper_bb1_*.wrl"):
         stale_wrl.unlink()
 
     # 1. Compute all holes touched by component pins or B.Cu solder buses
@@ -1275,17 +1258,14 @@ def build_floor1_perfboard_and_jumpers(
     comp_hole_set = {(r, COL_LETTERS.index(c)) for r, c in occupied_component_holes if isinstance(r, int)}
     # Exclude NPTH drill pads inside component courtyards so KiCad 11 DRC `npth_inside_courtyard` = 0!
     courtyard_boxes = [
-        (3,  "A", 12, "B"),  # XP1 v2.0 14-pin IDC on left edge (04A..10B)
-        (1,  "K", 2,  "P"),  # XP2 v2.0 4-pin right-angle socket (01L..01O)
-        (1,  "G", 2,  "J"),  # J3 compact front steering motor pair (01H..01I)
-        (2,  "C", 10, "M"),  # U2 real 21x25 mm MX1508 (03D..09K, overhang C..M)
+        (4,  "A", 12, "B"),  # XP1 10-pin IDC (06A..10B); its courtyard ear reaches the row-04 drill centres
+        (1,  "E", 5,  "I"),  # Ø10x13 mm C1 (02G..04G) right next to U2:+
+        (5,  "C", 10, "H"),  # Ø10x13 mm C5 (07F..09F) + TP2 (07C) above U4
+        (2,  "I", 10, "R"),  # U2 real 21x25 mm MX1508 at right edge (03J..09Q) + bottom J2/J3 (06Q..09Q)
         (11, "B", 24, "H"),  # Single flat U4 real 17x37 mm MT3608 (12D..24F)
-        (11, "I", 20, "Q"),  # U1 real 20x20.5 mm INA226 (12J..19J + 14.5P/16.5P) + TP1 (20N)
-        (2,  "N", 11, "R"),  # Ø10x13 mm C5 (03Q..05Q) + TP2 (03N) & C1 (08Q..10Q)
-        (14, "Q", 18, "R"),  # Right-edge 2-pin battery J1 (15R..17R)
+        (11, "K", 20, "R"),  # U1 real 20x20.5 mm INA226 (12L..19L + slots over col R) + TP1 (20N)
+        (11, "Q", 15, "R"),  # Bottom-mounted 2-pin battery terminal J1 (12R..14R)
         (19, "N", 24, "R"),  # Ø10x13 mm C4 (21Q..23Q) + TP1 (20N)
-        (21, "I", 24, "L"),  # Shifted U19 rear OLED (21I..24L)
-        (22, "M", 24, "N"),  # J2 bottom-mounted rear motor pair (23M..23N)
     ]
     crtyd_holes: set[Tuple[int, int]] = set()
     for r0, c0, r1, c1 in courtyard_boxes:
@@ -1294,7 +1274,7 @@ def build_floor1_perfboard_and_jumpers(
                 crtyd_holes.add((rr, cc))
     active_holes = comp_hole_set | bus_holes | crtyd_holes
 
-    # 2. Build `Perfboard_FR4_Floor1` (origin at (0, 0) world! Wait: place at 01A = (5.08, 7.62) so local = world - (5.08, 7.62))
+    # 2. Build `Perfboard_FR4_Floor1`: footprint is placed at hole 01A, so local = world - (FLOOR1_COL_A_X, FLOOR1_ROW_1_Y)
     ox, oy = FLOOR1_COL_A_X, FLOOR1_ROW_1_Y
     vb_pb = VrmlBuilder()
 
@@ -1330,28 +1310,37 @@ def build_floor1_perfboard_and_jumpers(
         vb_pb.add_cone_z(vx, vy, -PCB_THICK_MM, -PCB_THICK_MM - 0.20, 0.66, 0.28, solder_bus_rgb, specular=(0.82, 0.85, 0.88), shininess=0.72)
 
     # Note: In v2.0, XP2 is a clean top-mounted 4-pin right-angle socket (`Conn_Bridge_4P_Fwd` at 01L..01O).
-    # Bottom-mounted J2 (M1 rear traction motor 2P right-angle socket at 23M=M1+, 23N=M1- on B.Cu!)
-    # is rendered directly in exact unflipped world space here so flip_items() never mirrors/shifts its 3D housing!
-    vx_j2_m = 12.0 * P
-    vx_j2_n = 13.0 * P
-    cx_j2_v = 0.5 * (vx_j2_m + vx_j2_n)
-    vy_j2_23 = -22.0 * P
-    vb_pb.add_box(cx_j2_v, vy_j2_23 - 4.4, -PCB_THICK_MM - 2.15, 2 * P + 0.2, 8.4, 4.3, CLR_SHROUD, shininess=0.30)
-    for vx_jp in (vx_j2_m, vx_j2_n):
-        vb_pb.add_cone_z(vx_jp, vy_j2_23, 0.0, 0.42, 0.64, 0.24, solder_joint_rgb, specular=(0.82, 0.85, 0.88), shininess=0.72)
-        vb_pb.add_polyline(
-            [(vx_jp, vy_j2_23, 0.35), (vx_jp, vy_j2_23, -PCB_THICK_MM - 2.15), (vx_jp, vy_j2_23 - 8.2, -PCB_THICK_MM - 2.15)],
-            0.32, CLR_GOLD, shininess=0.78,
-        )
+    # Bottom-mounted J2 (M1 rear traction at 06Q..07Q) & J3 (M2 front steering at 08Q..09Q), legs passing up through
+    # the MX1508 MOTOR_A/B holes, facing +X right! Rendered in exact unflipped world space.
+    vx_q = 16.0 * P
+    for vy_pair_c, rows_pair in ((-5.5 * P, (-5.0 * P, -6.0 * P)), (-7.5 * P, (-7.0 * P, -8.0 * P))):
+        vb_pb.add_box(vx_q + 4.3, vy_pair_c, -PCB_THICK_MM - 2.15, 8.2, 2 * P - 0.22, 4.3, CLR_SHROUD, shininess=0.30)
+        for vy_pin in rows_pair:
+            vb_pb.add_cone_z(vx_q, vy_pin, 4.05, 4.65, 0.90, 0.34, solder_joint_rgb, specular=(0.82, 0.85, 0.88), shininess=0.72)
+            vb_pb.add_polyline(
+                [(vx_q, vy_pin, 4.4), (vx_q, vy_pin, -PCB_THICK_MM - 2.15), (vx_q + 8.0, vy_pin, -PCB_THICK_MM - 2.15)],
+                0.32, CLR_GOLD, shininess=0.78,
+            )
+
+    # Bottom-mounted screw terminal J1 (12R=GND, 14R=+BAT), mouth +X, pins soldered into the reamed INA226 slots
+    vx_r = 17.0 * P
+    z_face = -PCB_THICK_MM - 10.0
+    vb_pb.add_box(vx_r - 0.6, -12.0 * P, -PCB_THICK_MM - 5.0, 5.2, 2 * P + 4.0, 10.0, CLR_TERM_BLUE, shininess=0.38)
+    for vy_pin in (-11.0 * P, -13.0 * P):
+        vb_pb.add_polyline([(vx_r, vy_pin, -PCB_THICK_MM), (vx_r, vy_pin, 4.4)], 0.50, CLR_TIN, shininess=0.74)
+        vb_pb.add_cone_z(vx_r, vy_pin, 4.05, 4.75, 1.10, 0.45, solder_joint_rgb, specular=(0.82, 0.85, 0.88), shininess=0.72)
+        vb_pb.add_cylinder_z(vx_r, vy_pin, z_face - 0.05, z_face + 0.05, 1.45, (0.08, 0.12, 0.18), shininess=0.15)
+        vb_pb.add_cylinder_z(vx_r, vy_pin, z_face - 0.10, z_face + 0.10, 1.22, CLR_STEEL, specular=(0.75, 0.75, 0.78), shininess=0.78)
+        vb_pb.add_box(vx_r + 1.65, vy_pin, -PCB_THICK_MM - 4.0, 0.8, 2.4, 3.2, (0.08, 0.09, 0.11), shininess=0.1)
 
     # Unobstructed outer 3D coordinate ruler bars (`A..R` & `01..24`) placed outside all connector overhangs!
-    # Board Edge.Cuts: x=[1.67..51.67], y=[1.83..71.83]; XP2 overhangs to y=-3.2, XP1 overhangs to x=56.2, J2/XS2 to y=68.0
+    # All ruler positions are relative to hole 01A (the carrier origin), independent of the sheet position.
     ruler_bar_clr = (0.91, 0.90, 0.86)
     ruler_ink_clr = (0.16, 0.20, 0.26)
     z_bar = -0.80
-    # Top & bottom horizontal coordinate strips (`A..R` at y_world = -13.0 and y_world = 77.0, completely clear of XP2's 3D shroud!)
-    cx_brd_v = 26.67 - ox
-    for y_w in (-13.0, 77.0):
+    # Top & bottom horizontal coordinate strips (`A..R`), completely clear of XP2's 3D shroud!
+    cx_brd_v = 8.5 * P
+    for y_w in (oy - 20.62, oy + 69.38):
         vy_b = -(y_w - oy)
         vb_pb.add_box(cx_brd_v, vy_b, z_bar, 48.0, 3.0, 0.30, ruler_bar_clr, shininess=0.15)
         for ci in range(18):
@@ -1359,9 +1348,9 @@ def build_floor1_perfboard_and_jumpers(
             vx_c = (FLOOR1_COL_A_X + ci * P) - ox
             draw_vrml_label(vb_pb, ch, vx_c, vy_b, z_bar + 0.18, char_h=1.25, clr=ruler_ink_clr, mirror_x=False)
             draw_vrml_label(vb_pb, ch, vx_c, vy_b, z_bar - 0.18, char_h=1.25, clr=ruler_ink_clr, mirror_x=True)
-    # Left & right vertical coordinate strips (`01..24` at x_world = -6.0 and x_world = 65.5, clear of XP1's 9mm 3D height!)
-    cy_brd_v = -(36.83 - oy)
-    for x_w in (-6.0, 65.5):
+    # Left & right vertical coordinate strips (`01..24`), clear of XP1's 9mm 3D height!
+    cy_brd_v = -11.5 * P
+    for x_w in (ox - 11.08, ox + 60.42):
         vx_b = x_w - ox
         vb_pb.add_box(vx_b, cy_brd_v, z_bar, 4.2, 62.5, 0.30, ruler_bar_clr, shininess=0.15)
         for r in range(1, 25):
@@ -1370,18 +1359,18 @@ def build_floor1_perfboard_and_jumpers(
             draw_vrml_label(vb_pb, lbl, vx_b, vy_r, z_bar + 0.18, char_h=1.05, clr=ruler_ink_clr, mirror_x=False)
             draw_vrml_label(vb_pb, lbl, vx_b, vy_r, z_bar - 0.18, char_h=1.05, clr=ruler_ink_clr, mirror_x=True)
 
-    pb_wrl = "Perfboard_FR4_Floor1.wrl"
+    pb_wrl = "Perfboard_FR4_BB1.wrl"
     vb_pb.save(SHAPES_DIR / pb_wrl)
     pb_mod = "\n".join([
-        '(footprint "Perfboard_FR4_Floor1"',
+        '(footprint "Perfboard_FR4_BB1"',
         '  (version 20241229)',
         '  (generator "cada_kicad11_libgen")',
         '  (generator_version "11.0")',
         '  (layer "F.Cu")',
-        '  (descr "50x70 mm 18x24 FR4 perfboard carrier with 3D HASL rings, solder buses & silkscreen grid")',
+        '  (descr "50x70 mm 18x24 FR4 perfboard carrier BB1 with 3D HASL rings, solder buses & silkscreen grid")',
         '  (attr board_only exclude_from_pos_files exclude_from_bom)',
         '  (property "Reference" "H**" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 0.8 0.8) (thickness 0.12))))',
-        '  (property "Value" "Perfboard_FR4_Floor1" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 0.8 0.8) (thickness 0.12))))',
+        '  (property "Value" "Perfboard_FR4_BB1" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 0.8 0.8) (thickness 0.12))))',
         *np_pads,
         f'  (model "{SHAPES_REL}/{pb_wrl}"',
         '    (offset (xyz 0 0 0))',
@@ -1390,7 +1379,7 @@ def build_floor1_perfboard_and_jumpers(
         '  )',
         ')',
     ]) + "\n"
-    (PRETTY_DIR / "Perfboard_FR4_Floor1.kicad_mod").write_text(pb_mod, encoding="utf-8")
+    (PRETTY_DIR / "Perfboard_FR4_BB1.kicad_mod").write_text(pb_mod, encoding="utf-8")
 
     # 3. Assign collision-free direct point-to-point 3D Bezier arches (0 sharp 90-deg corners in 3D!)
     # Short wires sit closest to the FR4 surface; longer cross-wires arch smoothly over them.
@@ -1454,9 +1443,9 @@ def build_floor1_perfboard_and_jumpers(
         vb_target.add_polyline(pts[i0 : i1 + 1], w_rad, ins_rgb, shininess=0.22)
 
     out_jumpers: Dict[str, Tuple[str, Tuple[int, str]]] = {}
-    for old_jw in PRETTY_DIR.glob("Jumper_f1_JW*.kicad_mod"):
+    for old_jw in PRETTY_DIR.glob("Jumper_bb1_JW*.kicad_mod"):
         old_jw.unlink()
-    for old_wrl in SHAPES_DIR.glob("Jumper_f1_JW*.wrl"):
+    for old_wrl in SHAPES_DIR.glob("Jumper_bb1_JW*.wrl"):
         old_wrl.unlink()
     for wref, clr_key, mode, tpts, bpts in FLOOR1_WIRE_SPECS:
         rgb_3d, w_2d = WIRE_STYLES[clr_key]
@@ -1525,7 +1514,7 @@ def build_floor1_perfboard_and_jumpers(
             gfx_lines.append(f'  (fp_circle (center {dx_end:.3f} {dy_end:.3f}) (end {dx_end + 0.22:.3f} {dy_end:.3f}) (stroke (width {w_2d:.2f}) (type solid)) (fill none) (layer "User.1"))')
             pad1_lyr, pad2_lyr = '"B.Cu"', '"F.Cu"'
 
-        fp_name = f"Jumper_f1_{wref}"
+        fp_name = f"Jumper_bb1_{wref}"
         wrl_name = f"{fp_name}.wrl"
         vb_w.save(SHAPES_DIR / wrl_name)
         mod_txt = "\n".join([
@@ -1560,13 +1549,14 @@ def build_perfboard_3d_carrier(
     nrows: int,
     tracks_3d: Sequence[Tuple[bool, float, float, float, float, str]] = (),
     vias_3d: Sequence[Tuple[float, float, str]] = (),
+    origin: Tuple[float, float] = (FLOOR1_COL_A_X, FLOOR1_ROW_1_Y),
 ) -> None:
     """Build a 3D FR4 perfboard carrier (`Perfboard_FR4_Floor2`, `Perfboard_FR4_FrontF1`) with
     HASL tin rings, dual-sided 3D coordinate rulers, AND 3D solder buses & insulated hookup wires!
     """
     PRETTY_DIR.mkdir(parents=True, exist_ok=True)
     SHAPES_DIR.mkdir(parents=True, exist_ok=True)
-    ox, oy = FLOOR1_COL_A_X, FLOOR1_ROW_1_Y
+    ox, oy = origin
     vb_pb = VrmlBuilder()
 
     for ci in range(ncols):

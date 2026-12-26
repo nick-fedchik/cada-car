@@ -34,7 +34,7 @@
   (pad "R7" thru_hole circle (at 20.320 25.400) (size 1.600 1.600) (drill 0.950) (layers "*.Cu" "*.Mask"))
   (pad "L6" thru_hole circle (at 22.860 0.000) (size 1.600 1.600) (drill 0.950) (layers "*.Cu" "*.Mask"))
   (pad "R6" thru_hole circle (at 22.860 25.400) (size 1.600 1.600) (drill 0.950) (layers "*.Cu" "*.Mask"))
-  (pad "" thru_hole circle (at 25.400 0.000) (size 1.600 1.600) (drill 0.950) (layers "*.Cu" "*.Mask"))
+  (pad "L5" thru_hole circle (at 25.400 0.000) (size 1.600 1.600) (drill 0.950) (layers "*.Cu" "*.Mask"))
   (pad "R5" thru_hole circle (at 25.400 25.400) (size 1.600 1.600) (drill 0.950) (layers "*.Cu" "*.Mask"))
   (pad "L4" thru_hole circle (at 27.940 0.000) (size 1.600 1.600) (drill 0.950) (layers "*.Cu" "*.Mask"))
   (pad "" thru_hole circle (at 27.940 25.400) (size 1.600 1.600) (drill 0.950) (layers "*.Cu" "*.Mask"))

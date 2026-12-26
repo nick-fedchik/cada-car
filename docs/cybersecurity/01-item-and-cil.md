@@ -13,7 +13,7 @@ flowchart LR
     EXT_WIFI["Зовнішній ефір Wi-Fi 2,4 ГГц<br/>(радіус 20–50 м, сусідні квартири)"] -. "IF-01: WPA2-PSK<br/>IF-02: UDP :4210<br/>IF-03: HTTP OTA / MJPEG" .-> ESP["ESP32-DOWD-V3<br/>(Flash 4 МБ + NVS + RAM)"]
     EXT_USB["Фізичний порт USB-C<br/>(CH340, лівий борт)"] -. "IF-04: UART0 / ROM Bootloader" .-> ESP
     ESP <-- "IF-05: UART2 (внутр. шлейф)" --> CAM["ESP32-CAM (опційно)"]
-    ESP -- "IF-06: ШІМ + I²C (внутр. XP1)" --> PWR["Плата № 1 (MX1508 + INA226)"]
+    ESP -- "IF-06: ШІМ + I²C (внутр. XP1)" --> PWR["BB1 (MX1508 + INA226)"]
 ```
 
 *Рис. 1. Діаграма. Поверхня атаки (Attack Surface) бортової системи CaDA Rover.*

@@ -22,7 +22,7 @@
       "mpn": "",
       "net_names": "",
       "ref_des": "",
-      "sch_revision": "1.1",
+      "sch_revision": "v2.0",
       "sections": ""
     },
     "layer_pairs": [],
@@ -331,7 +331,7 @@
       "step": "",
       "vrml": ""
     },
-    "page_layout_descr_file": ""
+    "page_layout_descr_file": "../libs/cada_titleblock.kicad_wks"
   },
   "schematic": {
     "annotate_start_num": 0,
@@ -448,7 +448,7 @@
       "default_line_thickness": 6.0,
       "default_text_size": 50.0,
       "field_names": [],
-      "hop_over_size_choice": 0,
+      "hop_over_size_choice": 2,
       "intersheets_ref_own_page": true,
       "intersheets_ref_prefix": "[",
       "intersheets_ref_short": false,
@@ -479,7 +479,7 @@
       "options": {},
       "workbook_filename": ""
     },
-    "page_layout_descr_file": "",
+    "page_layout_descr_file": "../libs/cada_titleblock.kicad_wks",
     "plot_directory": "",
     "reuse_designators": true,
     "subpart_first_id": 65,
@@ -488,7 +488,7 @@
       {
         "filename": "cada-stock-chassis-schematic.kicad_sch",
         "name": "",
-        "uuid": "1b096b6c-bdf8-4464-9bdb-0544ace2bdc1"
+        "uuid": "45cdd873-3668-4e1f-8649-25550dce28a6"
       }
     ],
     "used_designators": "",
@@ -496,7 +496,7 @@
   },
   "sheets": [
     [
-      "1b096b6c-bdf8-4464-9bdb-0544ace2bdc1",
+      "45cdd873-3668-4e1f-8649-25550dce28a6",
       ""
     ]
   ],

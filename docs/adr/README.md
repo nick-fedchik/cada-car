@@ -17,6 +17,6 @@
 | [ADR-007](ADR-007-fail-closed-fsm-and-watchdog.md) | Автомат безпеки (Fail-Closed), захист керма F130 та сторожовий таймер 300 мс | Прийнято (PoC-1) | STK-03, SYS-05, SYS-06, SW-04..06 |
 | [ADR-008](ADR-008-os-free-core-with-freertos-to-zephyr-layout.md) | OS-free ядро C11 і розділення прошивок на FreeRTOS та Zephyr RTOS | Прийнято (`ctest`) | STK-10, SYS-08, SW-01, SW-02, SW-10 |
 | [ADR-009](ADR-009-kicad11-headless-kipy-cad-pipeline.md) | Нативний конвеєр проєктування схем і плат у KiCad 11 (`kipy` + `kicad11-cli`) | Прийнято (6/6 проєктів) | STK-08, SYS-10, HW-10 |
-| [ADR-010](ADR-010-front-esp32c3-coprocessor-4pin-uart-bridge.md) | Єдина передня плата F1 на базі ESP32-CAM та 4-жильного моста UART з енергозбереженням (v2.0) | Прийнято (SHR v2.0) | SHR-07, SHR-11, SHR-13, SHR-15, SYS-08, SYS-11..14, HW-13, SW-11 |
+| [ADR-010](ADR-010-front-esp32c3-coprocessor-4pin-uart-bridge.md) | Двоповерховий носовий стек FB1 (радар) + FB2 (ESP32-CAM) та 5-жильний міст із енергозбереженням камери (v2.0) | Прийнято (SHR v2.0) | SHR-07, SHR-11, SHR-13, SHR-15, SYS-08, SYS-11..14, HW-13, SW-11 |
 
 Повна зведена специфікація системи за цими рішеннями наведена у [`../system-architecture-spec.md`](../system-architecture-spec.md).
