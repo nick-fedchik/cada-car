@@ -781,12 +781,14 @@ def write_footprint(
     val_size: float | None = None,
     show_b_fab_text: bool = True,
     crtyd_rect: tuple[float, float, float, float] | None = None,
+    joined_pads: bool = False,
     descr: str = "",
 ) -> None:
     """Write a KiCad 11 .kicad_mod footprint with detailed F.Fab & mirrored B.Fab outlines + Extruded 3D Body.
 
     pads tuple: (pad_num, x_mm, y_mm, shape['rect'|'circle'|'oval'|'smd'|'smd_oval'], size_mm, drill_mm)
     'smd*' pads are F.Cu only (no drill); 'smd_oval' takes size_mm as (width, height).
+    joined_pads: same-numbered pads are connected by the module's own copper.
     Use pad_num="" for unnumbered mechanical socket holes (e.g. unused ESP32 pins).
     """
     x0, y0, x1, y1 = fab_rect
@@ -877,6 +879,8 @@ def write_footprint(
             "  )",
         ])
 
+    if joined_pads:
+        lines.append("  (duplicate_pad_numbers_are_jumpers yes)")
     lines.append(")")
     (PRETTY_DIR / f"{name}.kicad_mod").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -1253,8 +1257,8 @@ def build_footprint_library() -> None:
         "INA226_Direct_8plus2", "U",
         (-2.5, -1.35, 6 * P + 2.26, 7 * P + 1.35),
         [
-            ("",  0.0,   0 * P,   "circle", 1.6, 0.95),  # 12L: IN+ header pin
-            ("",  0.0,   1 * P,   "circle", 1.6, 0.95),  # 13L: IN- header pin
+            ("1", 0.0,   0 * P,   "circle", 1.6, 0.95),  # 12L: IN+ header pin, joined to 14R by the module copper
+            ("5", 0.0,   1 * P,   "circle", 1.6, 0.95),  # 13L: IN- header pin, joined to 16R by the module copper
             ("2", 0.0,   2 * P,   "circle", 1.6, 0.95),  # 14L: VBS (VBUS)
             ("8", 0.0,   3 * P,   "circle", 1.6, 0.95),  # 15L: ALE (INA_ALERT)
             ("7", 0.0,   4 * P,   "circle", 1.6, 0.95),  # 16L: SCL
@@ -1271,6 +1275,7 @@ def build_footprint_library() -> None:
             for line in reamed_slot(6 * P, k * P, (k + 0.5) * P)
         ],
         crtyd_rect=(-1.0, -1.0, 6 * P - 0.8, 7 * P + 1.0),  # ends before the J1 holes at col R
+        joined_pads=True,
         descr="Real INA226 20x20.5 mm module (1x8 header 12L..19L; rings reamed onto col R: 14R=IN+, 16R=IN-)",
     )
 
@@ -1347,31 +1352,31 @@ def build_footprint_library() -> None:
         descr="MX1508 2-channel module (Solder) on ZL262 sockets (M1: 03G..10O)",
     )
 
-    # 11. Single flat MT3608 Boost DC-DC converter (17.0 x 36.8 mm PCB, 3x13 perfboard holes = 5.08 x 30.48 mm):
+    # 11. Single flat MT3608 Boost DC-DC converter (17.0 x 36.8 mm PCB, 4x13 perfboard holes = 7.62 x 30.48 mm):
     # TRUE top-view polarity when VIN is at bottom (+Y):
     #   Top-left (0, 0)      = Pin 4: VOUT- (GND)
-    #   Top-right (2*P, 0)   = Pin 3: VOUT+ (+5,00 В)
+    #   Top-right (3*P, 0)   = Pin 3: VOUT+ (+5,00 В)
     #   Bot-left (0, 12*P)   = Pin 2: VIN- (GND)
-    #   Bot-right (2*P, 12*P)= Pin 1: VIN+ (V_U4)
-    # ZERO drilling of MT3608 plated barrels! U4 sits flat on 4 standard header pins in 12D, 12F, 24D, 24F!
+    #   Bot-right (3*P, 12*P)= Pin 1: VIN+ (V_U4)
+    # ZERO drilling of MT3608 plated barrels! U4 sits flat on 4 standard header pins in 12D, 12G, 24D, 24G (as built)!
     write_footprint(
         "MT3608_3x13", "U",
-        (-5.96, -3.16, 2 * P + 5.96, 12 * P + 3.16),
+        (1.5 * P - 8.5, -3.16, 1.5 * P + 8.5, 12 * P + 3.16),
         [
             ("4", 0 * P, 0 * P,  "circle", 1.75, 1.00),  # 12D: VOUT- (GND)
-            ("3", 2 * P, 0 * P,  "rect",   1.75, 1.00),  # 12F: VOUT+ (+5,00 В regulated output)
+            ("3", 3 * P, 0 * P,  "rect",   1.75, 1.00),  # 12G: VOUT+ (+5,00 В regulated output)
             ("2", 0 * P, 12 * P, "circle", 1.75, 1.00),  # 24D: VIN-  (GND)
-            ("1", 2 * P, 12 * P, "circle", 1.75, 1.00),  # 24F: VIN+  (V_U4 buffered input from C4+)
+            ("1", 3 * P, 12 * P, "circle", 1.75, 1.00),  # 24G: VIN+  (V_U4 buffered input from C4+)
         ],
         height_mm=8.4, gap_mm=1.8, color=(0.10, 0.32, 0.74, 1.0),
         fab_extra=[
             '(fp_text user "VOUT-" (at -3.0 0.0 0) (layer "F.Fab") (effects (font (size 0.75 0.75) (thickness 0.13))))',
-            f'(fp_text user "VOUT+" (at {2 * P + 3.0:.2f} 0.0 0) (layer "F.Fab") (effects (font (size 0.75 0.75) (thickness 0.13))))',
+            f'(fp_text user "VOUT+" (at {3 * P + 3.0:.2f} 0.0 0) (layer "F.Fab") (effects (font (size 0.75 0.75) (thickness 0.13))))',
             f'(fp_text user "VIN-" (at -3.0 {12 * P:.2f} 0) (layer "F.Fab") (effects (font (size 0.75 0.75) (thickness 0.13))))',
-            f'(fp_text user "VIN+" (at {2 * P + 3.0:.2f} {12 * P:.2f} 0) (layer "F.Fab") (effects (font (size 0.75 0.75) (thickness 0.13))))',
+            f'(fp_text user "VIN+" (at {3 * P + 3.0:.2f} {12 * P:.2f} 0) (layer "F.Fab") (effects (font (size 0.75 0.75) (thickness 0.13))))',
         ],
-        crtyd_rect=(-1.0, -0.9, 2 * P + 0.9, 12 * P + 0.9),
-        descr="Real 17x37 mm MT3608 DC-DC Boost module — flat on 4 header pins at 12D/12F/24D/24F (no hole drilling)",
+        crtyd_rect=(-1.0, -0.9, 3 * P + 0.9, 12 * P + 0.9),
+        descr="Real 17x37 mm MT3608 DC-DC Boost module — flat on 4 header pins at 12D/12G/24D/24G (no hole drilling)",
     )
 
     # 12. ESP32 30-pin transverse socket (caliper: 51.0 x 28.5 mm PCB, 53.3 mm with 2.3 mm USB-C overhang, 25.4 mm row spacing)

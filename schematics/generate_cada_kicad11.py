@@ -1362,7 +1362,7 @@ def gen_bb1_project(kicad: KiCad) -> None:
         + [(r, "L") for r in range(12, 20)] + [(16, "R")]      # U1 INA226 (12L..19L + IN- at 16R)
         + [(3, "J"), (4, "J")]                              # U2 MX1508 at right edge (03J=+, 04J=-; row 05 empty!)
         + [(r, "K") for r in range(6, 10)] + [(r, "Q") for r in range(6, 10)]  # U2 IN1..4 (06K..09K) & J2/J3 in the Motor A/B holes (06Q..09Q)
-        + [(12, "D"), (12, "F"), (24, "D"), (24, "F")]      # Single flat U4 MT3608 on 4 header pins (no drilling!)
+        + [(12, "D"), (12, "G"), (24, "D"), (24, "G")]      # Single flat U4 MT3608 on 4 header pins (no drilling!)
         + [(2, "G"), (4, "G")]                              # Ø10x13 mm C1 MX1508 motor buffer (02G+/04G-) right next to 03J/04J!
         + [(7, "C"), (7, "F"), (9, "F")]                    # TP2 (07C) & Ø10x13 mm C5 +5,00 В output filter (07F+/09F-) above U4!
     )
@@ -1473,7 +1473,7 @@ def gen_bb1_project(kicad: KiCad) -> None:
     sb.dashed_box(236.22, 20.32, 279.40, 60.96)
     sb.note_text(257.81, 24.13, "Поза платою BB1 (шасі)", size=1.18, bold=True)
 
-    # 4. Kelvin Branch #1 (DOWN): V_SHUNT -> JW13 -> V_U4 -> Single Flat MT3608 U4 (12D..24F) + C5 + TP2
+    # 4. Kelvin Branch #1 (DOWN): V_SHUNT -> JW13 -> V_U4 -> Single Flat MT3608 U4 (12D..24G) + C5 + TP2
     u4 = sb.place("CadaCar:MT3608_Boost", "U4", "MT3608 (+5,00 В)", 157.48, 157.48, fp="CadaCar:MT3608_3x13")
     p_u4_in = sb.pin(u4, "1")
     jw13 = sb.place_jw("JW13", jws["JW13"][0], 138.43, to_mm(p_u4_in.y), ori=SSO.SSO_0, pwr_drv=True)
@@ -1500,15 +1500,20 @@ def gen_bb1_project(kicad: KiCad) -> None:
     sb.wire(sb.pin(tp2, "1"), Vector2.from_xy(sb.pin(tp2, "1").x, p_u4_out.y))
     sb.junction(Vector2.from_xy(sb.pin(tp2, "1").x, p_u4_out.y))
 
-    sb.label("+5V_LOGIC", Vector2.from_xy_mm(220.98, to_mm(p_u4_out.y)))
+    sb.wire_chain([sb.pin(jw1, "1"), Vector2.from_xy_mm(195.58, to_mm(p_u4_out.y))])
+    sb.label("+5V_LOGIC", Vector2.from_xy_mm(195.58, to_mm(p_u4_out.y)), spin=SchematicLabelSpinStyle.SLSS_RIGHT)
 
     # 5. XP1 (10P IDC ZL231-10KG on LEFT edge 06A..10B -> all pins continuously wired across sheet!)
     xp1 = sb.place("CadaCar:Conn_J_STACK_10P", "XP1", "ZL231-10KG (до Плати BB2)", 259.08, 106.68, fp="CadaCar:IDC_RA_2x5_ZL231_10KG_Left")
 
-    # Continuous +5V_LOGIC trunk from U4/C5/TP2 directly into JW2 -> XP1:10!
+    # JW2 leaves U4:VOUT+ (12G) ahead of JW1, exactly as soldered, and runs to XP1:10
     p_xp_5v = sb.pin(xp1, "10")
     jw2 = sb.place_jw("JW2", jws["JW2"][0], 236.22, to_mm(p_xp_5v.y), ori=SSO.SSO_0)
-    sb.wire_chain([sb.pin(jw1, "1"), Vector2.from_xy_mm(231.14, to_mm(p_u4_out.y)), Vector2.from_xy_mm(231.14, to_mm(p_xp_5v.y)), sb.pin(jw2, "1")])
+    p_tap = Vector2.from_xy_mm(172.72, to_mm(p_u4_out.y))
+    y_trunk = to_mm(p_u4_out.y) - 17.78
+    sb.wire_chain([p_tap, Vector2.from_xy_mm(172.72, y_trunk), Vector2.from_xy_mm(231.14, y_trunk), Vector2.from_xy_mm(231.14, to_mm(p_xp_5v.y)), sb.pin(jw2, "1")])
+    sb.junction(p_tap)
+    sb.label("+5V_OUT", Vector2.from_xy_mm(208.28, y_trunk))
     sb.wire(sb.pin(jw2, "2"), p_xp_5v)
 
     # Continuous 3V3_IO trunk from U1:3 (VCC) directly into JW11 -> XP1:9!
@@ -1593,7 +1598,7 @@ def gen_bb1_project(kicad: KiCad) -> None:
         "U1":  (12, "L", 0.0, False),     # Real 20x20.5 mm INA226 (12L..19L + 14R=IN+, 16R=IN-)
         "C4":  (21, "Q", 0.0, False),     # Hitano 470 uF Ø10x13 mm MT3608 input buffer at 21Q(+)/23Q(-) (center 22Q)
         "U2":  (3,  "J", 0.0, False),     # Real 21x25 mm MX1508 at right edge (03J=+, 04J=-, [05 empty], 06K..09K=IN1..4, 06Q..09Q=MOTOR)
-        "U4":  (12, "D", 0.0, False),     # Single flat 17x37 mm MT3608 on 4 pins (12D=VOUT-, 12F=VOUT+, 24D=VIN-, 24F=VIN+)
+        "U4":  (12, "D", 0.0, False),     # Single flat 17x37 mm MT3608 on 4 pins (12D=VOUT-, 12G=VOUT+, 24D=VIN-, 24G=VIN+)
         "C1":  (2,  "G", 0.0, False),     # Hitano 470 uF Ø10x13 mm MX1508 motor buffer at 02G(+)/04G(-) right beside 03J/04J!
         "C5":  (7,  "F", 0.0, False),     # Hitano 470 uF Ø10x13 mm +5,00 В output filter at 07F(+)/09F(-) right above U4!
         "TP2": (7,  "C", 0.0, False),     # +5,00 В probe point at 07C (clear left of Ø10mm C5!)
@@ -1607,6 +1612,8 @@ def gen_bb1_project(kicad: KiCad) -> None:
     f1_fps = pb.board.get_footprints()
     for fp in f1_fps:
         fp.reference_field.visible = False
+        if fp.reference_field.text.value == "U1":  # 12L-14R and 13L-16R are joined by the module copper
+            fp.definition.jumpers.duplicate_names_are_jumpered = True
     pb.board.update_items(f1_fps)
 
     def rc_mm(r_f: float, c_f: float) -> tuple[float, float]:

@@ -789,17 +789,17 @@ def build_component_3d_models() -> Dict[str, str]:
         vb.add_box(cx_m, cy_m, 9.2, nx_sp * P + 2.6, 5 * P + 2.4, 1.4, CLR_PCB_RED, shininess=0.38)
         reg(fp_name, vb)
 
-    # 8. U4: Photo-realistic 17.0 x 36.8 mm MT3608 2A DC-DC Boost Module (3x13 holes = 5.08 x 30.48 mm, ZERO hole drilling!):
+    # 8. U4: Photo-realistic 17.0 x 36.8 mm MT3608 2A DC-DC Boost Module (4x13 holes = 7.62 x 30.48 mm, ZERO hole drilling!):
     # Helper builds the exact real MT3608 board (4 intact Ø2.0 mm oblong corner tabs, shielded "220" 7.3x7.3x4.5 mm drum inductor,
     # blue 3296W 9.5x4.8x5.0 mm trimmer with side-facing brass screw, SS34 diode, SOT23-6 MT3608 IC & SMD caps) at base height z_pcb!
     def _build_mt3608_deck(vb_m: VrmlBuilder, z_pcb: float) -> None:
-        cx_mt, cy_mt = 1.0 * P, -6.0 * P  # pads at x=0 (D) & x=2*P (F), y=0 (row 12) & y=-12*P (row 24)
+        cx_mt, cy_mt = 1.5 * P, -6.0 * P  # pads at x=0 (D) & x=3*P (G), y=0 (row 12) & y=-12*P (row 24)
         vb_m.add_box(cx_mt, cy_mt, z_pcb + 0.80, 17.0, 36.8, 1.60, CLR_PCB_BLUE, shininess=0.38)
         # 4 silver oblong 3.2 x 4.4 mm plated corner tabs with intact Ø2.0 mm plated holes!
-        for tx_p in (-0.95, 2 * P + 0.95):
+        for tx_p in (-0.40, 3 * P + 0.40):
             for ty_p in (0.45, -12 * P - 0.45):
                 vb_m.add_box(tx_p, ty_p, z_pcb + 0.80, 3.3, 4.4, 1.66, CLR_TIN, shininess=0.72)
-        for hx_p in (0.0, 2 * P):
+        for hx_p in (0.0, 3 * P):
             for hy_p in (0.0, -12 * P):
                 vb_m.add_ring_z(hx_p, hy_p, z_pcb + 0.80, 0.88, 1.45, 1.70, CLR_TIN, shininess=0.76, n_sides=16)
         # Blue 3296W multi-turn trimmer (9.5 x 4.8 x 5.0 mm) near VOUT- with brass screw pointing toward -Y (row 11)
@@ -818,7 +818,7 @@ def build_component_3d_models() -> Dict[str, str]:
 
     # Single flat U4 MT3608 (z_pcb = 1.80 mm -> top of 5mm pot at z = 8.40 mm, intact Ø2.0 mm holes, 4 header pins!)
     vb = VrmlBuilder()
-    for px_l, py_l in ((0.0, 0.0), (2 * P, 0.0), (0.0, -12 * P), (2 * P, -12 * P)):
+    for px_l, py_l in ((0.0, 0.0), (3 * P, 0.0), (0.0, -12 * P), (3 * P, -12 * P)):
         _add_solder_joint_bottom(vb, px_l, py_l, -2.20)
         vb.add_cylinder_z(px_l, py_l, 0.0, 4.0, 0.38, CLR_GOLD, shininess=0.78)
     _build_mt3608_deck(vb, z_pcb=1.80)
@@ -967,12 +967,12 @@ FLOOR1_SOLDER_BUSES: List[Tuple[str, float, List[Tuple[float, str]]]] = [
 
 # All 14 pure-bottom AF-200 wires JW1..JW14 in the strict 6-color inventory palette (U19 & XP2 moved to BB2!):
 FLOOR1_WIRE_SPECS: List[Tuple[str, str, str, List[Tuple[float, str | float]], List[Tuple[float, str | float]]]] = [
-    # Single U4:VOUT+ (12F) -> TP2/C5+ (07C..07F) -> XP1:10 (10B, +5V_LOGIC to BB2 & FB1)
-    ("JW1",  "RED",    "BOT", [], [(7, "C"), (11.4, "C"), (11.4, "F"), (12, "F")]),
-    ("JW2",  "RED",    "BOT", [], [(7, "C"), (10, "C"), (10, "B")]),
+    # As built: U4:VOUT+ (12G) feeds TP2/C5+ (JW1) and XP1:10 (JW2) separately
+    ("JW1",  "RED",    "BOT", [], [(7, "C"), (11.4, "C"), (11.4, "G"), (12, "G")]),
+    ("JW2",  "RED",    "BOT", [], [(12, "G"), (12.5, "G"), (12.5, "B.5"), (10, "B.5"), (10, "B")]),
 
     # Single XP1 ground return from XP1:5 (08A) -> U4:VOUT- (12D) [BLACK AF-200]
-    ("JW3",  "BLACK",  "BOT", [], [(12, "D"), (11.4, "D"), (11.4, "A.5"), (8, "A.5"), (8, "A")]),
+    ("JW3",  "BLACK",  "BOT", [], [(12, "D"), (12, "A.5"), (8, "A.5"), (8, "A")]),
 
     # 4 PWM inputs of right-edge MX1508 U2 (06K=IN1 DRV_IN1, 07K=IN2 DRV_IN2, 08K=IN3 STR_IN3, 09K=IN4 STR_IN4) [YELLOW AF-200]
     ("JW4",  "YELLOW", "BOT", [], [(6, "A"), (5.6, "A"), (5.6, "J.4"), (9, "J.4"), (9, "K")]),
@@ -984,11 +984,11 @@ FLOOR1_WIRE_SPECS: List[Tuple[str, str, str, List[Tuple[float, str | float]], Li
     ("JW8",  "BLUE",   "BOT", [], [(8, "B"), (8.5, "B"), (8.5, "H.4"), (15, "H.4"), (15, "L")]),
     ("JW9",  "BLUE",   "BOT", [], [(16, "L"), (16, "H.0"), (9, "H.0"), (9, "A")]),
     ("JW10", "GREEN",  "BOT", [], [(17, "L"), (17, "G.6"), (9.4, "G.6"), (9.4, "B"), (9, "B")]),
-    ("JW11", "RED",    "BOT", [], [(19, "L"), (19, "G.2"), (10.5, "G.2"), (10.5, "A"), (10, "A")]),
+    ("JW11", "RED",    "BOT", [], [(19, "L"), (19, "F.5"), (10.5, "F.5"), (10.5, "A"), (10, "A")]),
 
-    # +BAT sense to U1:VBS (14L), C4+ (21Q) -> U4:VIN+ (24F), and Kelvin motor branch 16R -> C1+ (02G -> 03J U2:+)!
-    ("JW12", "RED",    "BOT", [], [(14, "R"), (14, "L")]),
-    ("JW13", "RED",    "BOT", [], [(21, "Q"), (21, "P.4"), (24, "P.4"), (24, "F")]),
+    # As built: VBS sense from the U1 header pin (12L -> 14L), TP1 (20N) -> U4:VIN+ (24G), and Kelvin motor branch 16R -> C1+ (02G -> 03J U2:+)!
+    ("JW12", "RED",    "BOT", [], [(12, "L"), (12, "K.5"), (14, "K.5"), (14, "L")]),
+    ("JW13", "RED",    "BOT", [], [(20, "N"), (22.4, "N"), (22.4, "G"), (24, "G")]),
     ("JW14", "RED",    "BOT", [], [(16, "R"), (16, "O.4"), (10.4, "O.4"), (10.4, "I.5"), (2, "I.5"), (2, "G")]),
 ]
 
@@ -1266,7 +1266,7 @@ def build_floor1_perfboard_and_jumpers(
         (1,  "E", 5,  "I"),  # Ø10x13 mm C1 (02G..04G) right next to U2:+
         (5,  "C", 10, "H"),  # Ø10x13 mm C5 (07F..09F) + TP2 (07C) above U4
         (2,  "I", 10, "R"),  # U2 real 21x25 mm MX1508 at right edge (03J..09Q) + bottom J2/J3 (06Q..09Q)
-        (11, "B", 24, "H"),  # Single flat U4 real 17x37 mm MT3608 (12D..24F)
+        (11, "B", 24, "H"),  # Single flat U4 real 17x37 mm MT3608 (12D..24G)
         (11, "K", 20, "R"),  # U1 real 20x20.5 mm INA226 (12L..19L + slots over col R) + TP1 (20N)
         (11, "Q", 15, "R"),  # Bottom-mounted 2-pin battery terminal J1 (12R..14R)
         (19, "N", 24, "R"),  # Ø10x13 mm C4 (21Q..23Q) + TP1 (20N)
