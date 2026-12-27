@@ -341,58 +341,62 @@ def main() -> None:
             normalize_svg_for_web(bot_svg, target_width_px=1000, pad_mm=10.5)
         plot_dir.cleanup()
         if not args.skip_3d:
-            # High-quality 3D raytraced isometric renders (full-frame zoom=0.68 on 2200x1900 so
-            # Orthographic isometric 3D raytraced renders (zero perspective parallax so U19 OLED
-            # and tall modules align 1:1 with outer A..R / 01..24 coordinate rulers!)
-            for side_name, rot_str, out_suffix in (
-                ("top", "-28,0,15", "top-3d.png"),
-                ("bottom", "-28,0,-15", "bottom-3d.png"),
-            ):
-                out_3d = out_dir / f"{stem}-{out_suffix}"
-                with tempfile.TemporaryDirectory() as td:
-                    raw_png = Path(td) / "raw3d.png"
-                    ok = run_step(
-                        [
-                            cli,
-                            "pcb",
-                            "render",
-                            "--quality",
-                            "high",
-                            "--preset",
-                            "follow_pcb_editor",
-                            "--background",
-                            "transparent",
-                            "--floor",
-                            "--side",
-                            side_name,
-                            "--rotate",
-                            rot_str,
-                            "--zoom",
-                            "0.58",
-                            "--width",
-                            "2400",
-                            "--height",
-                            "2000",
-                            "-o",
-                            str(raw_png),
-                            str(pcb),
-                        ],
-                        f"PCB {side_name.capitalize()} 3D Render",
-                    )
-                    if not ok:
-                        failures.append(f"PCB {side_name.capitalize()} 3D Render")
-                    else:
-                        crop_code = (
-                            "import sys; from PIL import Image; "
-                            "im = Image.open(sys.argv[1]).convert('RGBA'); "
-                            "bb = im.getchannel('A').getbbox(); "
-                            "im = im.crop(bb) if bb else im; "
-                            "p = 36; "
-                            "cv = Image.new('RGBA', (im.width + 2*p, im.height + 2*p), (250, 249, 245, 255)); "
-                            "cv.alpha_composite(im, (p, p)); "
-                            "cv.convert('RGB').save(sys.argv[2], dpi=(300, 300))"
+            # Render from a temporary sheet-stripped PCB inside pcb.parent so ${KIPRJMOD} 3D paths
+            # resolve identically while the right-half A4 2D drawing does not shift camera framing.
+            render_pcb = pcb.parent / f".tmp3d-{pcb.name}"
+            render_pcb.write_text(strip_sheet_panel(pcb.read_text(encoding="utf-8")), encoding="utf-8")
+            try:
+                for side_name, rot_str, out_suffix in (
+                    ("top", "-28,0,15", "top-3d.png"),
+                    ("bottom", "-28,0,-15", "bottom-3d.png"),
+                ):
+                    out_3d = out_dir / f"{stem}-{out_suffix}"
+                    with tempfile.TemporaryDirectory() as td:
+                        raw_png = Path(td) / "raw3d.png"
+                        ok = run_step(
+                            [
+                                cli,
+                                "pcb",
+                                "render",
+                                "--quality",
+                                "high",
+                                "--preset",
+                                "follow_pcb_editor",
+                                "--background",
+                                "transparent",
+                                "--floor",
+                                "--side",
+                                side_name,
+                                "--rotate",
+                                rot_str,
+                                "--zoom",
+                                "0.58",
+                                "--width",
+                                "2400",
+                                "--height",
+                                "2000",
+                                "-o",
+                                str(raw_png),
+                                str(render_pcb),
+                            ],
+                            f"PCB {side_name.capitalize()} 3D Render",
                         )
-                        subprocess.run(["/usr/bin/python3", "-c", crop_code, str(raw_png), str(out_3d)], check=True)
+                        if not ok:
+                            failures.append(f"PCB {side_name.capitalize()} 3D Render")
+                        else:
+                            crop_code = (
+                                "import sys; from PIL import Image; "
+                                "im = Image.open(sys.argv[1]).convert('RGBA'); "
+                                "bb = im.getchannel('A').getbbox(); "
+                                "im = im.crop(bb) if bb else im; "
+                                "p = 36; "
+                                "cv = Image.new('RGBA', (im.width + 2*p, im.height + 2*p), (250, 249, 245, 255)); "
+                                "cv.alpha_composite(im, (p, p)); "
+                                "cv.convert('RGB').save(sys.argv[2], dpi=(300, 300))"
+                            )
+                            subprocess.run(["/usr/bin/python3", "-c", crop_code, str(raw_png), str(out_3d)], check=True)
+            finally:
+                render_pcb.unlink(missing_ok=True)
 
     if failures:
         raise SystemExit(f"[kicad-11] Completed exports in {out_dir} with failures: {', '.join(failures)}")
