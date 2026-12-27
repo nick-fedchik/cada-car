@@ -1088,20 +1088,19 @@ def build_footprint_library() -> None:
     )
     write_footprint(
         "OLED_096_Rear_ZL263_4P", "U",
-        (-1.15, -1.1, 3 * P + 1.15, 5.2),
+        (-1.15, -1.27, 3 * P + 1.15, 1.27),
         [
             ("4", 0 * P, 0.0, "circle", 1.6, 0.95),  # 24H = SDA
             ("3", 1 * P, 0.0, "circle", 1.6, 0.95),  # 24I = SCL
             ("2", 2 * P, 0.0, "circle", 1.6, 0.95),  # 24J = +3V3
             ("1", 3 * P, 0.0, "rect",   1.6, 0.95),  # 24K = GND
         ],
-        height_mm=27.0, gap_mm=0.0, color=(0.10, 0.24, 0.56, 1.0),
+        height_mm=19.6, gap_mm=0.0, color=(0.10, 0.24, 0.56, 1.0),
         fab_extra=[
-            f'(fp_rect (start {1.5 * P - 13.5:.2f} 6.2) (end {1.5 * P + 13.5:.2f} 7.8) (stroke (width 0.20) (type solid)) (fill none) (layer "F.Fab"))',
-            f'(fp_rect (start {1.5 * P - 13.5:.2f} 6.2) (end {1.5 * P + 13.5:.2f} 7.8) (stroke (width 0.16) (type dash)) (fill none) (layer "B.Fab"))',
+            f'(fp_rect (start {1.5 * P - 13.5:.2f} -25.2) (end {1.5 * P + 13.5:.2f} 1.8) (stroke (width 0.16) (type dash)) (fill none) (layer "F.Fab"))',
         ],
-        crtyd_rect=(-0.95, -0.95, 3 * P + 0.95, 5.2),
-        descr="Vertical rear-facing 0.96 inch OLED SSD1306 (27x27 mm) via ZL263-4SG socket on Floor 2 rear row (24H=SDA..24K=GND)",
+        crtyd_rect=(-0.95, -1.20, 3 * P + 0.95, 1.20),
+        descr="Horizontal top-facing 0.96 inch OLED SSD1306 (27x27 mm) on ZL262-4SG + 4P riser above ESP32 center (24H=SDA..24K=GND)",
     )
     # Origin at pin 1 (03Q): odd pins at x=0 (col Q), even pins at x=+2.54 (col R), rows y=0..7*2.54
     xp1_pads = []

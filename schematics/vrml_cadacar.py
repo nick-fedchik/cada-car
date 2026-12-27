@@ -577,30 +577,34 @@ def build_component_3d_models() -> Dict[str, str]:
         vb.add_box(3.1, py, 3.0, 1.2, 1.7, 2.2, CLR_IC_BLACK, shininess=0.1)
     reg("DC308_2.54_2P_Right", vb)
 
-    # 4a-oled. Vertical Rear-Facing 0.96" OLED SSD1306 via 4-pin ZL263-4SG socket at 21H(SDA)..21K(GND)!
-    # ZL263-4SG horizontal body covers 22H..24K (vy = -1.5..-10.0 mm), and vertical OLED PCB rises upward (z = 0..27 mm)
-    # clear behind Row 24 (vy = -14.2 mm), glass screen facing rear (-vy) (180 deg rotation in firmware -> 21H=SDA..21K=GND)!
+    # 4a-oled. Horizontal Top-Facing 0.96" OLED SSD1306 above ESP32 center at 24H(SDA)..24K(GND)!
+    # Soldered 4-pin straight female socket ZL262-4SG (z=0..8.5 mm) + plug-in 4-pin ZL262 riser (z=8.5..17.0 mm)
+    # holds the 27.0 x 27.0 mm OLED PCB horizontally at z=18.2 mm (5 mm clear above ESP32 shield z=13.05 mm),
+    # extending forward (+vy = 0..+25.2 mm, cols D..O) while leaving USB-C left and Wi-Fi antenna (14R..22R) right wide open!
     vb = VrmlBuilder()
     cx_oled = 1.5 * P
-    vb.add_box(cx_oled, -5.8, 2.15, 4 * P + 0.3, 8.5, 4.3, CLR_SHROUD, shininess=0.30)
+    cy_oled = 11.70  # spans vy = [-1.80 .. +25.20] mm (rows 24..14 over ESP32 center)
+    # Lower soldered ZL262-4SG female socket at 24H..24K (z = 0..8.5 mm)
+    _add_zl262_female_socket_strip(vb, [(k * P, 0.0) for k in range(4)])
+    # Upper plug-in 4-pin ZL262 riser socket (z = 8.5..17.0 mm) + OLED male header shroud (z = 17.0..18.5 mm)
+    vb.add_box(cx_oled, 0.0, 12.75, 4 * P + 0.35, 2.50, 8.40, CLR_SHROUD, shininess=0.30)
+    vb.add_box(cx_oled, 0.0, 17.40, 4 * P - 0.10, 2.40, 0.80, (0.10, 0.11, 0.13), shininess=0.22)
+    z_oled_pcb = 18.45
     for k in range(4):
         px = k * P
-        _add_solder_joint_bottom(vb, px, 0.0, -2.1)
-        vb.add_polyline([(px, 0.0, 0.0), (px, 0.0, 2.15), (px, -14.0, 2.15)], 0.32, CLR_GOLD, shininess=0.78)
-    # Photo-realistic vertical 0.96" OLED (27.0 x 27.0 x 1.4 mm dark-blue PCB from boards12 scan, 4 corner M2 rings, amber FPC & rear SMD bank)
-    vb.add_box(cx_oled, -14.2, 13.5, 27.0, 1.4, 27.0, (0.07, 0.16, 0.34), shininess=0.36)
+        vb.add_cylinder_z(px, 0.0, 16.90, 19.65, 0.34, CLR_GOLD, shininess=0.78)
+        vb.add_cylinder_z(px, 0.0, 19.15, 19.60, 0.68, CLR_TIN, shininess=0.75)
+    # Horizontal 27.0 x 27.0 x 1.4 mm dark-blue OLED PCB + 4 corner M2 tin rings
+    vb.add_box(cx_oled, cy_oled, z_oled_pcb, 27.0, 27.0, 1.40, (0.07, 0.16, 0.34), shininess=0.36)
     for ox_m in (-11.4, 11.4):
-        for oz_m in (2.2, 24.8):
-            vb.add_box(cx_oled + ox_m, -14.2, oz_m, 3.2, 1.48, 3.2, CLR_TIN, shininess=0.72)
-            vb.add_box(cx_oled + ox_m, -14.2, oz_m, 1.8, 1.54, 1.8, (0.08, 0.10, 0.12), shininess=0.10)
-    # Rear OLED glass bezel + active 128x64 screen + bottom amber Kapton FPC flex ribbon
-    vb.add_box(cx_oled, -15.20, 14.8, 26.4, 0.75, 16.4, (0.04, 0.05, 0.07), shininess=0.84)
-    vb.add_box(cx_oled, -15.62, 15.6, 21.8, 0.14, 11.2, (0.05, 0.18, 0.28), shininess=0.92)
-    vb.add_box(cx_oled, -15.10, 5.4, 12.0, 0.45, 3.6, (0.78, 0.50, 0.12), shininess=0.48)
-    # Front-facing rear SMD passives (C1..C9, R5..R12, SOT-23 LDO U2) visible on back of OLED PCB (+vy side)
-    vb.add_box(cx_oled - 4.5, -13.25, 11.0, 2.8, 0.7, 1.6, CLR_IC_BLACK, shininess=0.30)
-    for k_smd in range(8):
-        vb.add_box(cx_oled + 2.2, -13.25, 5.5 + k_smd * 2.3, 2.0, 0.65, 1.0, (0.68, 0.54, 0.32), shininess=0.35)
+        for oy_m in (-11.4, 11.4):
+            vb.add_ring_z(cx_oled + ox_m, cy_oled + oy_m, z_oled_pcb, 0.95, 1.65, 1.46, CLR_TIN, shininess=0.72, n_sides=16)
+    # Top (+Z) glossy OLED glass bezel + glowing 128x64 active matrix + front-edge amber Kapton FPC ribbon
+    vb.add_box(cx_oled, cy_oled + 0.6, z_oled_pcb + 1.05, 26.4, 16.4, 0.75, (0.04, 0.05, 0.07), shininess=0.84)
+    vb.add_box(cx_oled, cy_oled - 0.2, z_oled_pcb + 1.46, 21.8, 11.2, 0.14, (0.06, 0.22, 0.36), shininess=0.92)
+    vb.add_box(cx_oled, cy_oled + 9.8, z_oled_pcb + 0.90, 12.0, 3.4, 0.42, (0.78, 0.50, 0.12), shininess=0.48)
+    # Underside (-Z) SMD passives & SOT-23 regulator under OLED PCB
+    vb.add_box(cx_oled - 4.5, cy_oled - 2.0, z_oled_pcb - 1.00, 2.8, 1.6, 0.65, CLR_IC_BLACK, shininess=0.30)
     reg("OLED_096_Rear_ZL263_4P", vb)
 
     # 4b. v2.0 5-pin right-angle inter-stack sockets (ZL263-5SG) & 5-pin XF1 right-edge socket

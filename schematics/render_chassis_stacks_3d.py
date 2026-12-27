@@ -476,10 +476,10 @@ def run_inside_blender() -> None:
 
     FRONT_CORNERS = [(105.0, -17.2), (159.0, -17.2), (105.0, 17.2), (159.0, 17.2)]
     for idx, (fx, fy) in enumerate(FRONT_CORNERS):
-        build_m25_post(f"Front_{idx}", fx, fy, Z_LEGO_FRONT_BOT, Z_LEGO_FRONT_TOP, None)
+        build_m25_post(f"Front_{idx}", fx, fy, Z_LEGO_FRONT_BOT, Z_LEGO_FRONT_TOP, Z_FF2_TOP)
 
     # --------------------------------------------------------------------------
-    # 3. Three FR4 Perfboards of SHR v2.0 (Floor 1 + Floor 2 + Unified Front F1)
+    # 3. Four FR4 Perfboards of SHR v2.0 (BB1 + BB2 + FB1 + FB2)
     # --------------------------------------------------------------------------
     def build_fr4_board(name: str, cx: float, cy: float, z_bot: float, sx: float, sy: float):
         cz = z_bot + 0.8
@@ -496,60 +496,49 @@ def run_inside_blender() -> None:
                 px = (cx - 0.5 * sx + 5.0) + k * 2.54
                 add_cyl(f"{name}_Pad_{side_y}_{k}", px, cy + side_y, z_bot + 1.62, 0.72, 0.06, m_cu_gold, col_boards_solid, verts=12)
 
-    build_fr4_board("Floor1_70x50", 35.0, 0.0, Z_F1_BOT, 70.0, 50.0)
-    build_fr4_board("Floor2_70x50", 35.0, 0.0, Z_F2_BOT, 70.0, 50.0)
-    build_fr4_board("FrontF1_60x40", 132.0, 0.0, Z_F1_BOT, 60.0, 40.0)
+    build_fr4_board("BB1_70x50", 35.0, 0.0, Z_F1_BOT, 70.0, 50.0)
+    build_fr4_board("BB2_70x50", 35.0, 0.0, Z_F2_BOT, 70.0, 50.0)
+    build_fr4_board("FB1_60x40", 132.0, 0.0, Z_F1_BOT, 60.0, 40.0)
+    build_fr4_board("FB2_60x40", 132.0, 0.0, Z_FF2_BOT, 60.0, 40.0)
 
     # --------------------------------------------------------------------------
-    # 4. Key Electronic Modules & Connectors on All 3 SHR v2.0 Boards
+    # 4. Key Electronic Modules & Connectors on All 4 SHR v2.0 Boards (BB1, BB2, FB1, FB2)
     # --------------------------------------------------------------------------
     m_led_amber = get_mat("LedAmber", (0.98, 0.56, 0.04, 1.0), metallic=0.10, roughness=0.16)
 
-    # --- Floor 1 (Power & Drives, Z_F1_TOP = 53.3 mm — real module dimensions & 2-deck MT3608 stack!) ---
-    add_box("J1_JBAT", 23.5, -21.5, Z_F1_TOP + 5.0, 10.2, 7.5, 10.0, m_term_blue, col_boards_solid, bevel=0.35)
-    for k in (-2.54, 2.54):
-        add_cyl(f"J1_Screw_{k}", 23.5 + k, -21.5, Z_F1_TOP + 10.1, 1.6, 0.5, m_steel, col_boards_solid, verts=16)
-    # Rear connectors: bottom-mounted (B.Cu!) J2 at 23N..23O + shifted U19 OLED (27x27 mm at 21I..21L)
-    add_box("J2_M1_ZL263_Bot", 4.5, -10.2, Z_F1_BOT - 2.2, 8.4, 5.3, 4.3, m_idc_blk, col_id_j := col_idc, bevel=0.2)
-    add_box("J2_M1_Solid", 4.5, -10.2, Z_F1_BOT - 2.2, 8.4, 5.3, 4.3, m_idc_blk, col_boards_solid, bevel=0.2)
-    add_box("U19_OLED_Socket", 8.0, -1.3, Z_F1_TOP + 2.2, 8.5, 10.4, 4.3, m_idc_blk, col_boards_solid, bevel=0.2)
-    add_box("U19_OLED_PCB", -1.4, -1.3, Z_F1_TOP + 13.5, 1.4, 27.0, 27.0, m_pcb_blue, col_boards_solid, bevel=0.2)
-    add_box("U19_OLED_Glass", -2.3, -1.3, Z_F1_TOP + 14.8, 0.8, 26.2, 16.4, m_oled_glass, col_boards_solid, bevel=0.15)
-    # Front compact 2-pin J3 (M2 at 01H..01I, right beside XP2 at 01L..01O!)
-    add_box("J3_M2_ZL263", 66.2, 3.8, Z_F1_TOP + 2.2, 8.4, 5.3, 4.3, m_idc_blk, col_boards_solid, bevel=0.2)
-    add_box("J3_M2_Ghost", 66.2, 3.8, Z_F1_TOP + 2.2, 8.4, 5.3, 4.3, m_idc_blk, col_idc, bevel=0.2)
-    # Real 21x25 mm MX1508 (U2), single flat 17x37 mm MT3608 (U4), real 20x20.5 mm INA226 (U1), 3x Ø10x13 mm 470 uF caps (C5, C1, C4)
-    add_box("U2_MX1508", 51.5, 3.8, Z_F1_TOP + 3.3, 21.0, 24.8, 1.6, m_pcb_red, col_boards_solid, bevel=0.2)
-    add_box("U4_MT3608", 21.0, 11.4, Z_F1_TOP + 2.6, 36.8, 17.0, 1.6, m_pcb_blue, col_boards_solid, bevel=0.2)
-    add_box("U1_INA226", 27.5, -6.2, Z_F1_TOP + 3.3, 20.5, 20.0, 1.6, m_pcb_blue, col_boards_solid, bevel=0.2)
-    for idx, (cx, cy) in enumerate([(56.5, -19.0), (43.8, -19.0), (10.8, -19.0)]):
+    # --- BB1 (Power & Drives, Z_F1_TOP = 53.3 mm): bottom J1 (12R/14R), right-edge U2 MX1508 + bottom J2/J3 (06Q..09Q), U1 INA226, flat U4 MT3608 & 3x 470 uF ---
+    add_box("J1_JBAT_Bot", 31.0, -21.5, Z_F1_BOT - 5.0, 10.2, 7.5, 10.0, m_term_blue, col_boards_solid, bevel=0.35)
+    add_box("J1_JBAT_Idc", 31.0, -21.5, Z_F1_BOT - 5.0, 10.2, 7.5, 10.0, m_term_blue, col_idc, bevel=0.35)
+    # Right-edge bottom-mounted (B.Cu, mouth facing -Y right!) motor sockets J2 (06Q..07Q) & J3 (08Q..09Q)
+    add_box("J2_M1_Bot", 52.8, -21.5, Z_F1_BOT - 2.2, 5.2, 8.4, 4.3, m_idc_blk, col_idc, bevel=0.2)
+    add_box("J2_M1_Solid", 52.8, -21.5, Z_F1_BOT - 2.2, 5.2, 8.4, 4.3, m_idc_blk, col_boards_solid, bevel=0.2)
+    add_box("J3_M2_Bot", 47.4, -21.5, Z_F1_BOT - 2.2, 5.2, 8.4, 4.3, m_idc_blk, col_idc, bevel=0.2)
+    add_box("J3_M2_Solid", 47.4, -21.5, Z_F1_BOT - 2.2, 5.2, 8.4, 4.3, m_idc_blk, col_boards_solid, bevel=0.2)
+    # U2 MX1508 (right-front 03J..09Q), flat U4 MT3608 (left-rear 12D..24G), U1 INA226 (right-mid 12L..19L), C1/C5/C4
+    add_box("U2_MX1508", 52.0, -11.5, Z_F1_TOP + 3.3, 21.0, 24.8, 1.6, m_pcb_red, col_boards_solid, bevel=0.2)
+    add_box("U4_MT3608", 20.5, 11.4, Z_F1_TOP + 2.6, 36.8, 17.0, 1.6, m_pcb_blue, col_boards_solid, bevel=0.2)
+    add_box("U1_INA226", 27.5, -13.0, Z_F1_TOP + 3.3, 20.5, 20.0, 1.6, m_pcb_blue, col_boards_solid, bevel=0.2)
+    for idx, (cx, cy) in enumerate([(60.5, 5.5), (47.8, 8.0), (10.5, -18.5)]):
         add_cyl(f"Cap470_{idx}", cx, cy, Z_F1_TOP + 7.0, 4.95, 13.0, m_cap_blk, col_boards_solid, verts=28)
         add_cyl(f"CapTop_{idx}", cx, cy, Z_F1_TOP + 13.55, 4.4, 0.2, m_steel, col_boards_solid, verts=28)
 
-    # --- Floor 2 (ESP32 DevKit 30-pin 51x28.5 / 53.3 mm, Navigation U7/U10/U15, Passive Buzzer BZ1 & Rear Lights J4, Z_F2_TOP = 79.9 mm) ---
-    add_box("U6_SocketsL", 16.0, 0.0, Z_F2_TOP + 4.2, 2.5, 38.0, 8.4, m_idc_blk, col_boards_solid, bevel=0.2)
-    add_box("U6_SocketsR", 41.4, 0.0, Z_F2_TOP + 4.2, 2.5, 38.0, 8.4, m_idc_blk, col_boards_solid, bevel=0.2)
-    add_box("U6_ESP32_PCB", 28.7, 0.3, Z_F2_TOP + 9.4, 28.5, 51.0, 1.6, m_pcb_blk, col_boards_solid, bevel=0.25)
-    add_box("U6_WROOM_Shield", 28.7, -8.5, Z_F2_TOP + 11.6, 16.0, 18.0, 3.0, m_rf_shield, col_boards_solid, bevel=0.3)
-    add_box("U6_USBC", 28.7, 24.4, Z_F2_TOP + 11.4, 8.9, 7.4, 3.2, m_steel, col_boards_solid, bevel=0.4)
+    # --- BB2 (ESP32, Horizontal Top-Facing OLED U19 over ESP32, Navigation U7/U10/U15, Rear J4 24M..24Q) ---
+    add_box("U6_SocketsL", 13.0, 0.0, Z_F2_TOP + 4.2, 2.5, 38.0, 8.4, m_idc_blk, col_boards_solid, bevel=0.2)
+    add_box("U6_SocketsR", 38.4, 0.0, Z_F2_TOP + 4.2, 2.5, 38.0, 8.4, m_idc_blk, col_boards_solid, bevel=0.2)
+    add_box("U6_ESP32_PCB", 25.7, 0.3, Z_F2_TOP + 9.4, 28.5, 51.0, 1.6, m_pcb_blk, col_boards_solid, bevel=0.25)
+    add_box("U6_WROOM_Shield", 25.7, -8.5, Z_F2_TOP + 11.6, 16.0, 18.0, 3.0, m_rf_shield, col_boards_solid, bevel=0.3)
+    add_box("U6_USBC", 25.7, 24.4, Z_F2_TOP + 11.4, 8.9, 7.4, 3.2, m_steel, col_boards_solid, bevel=0.4)
+    # Horizontal top-facing 0.96" OLED U19 on straight ZL262-4SG + 4P riser at 24H..24K (x=4.5, y=0.0), extending forward over ESP32!
+    add_box("U19_OLED_Riser", 4.5, 0.0, Z_F2_TOP + 8.5, 2.6, 10.4, 17.0, m_idc_blk, col_boards_solid, bevel=0.2)
+    add_box("U19_OLED_PCB", 16.2, 0.0, Z_F2_TOP + 18.2, 27.0, 27.0, 1.4, m_pcb_blue, col_boards_solid, bevel=0.2)
+    add_box("U19_OLED_Glass", 16.8, 0.0, Z_F2_TOP + 19.3, 16.4, 26.2, 0.8, m_oled_glass, col_boards_solid, bevel=0.15)
     add_box("U7_HW127", 63.0, 12.0, Z_F2_TOP + 9.0, 9.5, 11.5, 1.5, m_pcb_blue, col_boards_solid, bevel=0.2)
-    add_box("U15_VL53_Rear", 63.0, -3.0, Z_F2_TOP + 9.0, 9.5, 13.5, 1.5, m_pcb_purple, col_boards_solid, bevel=0.2)
-    add_box("U10_LSM6DS3", 51.0, 4.0, Z_F2_TOP + 9.0, 9.5, 13.5, 1.5, m_pcb_purple, col_boards_solid, bevel=0.2)
-    add_cyl("BZ1_Piezo", 56.0, -15.5, Z_F2_TOP + 4.5, 6.0, 8.5, m_pcb_blk, col_boards_solid, verts=28)
-    add_cyl("BZ1_Disc", 56.0, -15.5, Z_F2_TOP + 8.75, 1.8, 0.2, m_brass, col_boards_solid, verts=20)
-    add_box("J4_RearLight5P", 45.0, -14.0, Z_F2_TOP + 3.2, 2.5, 12.8, 6.4, m_pcb_red, col_boards_solid, bevel=0.2)
+    add_box("U15_VL53_Rear", 63.0, -1.0, Z_F2_TOP + 9.0, 9.5, 13.5, 1.5, m_pcb_purple, col_boards_solid, bevel=0.2)
+    add_box("U10_LSM6DS3", 52.0, 4.0, Z_F2_TOP + 9.0, 9.5, 13.5, 1.5, m_pcb_purple, col_boards_solid, bevel=0.2)
+    add_box("J4_RearLight5P", 4.5, -14.5, Z_F2_TOP + 3.2, 2.5, 12.8, 6.4, m_pcb_red, col_boards_solid, bevel=0.2)
 
-    # --- Unified Front F1 SHR v2.0 (Single 60 x 40 mm Board: Fixed ESP32-CAM, VL53L0X, Ø10x13 C1, Headlights & Turn Signals!) ---
-    add_box("U16_SocketsL", 131.0, 11.4, Z_F1_TOP + 4.2, 20.4, 2.5, 8.4, m_idc_blk, col_boards_solid, bevel=0.2)
-    add_box("U16_SocketsR", 131.0, -11.4, Z_F1_TOP + 4.2, 20.4, 2.5, 8.4, m_idc_blk, col_boards_solid, bevel=0.2)
-    add_box("U16_ESPCAM_PCB", 131.0, 0.0, Z_F1_TOP + 9.2, 40.5, 27.0, 1.5, m_pcb_blk, col_boards_solid, bevel=0.25)
-    add_box("U16_SD_Cage", 140.0, 0.0, Z_F1_TOP + 11.0, 14.5, 15.0, 2.0, m_rf_shield, col_boards_solid, bevel=0.2)
-    add_box("OV2640_Mount", 143.5, 0.0, Z_F1_TOP + 15.0, 5.5, 8.6, 8.2, m_idc_blk, col_boards_solid, bevel=0.2)
-    add_cyl("OV2640_Barrel", 148.5, 0.0, Z_F1_TOP + 15.0, 3.8, 5.2, m_idc_blk, col_boards_solid, verts=28, rot_deg=(0.0, 90.0, 0.0))
-    add_cyl("OV2640_Glass", 151.3, 0.0, Z_F1_TOP + 15.0, 2.6, 0.6, m_oled_glass, col_boards_solid, verts=24, rot_deg=(0.0, 90.0, 0.0))
-    add_cyl("C1_F1_470", 115.0, -14.0, Z_F1_TOP + 7.0, 4.95, 13.0, m_cap_blk, col_boards_solid, verts=28)
-
-    # U14: Front VL53L0X #1 dead-center at nose Row 01 + White Headlights HL1/HL2 + Amber Turn Signals HL3/HL4!
+    # --- FB1 (Front Floor 1, Z_F1_TOP = 53.3 mm): U9 RCWL-0516 Doppler Radar, U14 VL53L0X #1 & Headlights/Turns HL1..HL4 ---
+    add_box("U9_RCWL0516", 128.0, -3.5, Z_F1_TOP + 7.5, 17.3, 35.9, 1.4, m_pcb_blue, col_boards_solid, bevel=0.2)
     add_box("U14_VL53_Front", 158.8, 0.0, Z_F1_TOP + 9.2, 9.2, 13.2, 1.4, m_pcb_purple, col_boards_solid, bevel=0.2)
     add_box("U14_LaserChip", 159.5, 0.0, Z_F1_TOP + 10.3, 2.6, 4.4, 1.0, m_idc_blk, col_boards_solid, bevel=0.1)
     for hy in (-10.2, 10.2):
@@ -557,15 +546,26 @@ def run_inside_blender() -> None:
     for ty in (-15.3, 15.3):
         add_cyl(f"TurnSignal_Amber_{ty}", 161.2, ty, Z_F1_TOP + 3.8, 2.5, 6.2, m_led_amber, col_boards_solid, verts=24, rot_deg=(0.0, 90.0, 0.0))
 
+    # --- FB2 (Front Floor 2, Z_FF2_TOP = 71.4 mm): Elevated ESP32-CAM U16 + Hitano C1 470 uF ---
+    add_box("U16_SocketsL", 136.0, 10.2, Z_FF2_TOP + 4.2, 20.4, 2.5, 8.4, m_idc_blk, col_boards_solid, bevel=0.2)
+    add_box("U16_SocketsR", 136.0, -12.6, Z_FF2_TOP + 4.2, 20.4, 2.5, 8.4, m_idc_blk, col_boards_solid, bevel=0.2)
+    add_box("U16_ESPCAM_PCB", 136.0, -1.2, Z_FF2_TOP + 9.2, 40.5, 27.0, 1.5, m_pcb_blk, col_boards_solid, bevel=0.25)
+    add_box("U16_SD_Cage", 145.0, -1.2, Z_FF2_TOP + 11.0, 14.5, 15.0, 2.0, m_rf_shield, col_boards_solid, bevel=0.2)
+    add_box("OV2640_Mount", 148.5, -1.2, Z_FF2_TOP + 15.0, 5.5, 8.6, 8.2, m_idc_blk, col_boards_solid, bevel=0.2)
+    add_cyl("OV2640_Barrel", 153.5, -1.2, Z_FF2_TOP + 15.0, 3.8, 5.2, m_idc_blk, col_boards_solid, verts=28, rot_deg=(0.0, 90.0, 0.0))
+    add_cyl("OV2640_Glass", 156.3, -1.2, Z_FF2_TOP + 15.0, 2.6, 0.6, m_oled_glass, col_boards_solid, verts=24, rot_deg=(0.0, 90.0, 0.0))
+    add_cyl("C1_FB2_470", 111.0, -12.5, Z_FF2_TOP + 7.0, 4.95, 13.0, m_cap_blk, col_boards_solid, verts=28)
+
     # --------------------------------------------------------------------------
     # 5. SHR v2.0 Inter-Board Connectors & Harnesses (`col_idc`):
-    #    - XP1: 14-pin IDC (ZL231-14KG + AWP-14) on left edge 04A..10B
-    #    - XP2: 4-pin 2.54 mm top bridge (01L..01O <-> 20G..20J: GND, +5V_CAM, TX, RX)
+    #    - XP1: 10-pin IDC (ZL231-10KG + AWP-10) on left edge 06A..10B (BB1 <-> BB2)
+    #    - XF1: 10-pin IDC (ZL231-10KG + AWP-10) on left edge 08A..12B (FB1 <-> FB2)
+    #    - XP2: 5-pin 2.54 mm bridge (BB2 01M..01Q <-> FB1 20F..20J: GND, +5V_CAM, TX, RX, RADAR_OUT)
     # --------------------------------------------------------------------------
-    # True linear-RGB matte PTFE AF-200 wire colors (black, red, deep green, royal blue — zero cyan/teal glare!)
     m_wire_blk = get_mat("WireAfBlack", (0.010, 0.011, 0.014, 1.0), metallic=0.0, roughness=0.64)
     m_wire_tx = get_mat("WireUartTx", (0.008, 0.22, 0.026, 1.0), metallic=0.0, roughness=0.62)
     m_wire_rx = get_mat("WireUartRx", (0.009, 0.068, 0.56, 1.0), metallic=0.0, roughness=0.62)
+    m_wire_wht = get_mat("WireRadarWht", (0.92, 0.93, 0.95, 1.0), metallic=0.0, roughness=0.45)
     m_xh_wht = get_mat("XhHousing", (0.90, 0.91, 0.93, 1.0), metallic=0.05, roughness=0.34)
 
     def add_discrete_wire(name: str, pts_xyz: Sequence[Tuple[float, float, float]], radius: float, mat):
@@ -584,14 +584,14 @@ def run_inside_blender() -> None:
         c_obj.data.materials.append(mat)
         link_to(c_obj, col_idc)
 
-    # A) XP1 SHR v2.0 (Main Stack LEFT Side 04A..10B: X centered at 49.0 mm, Y = +24.5 mm, mouth facing +Y left, 14P AWP-14!)
-    XP1_X = 49.0
-    XP1_LEN = 22.84
-    for tag, z_top in (("F1", Z_F1_TOP), ("F2", Z_F2_TOP)):
+    # A) XP1 (Rear Stack LEFT Side 06A..10B: 10P ZL231-10KG + AWP-10, BB1 <-> BB2)
+    XP1_X = 46.5
+    XP1_LEN = 20.3
+    for tag, z_top in (("BB1", Z_F1_TOP), ("BB2", Z_F2_TOP)):
         add_box(f"XP1_Hdr_{tag}", XP1_X, 24.5, z_top + 4.5, XP1_LEN, 8.8, 8.8, m_idc_blk, col_idc, bevel=0.3)
-        add_box(f"XP1_AWP_{tag}", XP1_X, 30.8, z_top + 4.5, 20.2, 6.6, 7.2, m_awp_plug, col_idc, bevel=0.3)
-        add_box(f"XP1_KeyUp_{tag}", XP1_X, 30.8, z_top + 9.0, 5.4, 6.4, 2.2, m_key_gold, col_idc, bevel=0.2)
-        add_cyl(f"XP1_Pin1Mark_{tag}", XP1_X + 8.0, 34.2, z_top + 6.2, 1.2, 0.6, m_ribbon_red, col_idc, verts=3, rot_deg=(90.0, 0.0, 0.0))
+        add_box(f"XP1_AWP_{tag}", XP1_X, 30.8, z_top + 4.5, 16.5, 6.6, 7.2, m_awp_plug, col_idc, bevel=0.3)
+        add_box(f"XP1_KeyUp_{tag}", XP1_X, 30.8, z_top + 9.0, 4.8, 6.4, 2.2, m_key_gold, col_idc, bevel=0.2)
+        add_cyl(f"XP1_Pin1Mark_{tag}", XP1_X + 6.2, 34.2, z_top + 6.2, 1.2, 0.6, m_ribbon_red, col_idc, verts=3, rot_deg=(90.0, 0.0, 0.0))
 
     xp1_pts = [
         (XP1_X, 33.2, Z_F1_TOP + 4.5),
@@ -600,34 +600,53 @@ def run_inside_blender() -> None:
         (XP1_X, 36.8, Z_F2_TOP + 2.8),
         (XP1_X, 33.2, Z_F2_TOP + 4.5),
     ]
-    add_ribbon_strip("XP1_Ribbon14", xp1_pts, (1.0, 0.0, 0.0), 14, 1.27, m_ribbon, m_ribbon_red, col_idc, red_index=13)
+    add_ribbon_strip("XP1_Ribbon10", xp1_pts, (1.0, 0.0, 0.0), 10, 1.27, m_ribbon, m_ribbon_red, col_idc, red_index=9)
 
-    # C) XP2 <-> XP2_IN v2.0 (Top-mounted 4-pin 2.54 mm UART + +5V_CAM Bridge: 01L..01O <-> 20G..20J!)
-    Z_XP2_TOP = Z_F1_TOP + 2.8   # 56.1 mm — right on TOP of Floor 1 & Front F1!
-    XP2_REAR_Y = -10.16          # Center of 01L..01O on Floor 1
-    XP2_FRONT_Y = -2.54          # Center of 20G..20J on Front F1
-    add_box("XP2_Hdr_Floor1", 67.6, XP2_REAR_Y, Z_XP2_TOP, 5.5, 10.4, 5.2, m_idc_blk, col_idc, bevel=0.25)
-    add_box("XP2_Plug_Rear", 72.4, XP2_REAR_Y, Z_XP2_TOP, 5.4, 10.2, 4.6, m_xh_wht, col_idc, bevel=0.25)
-    add_box("XP2_KeyTop_Rear", 72.4, XP2_REAR_Y, Z_XP2_TOP + 2.7, 3.8, 5.0, 1.1, m_key_gold, col_idc, bevel=0.15)
+    # B) XF1 (Front Stack LEFT Side 08A..12B: 10P ZL231-10KG + AWP-10, FB1 <-> FB2)
+    XF1_X = 134.5
+    for tag, z_top in (("FB1", Z_F1_TOP), ("FB2", Z_FF2_TOP)):
+        add_box(f"XF1_Hdr_{tag}", XF1_X, 19.5, z_top + 4.5, XP1_LEN, 8.8, 8.8, m_idc_blk, col_idc, bevel=0.3)
+        add_box(f"XF1_AWP_{tag}", XF1_X, 25.8, z_top + 4.5, 16.5, 6.6, 7.2, m_awp_plug, col_idc, bevel=0.3)
+        add_box(f"XF1_KeyUp_{tag}", XF1_X, 25.8, z_top + 9.0, 4.8, 6.4, 2.2, m_key_gold, col_idc, bevel=0.2)
+        add_cyl(f"XF1_Pin1Mark_{tag}", XF1_X + 6.2, 29.2, z_top + 6.2, 1.2, 0.6, m_ribbon_red, col_idc, verts=3, rot_deg=(90.0, 0.0, 0.0))
 
-    add_box("XP2IN_Hdr_FrontF1", 104.4, XP2_FRONT_Y, Z_XP2_TOP, 5.5, 10.4, 5.2, m_idc_blk, col_idc, bevel=0.25)
-    add_box("XP2IN_Plug_Front", 99.6, XP2_FRONT_Y, Z_XP2_TOP, 5.4, 10.2, 4.6, m_xh_wht, col_idc, bevel=0.25)
-    add_box("XP2IN_KeyTop_Front", 99.6, XP2_FRONT_Y, Z_XP2_TOP + 2.7, 3.8, 5.0, 1.1, m_key_gold, col_idc, bevel=0.15)
+    xf1_pts = [
+        (XF1_X, 28.2, Z_F1_TOP + 4.5),
+        (XF1_X, 31.8, Z_F1_TOP + 6.0),
+        (XF1_X, 33.0, 0.5 * (Z_F1_TOP + Z_FF2_TOP) + 4.5),
+        (XF1_X, 31.8, Z_FF2_TOP + 2.8),
+        (XF1_X, 28.2, Z_FF2_TOP + 4.5),
+    ]
+    add_ribbon_strip("XF1_Ribbon10", xf1_pts, (1.0, 0.0, 0.0), 10, 1.27, m_ribbon, m_ribbon_red, col_idc, red_index=9)
 
-    # 4 color-coded AF-200 wires 1-to-1: 1=GND (black), 2=+5V_CAM (red), 3=FRONT_TX (green), 4=FRONT_RX (blue)
-    xp2_mats = [m_wire_blk, m_ribbon_red, m_wire_tx, m_wire_rx]
+    # C) XP2 (5-pin 2.54 mm Inter-Stack Bridge: BB2 front edge 01M..01Q <-> FB1 rear edge 20F..20J!)
+    Z_XP2_REAR = Z_F2_TOP + 2.8
+    Z_XP2_FRONT = Z_F1_TOP + 2.8
+    XP2_REAR_Y = -13.97          # Center of 01M..01Q on BB2
+    XP2_FRONT_Y = -1.27          # Center of 20F..20J on FB1
+    add_box("XP2_Hdr_BB2", 67.6, XP2_REAR_Y, Z_XP2_REAR, 5.5, 12.9, 5.2, m_idc_blk, col_idc, bevel=0.25)
+    add_box("XP2_Plug_Rear", 72.4, XP2_REAR_Y, Z_XP2_REAR, 5.4, 12.7, 4.6, m_xh_wht, col_idc, bevel=0.25)
+    add_box("XP2_KeyTop_Rear", 72.4, XP2_REAR_Y, Z_XP2_REAR + 2.7, 3.8, 5.0, 1.1, m_key_gold, col_idc, bevel=0.15)
+
+    add_box("XP2IN_Hdr_FB1", 104.4, XP2_FRONT_Y, Z_XP2_FRONT, 5.5, 12.9, 5.2, m_idc_blk, col_idc, bevel=0.25)
+    add_box("XP2IN_Plug_Front", 99.6, XP2_FRONT_Y, Z_XP2_FRONT, 5.4, 12.7, 4.6, m_xh_wht, col_idc, bevel=0.25)
+    add_box("XP2IN_KeyTop_Front", 99.6, XP2_FRONT_Y, Z_XP2_FRONT + 2.7, 3.8, 5.0, 1.1, m_key_gold, col_idc, bevel=0.15)
+
+    # 5 color-coded AF-200 wires 1-to-1: 1=GND (black), 2=+5V_CAM (red), 3=FRONT_TX (green), 4=FRONT_RX (blue), 5=RADAR_OUT (white)
+    xp2_mats = [m_wire_blk, m_ribbon_red, m_wire_tx, m_wire_rx, m_wire_wht]
     for idx_w, w_mat in enumerate(xp2_mats):
-        yr = -6.35 - idx_w * 2.54     # 01L (-6.35), 01M (-8.89), 01N (-11.43), 01O (-13.97)
-        yf = +1.27 - idx_w * 2.54     # 20G (+1.27), 20H (-1.27), 20I (-3.81), 20J (-6.35)
+        yr = -8.89 - idx_w * 2.54     # 01M..01Q on BB2
+        yf = +3.81 - idx_w * 2.54     # 20F..20J on FB1
         ym = 0.5 * (yr + yf)
+        zm = 0.5 * (Z_XP2_REAR + Z_XP2_FRONT)
         add_discrete_wire(
-            f"XP2_Wire4_{idx_w + 1}",
+            f"XP2_Wire5_{idx_w + 1}",
             [
-                (74.8, yr, Z_XP2_TOP),
-                (81.5, 0.72 * yr + 0.28 * yf, Z_XP2_TOP + 1.2),
-                (86.0, ym, Z_XP2_TOP + 1.6),
-                (90.5, 0.28 * yr + 0.72 * yf, Z_XP2_TOP + 1.2),
-                (97.2, yf, Z_XP2_TOP),
+                (74.8, yr, Z_XP2_REAR),
+                (81.5, 0.72 * yr + 0.28 * yf, Z_XP2_REAR - 2.5),
+                (86.0, ym, zm),
+                (90.5, 0.28 * yr + 0.72 * yf, Z_XP2_FRONT + 2.5),
+                (97.2, yf, Z_XP2_FRONT),
             ],
             0.78,
             w_mat,
@@ -718,25 +737,25 @@ def run_inside_blender() -> None:
             "Ground": True,
         },
         anchors_3d={
-            "rear_terms": (-2.0, 1.3, Z_F1_TOP + 18.0),
-            "floor2": (28.0, 4.0, Z_F2_TOP + 12.5),
-            "front_f1": (143.5, 0.0, Z_F1_TOP + 17.5),
+            "oled_top": (16.8, 0.0, Z_F2_TOP + 19.3),
+            "bb2_board": (52.0, 4.0, Z_F2_TOP + 10.0),
+            "front_fb2": (148.5, -1.2, Z_FF2_TOP + 16.5),
             "steer_wheel": (160.0, 68.0, 48.0),
-            "j_bat": (23.5, -25.0, Z_F1_TOP + 5.0),
+            "j_bat": (31.0, -24.5, Z_F1_BOT - 5.0),
             "xp1": (XP1_X, 38.0, 0.5 * (Z_F1_TOP + Z_F2_TOP) + 4.5),
-            "xp2": (86.0, -7.5, Z_XP2_TOP + 1.6),
+            "xp2": (86.0, -7.5, 0.5 * (Z_XP2_REAR + Z_XP2_FRONT)),
             "u14_tof": (159.5, 0.0, Z_F1_TOP + 10.3),
         },
     )
 
     # ==========================================================================
     # VIEW 2: 3D Right-Side Profile (Right wheels hidden; unobstructed cutaway of
-    #         rear vertical OLED, M2.5x40 countersunk studs, sleeves & clearances!)
+    #         horizontal OLED over ESP32, M2.5x40 studs, sleeves & clearances!)
     # ==========================================================================
     render_view(
         view_id="profile",
         cam_loc=(76.0, -340.0, 74.0),
-        look_at=(76.0, -6.0, 48.0),
+        look_at=(76.0, -6.0, 50.0),
         ortho=True,
         lens_or_scale=276.0,
         res_x=2400,
@@ -752,14 +771,14 @@ def run_inside_blender() -> None:
             "Ground": True,
         },
         anchors_3d={
-            "rear_wall": (-2.0, 1.3, Z_F1_TOP + 18.0),
+            "oled_prof": (16.8, 0.0, Z_F2_TOP + 19.3),
             "locknut_top": (3.0, -22.2, Z_F2_TOP + 2.2),
             "xp1_side": (XP1_X, 38.0, 66.0),
-            "nose_optics": (148.5, 0.0, Z_F1_TOP + 17.5),
+            "nose_optics": (153.5, -1.2, Z_FF2_TOP + 16.5),
             "u14_prof": (159.5, 0.0, Z_F1_TOP + 10.3),
             "m25_stud_rear": (3.0, -22.2, Z_LEGO_MAIN_BOT + 0.5),
             "brass_sleeves": (67.0, -22.2, 0.5 * (Z_F1_BOT + Z_LEGO_MAIN_TOP)),
-            "tunnel_xp2": (86.0, -7.5, Z_XP2_TOP + 1.6),
+            "tunnel_xp2": (86.0, -7.5, 0.5 * (Z_XP2_REAR + Z_XP2_FRONT)),
             "lego_front_step": (118.0, -19.0, 36.2),
             "z_deck_main": (3.0, -22.2, Z_LEGO_MAIN_TOP),
             "z_f1_bot": (3.0, -22.2, Z_F1_BOT),
@@ -771,14 +790,14 @@ def run_inside_blender() -> None:
     )
 
     # ==========================================================================
-    # VIEW 3: 3D Close-Up of SHR v2.0 Connectors XP1 (14P Left), XP2 (4P), J2 (B.Cu) & J3
+    # VIEW 3: 3D Close-Up of 4-Board Connectors XP1 (10P), XF1 (10P), XP2 (5P), J1/J2/J3
     # ==========================================================================
     render_view(
         view_id="idc",
-        cam_loc=(96.0, -248.0, 136.0),
-        look_at=(82.0, 0.0, 58.0),
+        cam_loc=(96.0, -255.0, 142.0),
+        look_at=(84.0, 0.0, 62.0),
         ortho=False,
-        lens_or_scale=42.0,
+        lens_or_scale=40.0,
         res_x=2400,
         res_y=1060,
         vis_flags={
@@ -792,14 +811,14 @@ def run_inside_blender() -> None:
             "Ground": False,
         },
         anchors_3d={
-            "xp1_top_hdr": (XP1_X - 6.5, 24.5, Z_F2_TOP + 7.5),
-            "xp1_top_key": (XP1_X, 30.8, Z_F2_TOP + 9.8),
-            "j3_fwd": (66.2, 3.8, Z_F1_TOP + 3.5),
-            "xp2_pwr_cam": (88.0, -5.1, Z_XP2_TOP + 1.6),
-            "j2_bot": (4.5, -10.2, Z_F1_BOT - 3.5),
-            "xp1_red_j1": (XP1_X + 8.0, 38.0, 61.5),
-            "xp2_key_down": (72.4, -10.16, Z_XP2_TOP + 3.0),
-            "xp2_red_j1": (102.0, -2.54, Z_XP2_TOP + 3.0),
+            "xp1_top_hdr": (XP1_X - 5.0, 24.5, Z_F2_TOP + 7.5),
+            "xp2_rear_bb2": (72.4, -13.97, Z_XP2_REAR + 2.8),
+            "xp2_bridge": (86.0, -7.5, 0.5 * (Z_XP2_REAR + Z_XP2_FRONT)),
+            "xf1_front": (XF1_X, 32.5, 0.5 * (Z_F1_TOP + Z_FF2_TOP) + 4.5),
+            "j1_bat_bot": (31.0, -22.0, Z_F1_BOT - 6.0),
+            "xp1_red_j1": (XP1_X + 6.2, 38.0, 61.5),
+            "j23_motor_bot": (50.0, -22.0, Z_F1_BOT - 3.2),
+            "xp2_front_fb1": (99.6, -1.27, Z_XP2_FRONT + 2.8),
         },
     )
 
@@ -926,20 +945,20 @@ def annotate_all_views() -> None:
         draw.text(((x0 + x1 - (lb[2] - lb[0])) // 2, y_draw - 25), lbl, font=f_reg, fill=TEXT_DARK)
 
     # --------------------------------------------------------------------------
-    # 1. Fig 6a: Overall 3D Assembly (`cada-chassis-stacks-3d-iso.png`)
+    # 1. Overall 3D Assembly (`cada-chassis-stacks-3d-iso.png`)
     # --------------------------------------------------------------------------
     s_iso, a_iso = make_sheet(
         "iso",
-        "Триплатне 3D-компонування бортової системи v2.0 на шасі CaDA",
+        "Чотириплатне 3D-компонування бортової системи v2.0 (BB1, BB2, FB1, FB2) на шасі CaDA",
         "Осі KiCad шасі: −Y → Ніс (ряд 01)  |  +Y → Корма (ряд 24)  |  +X → Правий борт (R/N)",
     )
     draw_callout_band(
         s_iso,
         [
-            (a_iso["rear_terms"], "Корма Плати № 1: U19, U4 і J2 (B.Cu)", ["OLED 0,96\" у 21I..21L, один MT3608 U4", "плазом ліворуч і J2 (M1 у 23M..23N знизу)"], C_RED),
-            (a_iso["floor2"], "Плата № 2 (FR4 70 × 50 мм)", ["ESP32, навігація LSM6DS3 + HW-127 +", "VL53L0X (U15), зумер BZ1 і світло J4"], C_GREEN),
-            (a_iso["front_f1"], "Носова Плата F1: камера U16", ["Нерухома ESP32-CAM у сокетах 2×8", "(сон по UART), фари HL1/HL2 і повороти"], C_GREEN),
-            (a_iso["steer_wheel"], "Передня рульова вісь F130", ["Роз'єм J3 (01H..01I) поруч XP2;", "повний зазор для вивороту коліс"], C_AMBER),
+            (a_iso["oled_top"], "Горизонтальний OLED U19 над ESP32", ["24H..24K на прямій проставці ZL262;", "склом догори, антена 14R..22R відкрита"], C_BLUE),
+            (a_iso["bb2_board"], "Плата BB2 (FR4 70 × 50 мм)", ["ESP32, компас HW-127, LSM6DS3,", "задній далекомір U15 і світло J4"], C_GREEN),
+            (a_iso["front_fb2"], "Носовий стек FB1 + FB2 (60 × 40 мм)", ["FB1: радар RCWL-0516, U14 і фари;", "FB2: піднята камера ESP32-CAM + C1"], C_GREEN),
+            (a_iso["steer_wheel"], "Передня рульова вісь F130", ["Повний зазор для вивороту коліс", "під носовим стеком FB1 → FB2"], C_AMBER),
         ],
         TOP_CARD_Y,
         is_top=True,
@@ -947,10 +966,10 @@ def annotate_all_views() -> None:
     draw_callout_band(
         s_iso,
         [
-            (a_iso["j_bat"], "Правий борт Плати № 1: J1 (2P)", ["клемник J1 знизу (12R, 14R),", "прямий INA226 (12L..19L) і MX1508"], C_AMBER),
-            (a_iso["xp1"], "Лівий шлейф XP1 (IDC 2 × 7, AWP-14)", ["Лівий борт 04A..10B: рівно один", "над одним на Платі № 1 і № 2"], C_BLUE),
-            (a_iso["xp2"], "Міст XP2 (4P UART + 5V_CAM)", ["Зверху (01L..O ↔ 20G..J): GND,", "+5V_CAM, FRONT_TX і FRONT_RX"], C_PURPLE),
-            (a_iso["u14_tof"], "Передній далекомір U14 (VL53L0X)", ["Лазерний ToF 940 нм у 01E..01I", "по центру носа між фарами HL1/HL2"], C_BLUE),
+            (a_iso["j_bat"], "Плата BB1: J1, INA226 і MX1508", ["J1 знизу (12R, 14R), U1 (12L..19L),", "U2 + нижні роз'єми моторів J2/J3"], C_AMBER),
+            (a_iso["xp1"], "Лівий шлейф XP1 (IDC 2 × 5, AWP-10)", ["Лівий борт 06A..10B: рівно один", "над одним на платах BB1 і BB2"], C_BLUE),
+            (a_iso["xp2"], "5-жильний міст XP2 (BB2 ↔ FB1)", ["01M..Q ↔ 20F..J: GND, +5V_CAM,", "FRONT_TX, FRONT_RX, RADAR_OUT"], C_PURPLE),
+            (a_iso["u14_tof"], "Передній далекомір U14 і фари", ["VL53L0X (01E..01I) на FB1 під камерою", "між фарами HL1/HL2 і поворотами"], C_BLUE),
         ],
         BOT_CARD_Y,
         is_top=False,
@@ -960,12 +979,12 @@ def annotate_all_views() -> None:
     print(f"[OK] Saved {out_iso}")
 
     # --------------------------------------------------------------------------
-    # 2. Fig 6b: 3D Side Profile (`cada-chassis-stacks-3d-profile.png`)
+    # 2. 3D Side Profile (`cada-chassis-stacks-3d-profile.png`)
     # --------------------------------------------------------------------------
     s_prof, a_prof = make_sheet(
         "profile",
-        "3D-профіль висот триплатної системи v2.0, OLED, шпильок M2,5 і камери",
-        "Ближні праві колеса приховано для огляду нижнього зазору ≥ 10 мм і роз'єму J2 знизу Плати № 1",
+        "3D-профіль висот чотириплатної системи v2.0 (BB1→BB2, FB1→FB2), OLED і шпильок M2,5",
+        "Ближні праві колеса приховано для огляду нижнього зазору ≥ 10 мм та роз'ємів J1, J2, J3 знизу BB1",
     )
     d_prof = ImageDraw.Draw(s_prof, "RGBA")
     x_dim = 325
@@ -992,10 +1011,10 @@ def annotate_all_views() -> None:
     draw_callout_band(
         s_prof,
         [
-            (a_prof["rear_wall"], "Кормовий OLED U19 і нижній J2", ["U19 у 21I..21L позаду ряду 24,", "а J2 (M1 у 23M..23N) — знизу B.Cu"], C_RED),
             (a_prof["locknut_top"], "Шпильки M2,5×40 та зазор 18,5 мм", ["Латунні втулки M2,5×4×3,5 із запасом", "+5,5 мм над конденсаторами Ø10×13 мм"], C_BLUE),
-            (a_prof["xp1_side"], "Лівий шлейф XP1 (AWP-14)", ["Вилки ZL231-14KG у 04A..10B;", "пряма петля без перекруту (1-в-1)"], C_BLUE),
-            (a_prof["nose_optics"], "Нерухома курсова ESP32-CAM", ["Об'єктив OV2640 дивиться вперед", "вище далекоміра без рухомої каретки"], C_GREEN),
+            (a_prof["oled_prof"], "Горизонтальний OLED U19 (24H..24K)", ["На проставці ZL262 над центром ESP32", "склом догори (висота 17 мм)"], C_RED),
+            (a_prof["xp1_side"], "Лівий шлейф XP1 (AWP-10, 10P)", ["Вилки ZL231-10KG у 06A..10B;", "пряма петля без перекруту (1-в-1)"], C_BLUE),
+            (a_prof["nose_optics"], "Камера U16 на 2-му поверсі FB2", ["Об'єктив OV2640 піднято вище фар", "і радара RCWL-0516 (шлейф XF1 10P)"], C_GREEN),
         ],
         TOP_CARD_Y,
         is_top=True,
@@ -1004,9 +1023,9 @@ def annotate_all_views() -> None:
         s_prof,
         [
             (a_prof["m25_stud_rear"], "Шпильки M2,5 і втулки в Lego", ["Потайні M2,5 вплавлені знизу в Lego;", "латунні втулки дають зазор ≥ 10 мм"], C_AMBER),
-            (a_prof["tunnel_xp2"], "Верхній міст XP2 (4P UART)", ["4 жили (GND, +5V_CAM, TX, RX) зверху", "F.Cu: вільне відстібання згори"], C_PURPLE),
-            (a_prof["lego_front_step"], "Сходинка перешийка (3,2 мм)", ["Передній перешийок (4×5 стадів)", "вирівняно втулками до рівня Плати № 1"], C_AMBER),
-            (a_prof["u14_prof"], "Передній далекомір U14 (VL53L0X)", ["Сокет 01E..01I на носі Плати F1:", "лазерний ToF до 2 м під камерою"], C_BLUE),
+            (a_prof["tunnel_xp2"], "Міжплатний міст XP2 (5P)", ["5 жил (GND, +5V_CAM, TX, RX, RADAR)", "між переднім краєм BB2 і кормою FB1"], C_PURPLE),
+            (a_prof["lego_front_step"], "Сходинка перешийка (3,2 мм)", ["Передній перешийок (4×5 стадів)", "вирівняно втулками до рівня BB1"], C_AMBER),
+            (a_prof["u14_prof"], "Радар U9 і далекомір U14 на FB1", ["RCWL-0516 (11C..15C) та VL53L0X", "(01E..01I) на 1-му поверсі носа"], C_BLUE),
         ],
         BOT_CARD_Y,
         is_top=False,
@@ -1016,20 +1035,20 @@ def annotate_all_views() -> None:
     print(f"[OK] Saved {out_prof}")
 
     # --------------------------------------------------------------------------
-    # 3. Fig 6c: 3D Close-Up of SHR v2.0 Inter-Board & Motor Connectors (`cada-chassis-idc-cables-3d.png`)
+    # 3. 3D Close-Up of Inter-Board & Motor Connectors (`cada-chassis-idc-cables-3d.png`)
     # --------------------------------------------------------------------------
     s_idc, a_idc = make_sheet(
         "idc",
-        "3D-схема роз'ємів SHR v2.0: лівий шлейф XP1 (IDC-14P), міст XP2 (4P UART), J2 (B.Cu) і J3 (F.Cu)",
-        "Три плати FR4 показано напівпрозоро для огляду верхніх (XP1, XP2, J3) і нижнього (J2) роз'ємів",
+        "3D-схема міжплатних шлейфів та роз'ємів: XP1 (10P), XF1 (10P), XP2 (5P), J1, J2 і J3",
+        "Чотири плати FR4 (BB1, BB2, FB1, FB2) показано напівпрозоро для огляду всіх з'єднувачів",
     )
     draw_callout_band(
         s_idc,
         [
-            (a_idc["xp1_top_hdr"], "Вилки XP1: ZL231-14KG (04A..10B)", ["Зверху F.Cu на лівому борту Плат", "№ 1 і № 2 рівно одна над одною"], C_GREEN),
-            (a_idc["xp1_top_key"], "XP1 (14P): ключі AWP-14 ВГОРУ", ["Обидва виступи ключів догори на", "внутрішній площині стрічки (1-в-1)"], C_BLUE),
-            (a_idc["j3_fwd"], "Передній двигун J3 (M2, F.Cu)", ["Кутова пара 2P у 01H..01I зверху", "вікном уперед до рульової рейки"], C_AMBER),
-            (a_idc["xp2_pwr_cam"], "4-жильний міст XP2 (F1 ↔ Плата 1)", ["1: GND (чорн.), 2: +5V_CAM (черв.),", "3: FRONT_TX (зел.), 4: FRONT_RX (син.)"], C_PURPLE),
+            (a_idc["xp1_top_hdr"], "Шлейф заднього стека XP1 (10P)", ["Вилки ZL231-10KG + AWP-10 у 06A..10B", "на лівому борту BB1 і BB2 (1-в-1)"], C_GREEN),
+            (a_idc["xp2_rear_bb2"], "XP2 на BB2 (01M..01Q, F.Cu)", ["5-контактне гніздо ZL263-5SG на", "передньому краю верхньої плати BB2"], C_PURPLE),
+            (a_idc["xp2_bridge"], "5-жильний міст XP2 (BB2 ↔ FB1)", ["1: GND, 2: +5V_CAM, 3: TX, 4: RX,", "5: RADAR_OUT (білий провід у GPIO35)"], C_PURPLE),
+            (a_idc["xf1_front"], "Шлейф переднього стека XF1 (10P)", ["Вилки ZL231-10KG + AWP-10 у 08A..12B", "лівого борту FB1 ↔ FB2 (1-в-1)"], C_BLUE),
         ],
         TOP_CARD_Y,
         is_top=True,
@@ -1037,10 +1056,10 @@ def annotate_all_views() -> None:
     draw_callout_band(
         s_idc,
         [
-            (a_idc["j2_bot"], "Задній двигун J2 (M1, B.Cu праворуч)", ["Кутова пара 2P у 23M..23N знизу", "поруч із C4 (21Q..23Q), вікном назад"], C_RED),
-            (a_idc["xp1_red_j1"], "Червона жила Ж1 XP1 = 1▲ (04A)", ["Потрійна земля 1, 2, 9; 3..4 UART,", "5..8 ШІМ, 10 ALE, 11..12 I²C, 13..14 живл."], C_RED),
-            (a_idc["xp2_key_down"], "XP2 на Платі № 1 (01L..01O, F.Cu)", ["01L сидить прямо на шині Star GND;", "01M = +5V_CAM, 01N = TX, 01O = RX"], C_PURPLE),
-            (a_idc["xp2_red_j1"], "XP2 на Платі F1 (20G..20J, F.Cu)", ["Вхід у ESP32-CAM крізь буфер C1", "(470 мкФ) та резистори R9, R10 (330 Ом)"], C_PURPLE),
+            (a_idc["j1_bat_bot"], "Вхід батареї J1 (B.Cu, 12R/14R)", ["Синій клемник DT-166 знизу BB1:", "12R = GND, 14R = +BAT (у кільце IN+)"], C_RED),
+            (a_idc["xp1_red_j1"], "Червона жила XP1 = 1▲ (06A)", ["1..4 ШІМ моторів, 5 GND, 6 ALE,", "7..8 I²C, 9 +3V3_IO, 10 +5V_LOGIC"], C_RED),
+            (a_idc["j23_motor_bot"], "Двигуни J2 і J3 (B.Cu, 06Q..09Q)", ["Кутові пари знизу BB1 вікнами", "праворуч прямо у виходи U2 MX1508"], C_AMBER),
+            (a_idc["xp2_front_fb1"], "XP2 на FB1 (20F..20J, F.Cu)", ["Живлення радара й камери + UART", "крізь захисні резистори R9, R10"], C_PURPLE),
         ],
         BOT_CARD_Y,
         is_top=False,
