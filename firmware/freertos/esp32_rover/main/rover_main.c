@@ -9,7 +9,7 @@
  * Dual-core ESP32-DOWD-V3 control logic (ADR-004, ADR-007):
  *   - Core 0 (PRO_CPU): Wi-Fi stack, lwIP UDP :4210 command/telemetry socket, OTA rollback confirmation
  *   - Core 1 (APP_CPU): Deterministic 200 Hz (5 ms) safety loop subscribed to 300 ms TWDT,
- *                       400 kHz I2C bus polling, PCNT wheel counter, 20 kHz 10-bit LEDC H-bridge PWM
+ *                       400 kHz I2C bus polling, rear lights, 20 kHz 10-bit LEDC H-bridge PWM
  *   - IRAM_ATTR GPIO34 ISR: Immediate hardware-comparator cutoff on INA226 ALE falling edge (<= 10 ms)
  */
 
@@ -43,6 +43,29 @@ void cada_rover_permille_to_pwm(int16_t throttle_pm,
         const uint32_t right = (steer_pm > 1000) ? 1000u : (uint32_t)steer_pm;
         out->str_in4_duty = (uint16_t)((right * CADA_LEDC_DUTY_MAX + 500u) / 1000u);
     }
+}
+
+void cada_rover_rear_lights(const cada_fsm_t *fsm, uint32_t now_ms, cada_rear_lights_t *out) {
+    if (fsm == NULL || out == NULL) {
+        return;
+    }
+    memset(out, 0, sizeof(*out));
+    const bool blink = (now_ms % 700u) < 350u;
+
+    if (fsm->state == CADA_STATE_FAULT_LOCKOUT) {
+        out->tail_permille = 1000u;
+        out->turn_left = blink;
+        out->turn_right = blink;
+        return;
+    }
+    if (fsm->state == CADA_STATE_RAMP_DOWN) {
+        out->tail_permille = 1000u;
+    } else if ((fsm->cmd_flags & CADA_CMD_FLAG_HEADLIGHT) != 0u) {
+        out->tail_permille = 300u;
+    }
+    out->reverse = fsm->applied_throttle_milli < 0;
+    out->turn_left = blink && fsm->applied_steer_permille < 0;
+    out->turn_right = blink && fsm->applied_steer_permille > 0;
 }
 
 uint16_t cada_rover_tilt_deg_to_pulse_us(int8_t tilt_deg) {
@@ -191,7 +214,6 @@ void cada_rover_core1_step(cada_rover_runtime_t *rt,
 #include "driver/gpio.h"
 #include "driver/i2c.h"
 #include "driver/ledc.h"
-#include "driver/pulse_cnt.h"
 #include "driver/uart.h"
 #include "esp_attr.h"
 #include "esp_event.h"
@@ -212,7 +234,6 @@ static const char *TAG = "cada_rover";
 static cada_rover_runtime_t g_rover;
 static QueueHandle_t g_cmd_queue;
 static QueueHandle_t g_tlm_mailbox;
-static pcnt_unit_handle_t g_pcnt_wheel;
 static portMUX_TYPE g_ledc_mux = portMUX_INITIALIZER_UNLOCKED;
 
 IRAM_ATTR static void apply_ledc_zero_locked(void) {
@@ -247,11 +268,13 @@ static void apply_ledc_pwm(const cada_pwm_outputs_t *pwm) {
     portEXIT_CRITICAL(&g_ledc_mux);
 }
 
-static void apply_servo_pulse_us(uint16_t pulse_us) {
-    /* 50 Hz (20,000 us period) 14-bit LEDC (16384 ticks) on LEDC_LOW_SPEED_MODE ch 0 */
-    const uint32_t duty = ((uint32_t)pulse_us * 16384u + 10000u) / 20000u;
-    (void)ledc_set_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, duty);
+static void apply_rear_lights(const cada_rear_lights_t *l) {
+    (void)ledc_set_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0,
+                        ((uint32_t)l->tail_permille * CADA_LEDC_DUTY_MAX + 500u) / 1000u);
     (void)ledc_update_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0);
+    gpio_set_level((gpio_num_t)CADA_PIN_REVERSE, l->reverse ? 1 : 0);
+    gpio_set_level((gpio_num_t)CADA_PIN_TURN_RL, l->turn_left ? 1 : 0);
+    gpio_set_level((gpio_num_t)CADA_PIN_TURN_RR, l->turn_right ? 1 : 0);
 }
 
 static bool esp_i2c_write(void *ctx, uint8_t dev_addr, const uint8_t *data, size_t len) {
@@ -269,9 +292,9 @@ static bool esp_i2c_write_read(void *ctx, uint8_t dev_addr,
 
 static void esp_set_xshut(void *ctx, uint8_t idx, bool high) {
     (void)ctx;
-    const gpio_num_t pin = (idx == 0u) ? (gpio_num_t)CADA_PIN_XSHUT_FRONT
-                                       : (gpio_num_t)CADA_PIN_XSHUT_REAR;
-    gpio_set_level(pin, high ? 1 : 0);
+    if (idx == 1u) {
+        gpio_set_level((gpio_num_t)CADA_PIN_XSHUT_REAR, high ? 1 : 0);
+    }
 }
 
 static void esp_delay_us(void *ctx, uint32_t us) {
@@ -345,19 +368,16 @@ static void core1_realtime_task(void *arg) {
     };
 
     const bool ina_ok = cada_ina226_init(&bus, &g_rover.ina_cfg);
-    const bool vl53_ok = cada_vl53l0x_assign_dual_addresses(
-        &bus, CADA_I2C_ADDR_VL53L0X_FRNT, CADA_I2C_ADDR_VL53L0X_REAR);
+    const bool vl53_ok = cada_vl53l0x_assign_rear_address(&bus, CADA_I2C_ADDR_VL53L0X_REAR);
 
     cada_cam_uart_parser_t cam_parser;
     cada_cam_uart_parser_init(&cam_parser);
     cada_cam_mode_t sent_cam_mode = (cada_cam_mode_t)0xFFu;
-    uint16_t cached_front_mm = CADA_RANGE_UNAVAILABLE;
     uint16_t cached_rear_mm = CADA_RANGE_UNAVAILABLE;
     bool hdc_triggered = false;
     uint32_t slow_poll_tick = 0u;
 
     TickType_t last_wake = xTaskGetTickCount();
-    uint32_t wheel_accum = 0u;
 
     for (;;) {
         const uint32_t now_ms = (uint32_t)(esp_timer_get_time() / 1000LL);
@@ -367,6 +387,9 @@ static void core1_realtime_task(void *arg) {
             (void)cada_fsm_on_udp_packet(
                 &g_rover.fsm, rx_slot.wire, CADA_CMD_FRAME_SIZE, rx_slot.rx_ms);
         }
+
+        /* v2.0 has no charging coil, wheel sensor or front range on this bus: docking would drive blind */
+        g_rover.fsm.cmd_flags &= (uint8_t)~CADA_CMD_FLAG_AUTO_DOCK;
 
         /* Drain non-blocking 4-byte marker/hazard reports from ESP32-CAM over UART2 */
         uint8_t uart_rx[16];
@@ -380,7 +403,6 @@ static void core1_realtime_task(void *arg) {
         sens.now_ms = now_ms;
         sens.ina_alert_low = (gpio_get_level((gpio_num_t)CADA_PIN_INA_ALERT) == 0);
         sens.rcwl_motion = (gpio_get_level((gpio_num_t)CADA_PIN_RCWL_OUT) != 0);
-        sens.pir_motion = (gpio_get_level((gpio_num_t)CADA_PIN_PIR_SR505) != 0);
 
         cada_ina226_sample_t ina_s;
         if (ina_ok && cada_ina226_read(&bus, &g_rover.ina_cfg, &ina_s)) {
@@ -395,7 +417,6 @@ static void core1_realtime_task(void *arg) {
         /* Decimate slower I2C sensors across 5 ms ticks to keep loop WCET < 2 ms */
         slow_poll_tick++;
         if (vl53_ok && (slow_poll_tick % 10u) == 0u) { /* 20 Hz ToF polling */
-            cached_front_mm = poll_vl53l0x_range_mm(&bus, CADA_I2C_ADDR_VL53L0X_FRNT);
             cached_rear_mm = poll_vl53l0x_range_mm(&bus, CADA_I2C_ADDR_VL53L0X_REAR);
         }
         if ((slow_poll_tick % 100u) == 0u) { /* 2 Hz HDC1080 battery temperature check */
@@ -412,24 +433,15 @@ static void core1_realtime_task(void *arg) {
                 hdc_triggered = false;
             }
         }
-        sens.range_front_mm = cached_front_mm;
+        sens.range_front_mm = CADA_RANGE_UNAVAILABLE; /* TODO(SW-11): range frames from ESP32-CAM */
         sens.range_rear_mm = cached_rear_mm;
-
-        int pcnt_val = 0;
-        if (g_pcnt_wheel != NULL && pcnt_unit_get_count(g_pcnt_wheel, &pcnt_val) == ESP_OK) {
-            if (pcnt_val > 0) {
-                wheel_accum += (uint32_t)pcnt_val;
-                (void)pcnt_unit_clear_count(g_pcnt_wheel);
-            }
-        }
-        sens.wheel_pulses = wheel_accum;
 
         cada_telem_frame_t tlm;
         cada_rover_core1_step(&g_rover, &sens, &tlm);
         apply_ledc_pwm(&g_rover.last_pwm);
-        apply_servo_pulse_us(g_rover.servo_pulse_us);
-        gpio_set_level((gpio_num_t)CADA_PIN_HEADLIGHT,
-                       (g_rover.fsm.cmd_flags & CADA_CMD_FLAG_HEADLIGHT) ? 1 : 0);
+        cada_rear_lights_t lights;
+        cada_rover_rear_lights(&g_rover.fsm, now_ms, &lights);
+        apply_rear_lights(&lights);
 
         if (g_rover.desired_cam_mode != sent_cam_mode) {
             uint8_t cam_wire[4];
@@ -482,10 +494,9 @@ static void core0_udp_task(void *arg) {
 }
 
 static void init_peripherals_and_wifi(void) {
-    /* 1. Digital sensor inputs (GPIO35 RCWL, GPIO32 SR-505, GPIO13 APDS, GPIO4 IMU) */
+    /* 1. Digital sensor inputs */
     const gpio_config_t in_io = {
-        .pin_bit_mask = (1ULL << CADA_PIN_RCWL_OUT) | (1ULL << CADA_PIN_PIR_SR505) |
-                        (1ULL << CADA_PIN_APDS_INT) | (1ULL << CADA_PIN_IMU_INT1),
+        .pin_bit_mask = (1ULL << CADA_PIN_RCWL_OUT) | (1ULL << CADA_PIN_IMU_INT1),
         .mode = GPIO_MODE_INPUT,
         .pull_up_en = GPIO_PULLUP_DISABLE,
         .pull_down_en = GPIO_PULLDOWN_DISABLE,
@@ -493,65 +504,47 @@ static void init_peripherals_and_wifi(void) {
     };
     ESP_ERROR_CHECK(gpio_config(&in_io));
 
-    /* 2. Digital outputs (GPIO18/19 XSHUT low during boot, GPIO23 Headlight off) */
+    /* 2. Digital outputs, all low at start: rear XSHUT, reverse and turn lights, buzzer */
+    const uint64_t out_mask = (1ULL << CADA_PIN_XSHUT_REAR) | (1ULL << CADA_PIN_REVERSE) |
+                              (1ULL << CADA_PIN_TURN_RL) | (1ULL << CADA_PIN_TURN_RR) |
+                              (1ULL << CADA_PIN_BUZZER);
     const gpio_config_t out_io = {
-        .pin_bit_mask = (1ULL << CADA_PIN_XSHUT_FRONT) | (1ULL << CADA_PIN_XSHUT_REAR) |
-                        (1ULL << CADA_PIN_HEADLIGHT),
+        .pin_bit_mask = out_mask,
         .mode = GPIO_MODE_OUTPUT,
         .pull_up_en = GPIO_PULLUP_DISABLE,
         .pull_down_en = GPIO_PULLDOWN_DISABLE,
         .intr_type = GPIO_INTR_DISABLE
     };
     ESP_ERROR_CHECK(gpio_config(&out_io));
-    gpio_set_level((gpio_num_t)CADA_PIN_XSHUT_FRONT, 0);
-    gpio_set_level((gpio_num_t)CADA_PIN_XSHUT_REAR, 0);
-    gpio_set_level((gpio_num_t)CADA_PIN_HEADLIGHT, 0);
+    for (int pin = 0; pin < 34; ++pin) {
+        if ((out_mask >> pin) & 1ULL) {
+            gpio_set_level((gpio_num_t)pin, 0);
+        }
+    }
 
     /* 3. I2C0 master @ 400 kHz on GPIO21/22 */
     init_i2c0_master();
 
-    /* 4. Hardware PCNT wheel pulse counter on GPIO39 (SS41F + 10 kOhm R2 pull-up) */
-    const pcnt_unit_config_t ucfg = {
-        .low_limit = -100,
-        .high_limit = 30000
-    };
-    ESP_ERROR_CHECK(pcnt_new_unit(&ucfg, &g_pcnt_wheel));
-    const pcnt_glitch_filter_config_t fcfg = {
-        .max_glitch_ns = 1000u
-    };
-    ESP_ERROR_CHECK(pcnt_unit_set_glitch_filter(g_pcnt_wheel, &fcfg));
-    const pcnt_chan_config_t ccfg = {
-        .edge_gpio_num = CADA_PIN_WHEEL_HALL,
-        .level_gpio_num = -1
-    };
-    pcnt_channel_handle_t pcnt_ch = NULL;
-    ESP_ERROR_CHECK(pcnt_new_channel(g_pcnt_wheel, &ccfg, &pcnt_ch));
-    ESP_ERROR_CHECK(pcnt_channel_set_edge_action(
-        pcnt_ch, PCNT_CHANNEL_EDGE_ACTION_INCREASE, PCNT_CHANNEL_EDGE_ACTION_HOLD));
-    ESP_ERROR_CHECK(pcnt_unit_enable(g_pcnt_wheel));
-    ESP_ERROR_CHECK(pcnt_unit_clear_count(g_pcnt_wheel));
-    ESP_ERROR_CHECK(pcnt_unit_start(g_pcnt_wheel));
-
-    /* 5. SG-90 50 Hz gimbal servo on GPIO14 (LEDC_LOW_SPEED_MODE timer 1, channel 0) */
-    const ledc_timer_config_t servo_tmr = {
+    /* 4. Tail/stop light PWM on GPIO5 */
+    const ledc_timer_config_t tail_tmr = {
         .speed_mode = LEDC_LOW_SPEED_MODE,
-        .duty_resolution = LEDC_TIMER_14_BIT,
+        .duty_resolution = LEDC_TIMER_10_BIT,
         .timer_num = LEDC_TIMER_1,
-        .freq_hz = 50u,
+        .freq_hz = 1000u,
         .clk_cfg = LEDC_AUTO_CLK
     };
-    ESP_ERROR_CHECK(ledc_timer_config(&servo_tmr));
-    const ledc_channel_config_t servo_ch = {
-        .gpio_num = CADA_PIN_SG90_SERVO,
+    ESP_ERROR_CHECK(ledc_timer_config(&tail_tmr));
+    const ledc_channel_config_t tail_ch = {
+        .gpio_num = CADA_PIN_TAIL_STOP,
         .speed_mode = LEDC_LOW_SPEED_MODE,
         .channel = LEDC_CHANNEL_0,
         .timer_sel = LEDC_TIMER_1,
-        .duty = (1500u * 16384u) / 20000u,
+        .duty = 0u,
         .hpoint = 0
     };
-    ESP_ERROR_CHECK(ledc_channel_config(&servo_ch));
+    ESP_ERROR_CHECK(ledc_channel_config(&tail_ch));
 
-    /* 6. UART2 @ 115200 8N1 on GPIO17 (TX) / GPIO16 (RX) to ESP32-CAM via R5/R6 = 330 Ohm */
+    /* 5. UART2 @ 115200 8N1 on GPIO17 (TX) / GPIO16 (RX) to ESP32-CAM via R9/R10 = 330 Ohm on FB1 */
     const uart_config_t uart_cfg = {
         .baud_rate = 115200,
         .data_bits = UART_DATA_8_BITS,
@@ -565,7 +558,7 @@ static void init_peripherals_and_wifi(void) {
     ESP_ERROR_CHECK(uart_set_pin(UART_NUM_2, CADA_PIN_CAM_UART_TX, CADA_PIN_CAM_UART_RX,
                                  UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE));
 
-    /* 7. Core-0 lwIP & Wi-Fi APSTA initialization (brings up CADA-ROVER AP if STA not provisioned) */
+    /* 6. Core-0 lwIP & Wi-Fi APSTA initialization (brings up CADA-ROVER AP if STA not provisioned) */
     ESP_ERROR_CHECK(esp_netif_init());
     ESP_ERROR_CHECK(esp_event_loop_create_default());
     (void)esp_netif_create_default_wifi_sta();

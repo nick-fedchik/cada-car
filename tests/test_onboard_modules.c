@@ -146,6 +146,13 @@ static void test_i2c_drivers(void) {
     assert(m.xshut_high[0] && m.vl53_addr[0] == 0x30u);
     assert(m.xshut_high[1] && m.vl53_addr[1] == 0x31u);
 
+    /* v2.0: rear sensor alone on the bus must still come up at 0x31 */
+    memset(m.xshut_high, 0, sizeof(m.xshut_high));
+    memset(m.vl53_addr, 0, sizeof(m.vl53_addr));
+    assert(cada_vl53l0x_assign_rear_address(&bus, CADA_I2C_ADDR_VL53L0X_REAR));
+    assert(!m.xshut_high[0]);
+    assert(m.xshut_high[1] && m.vl53_addr[1] == 0x31u);
+
     /* 3. HDC1080 conversion & SSD1306 4-line status formatting */
     assert(cada_hdc1080_raw_to_deci_c(25800u) == 250);
     assert(cada_hdc1080_raw_to_permille_rh(32768u) == 500u);
@@ -478,12 +485,40 @@ static void test_rover_runtime_and_cam_protocol(void) {
     assert(err_pm > 400 && err_pm < 600);
 }
 
+static void test_rear_lights(void) {
+    cada_fsm_t fsm;
+    cada_rear_lights_t l;
+    cada_fsm_init(&fsm, 0u);
+
+    fsm.state = CADA_STATE_DISARMED;
+    cada_rover_rear_lights(&fsm, 0u, &l);
+    assert(l.tail_permille == 0u && !l.reverse && !l.turn_left && !l.turn_right);
+
+    fsm.cmd_flags = CADA_CMD_FLAG_HEADLIGHT;
+    fsm.state = CADA_STATE_RUNNING;
+    fsm.applied_throttle_milli = -300000;
+    fsm.applied_steer_permille = -500;
+    cada_rover_rear_lights(&fsm, 0u, &l);
+    assert(l.tail_permille == 300u && l.reverse && l.turn_left && !l.turn_right);
+    cada_rover_rear_lights(&fsm, 400u, &l);
+    assert(!l.turn_left);
+
+    fsm.state = CADA_STATE_RAMP_DOWN;
+    cada_rover_rear_lights(&fsm, 0u, &l);
+    assert(l.tail_permille == 1000u);
+
+    fsm.state = CADA_STATE_FAULT_LOCKOUT;
+    cada_rover_rear_lights(&fsm, 0u, &l);
+    assert(l.tail_permille == 1000u && !l.reverse && l.turn_left && l.turn_right);
+}
+
 int main(void) {
     test_i2c_drivers();
     test_int8_surface_ml_golden_vectors();
     test_guard_coincidence_and_servo_blanking();
     test_inductive_docking_lifecycle();
     test_rover_runtime_and_cam_protocol();
+    test_rear_lights();
     printf("All onboard C11 module & ESP32 scaffold tests passed (Flash weights = %zu bytes).\n",
            cada_surface_model_flash_bytes());
     return 0;

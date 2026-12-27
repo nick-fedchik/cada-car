@@ -206,6 +206,22 @@ bool cada_vl53l0x_assign_dual_addresses(const cada_i2c_bus_t *bus,
     return vl53l0x_set_addr_single(bus, rear_addr);
 }
 
+bool cada_vl53l0x_assign_rear_address(const cada_i2c_bus_t *bus, uint8_t rear_addr) {
+    if (bus == NULL || bus->write_bytes == NULL || bus->write_read == NULL ||
+        bus->set_xshut == NULL || rear_addr == CADA_I2C_ADDR_VL53L0X_DEF) {
+        return false;
+    }
+    bus->set_xshut(bus->ctx, 1u, false);
+    if (bus->delay_us != NULL) {
+        bus->delay_us(bus->ctx, 2000u);
+    }
+    bus->set_xshut(bus->ctx, 1u, true);
+    if (bus->delay_us != NULL) {
+        bus->delay_us(bus->ctx, 2000u);
+    }
+    return vl53l0x_set_addr_single(bus, rear_addr);
+}
+
 int16_t cada_hdc1080_raw_to_deci_c(uint16_t raw_temp) {
     /* Datasheet: T(degC) = (raw / 65536) * 165 - 40 -> deci_c = (raw * 1650) / 65536 - 400 */
     const int32_t deci = (int32_t)(((uint32_t)raw_temp * 1650u + 32768u) >> 16u) - 400;

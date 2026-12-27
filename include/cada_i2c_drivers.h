@@ -63,6 +63,9 @@ typedef struct {
     bool     alert_latched;
 } cada_ina226_sample_t;
 
+/* v2.0 rear bus carries only the rear VL53L0X (XSHUT index 1); the front one is on the camera's own bus. */
+bool cada_vl53l0x_assign_rear_address(const cada_i2c_bus_t *bus, uint8_t rear_addr);
+
 /* Compute exact INA226 calibration word: CAL = floor(5120000 / (current_lsb_ua * shunt_mohm)) */
 uint16_t cada_ina226_compute_cal(uint16_t shunt_mohm, uint16_t current_lsb_ua);
 

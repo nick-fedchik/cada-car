@@ -29,6 +29,13 @@ typedef struct {
 } cada_pwm_outputs_t;
 
 typedef struct {
+    uint16_t tail_permille; /* 0 off, 300 marker, 1000 stop */
+    bool     reverse;
+    bool     turn_left;
+    bool     turn_right;
+} cada_rear_lights_t;
+
+typedef struct {
     cada_fsm_t               fsm;
     cada_ina226_cfg_t        ina_cfg;
     cada_guard_t             guard;
@@ -45,6 +52,8 @@ typedef struct {
 void cada_rover_permille_to_pwm(int16_t throttle_pm,
                                 int16_t steer_pm,
                                 cada_pwm_outputs_t *out);
+
+void cada_rover_rear_lights(const cada_fsm_t *fsm, uint32_t now_ms, cada_rear_lights_t *out);
 
 uint16_t cada_rover_tilt_deg_to_pulse_us(int8_t tilt_deg);
 
