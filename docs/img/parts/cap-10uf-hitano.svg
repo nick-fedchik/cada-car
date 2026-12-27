@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90" width="120" height="90">
+  <rect width="120" height="90" rx="8" fill="#f8fafc"/>
+  <!-- Radial leads (2.54 mm pitch, + longer on left) -->
+  <line x1="52" y1="54" x2="52" y2="86" stroke="#94a3b8" stroke-width="2.6" stroke-linecap="round"/>
+  <line x1="68" y1="54" x2="68" y2="77" stroke="#94a3b8" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- Ø5x11 mm black-gold Hitano ECR 10uF 25V cylinder -->
+  <rect x="40" y="10" width="40" height="46" rx="5" fill="#1e293b" stroke="#0f172a" stroke-width="1.2"/>
+  <!-- Gold minus stripe on right -->
+  <rect x="69" y="10" width="8" height="46" fill="#d4af37"/>
+  <text x="73" y="25" font-family="DejaVu Sans, sans-serif" font-size="11" font-weight="bold" fill="#1e293b" text-anchor="middle">−</text>
+  <text x="73" y="46" font-family="DejaVu Sans, sans-serif" font-size="11" font-weight="bold" fill="#1e293b" text-anchor="middle">−</text>
+  <!-- Silver top vent -->
+  <ellipse cx="60" cy="12" rx="18" ry="3.2" fill="#cbd5e1"/>
+  <!-- Gold markings -->
+  <text x="54" y="27" font-family="DejaVu Sans, sans-serif" font-size="8.5" font-weight="bold" fill="#eab308" text-anchor="middle">10µF</text>
+  <text x="54" y="39" font-family="DejaVu Sans, sans-serif" font-size="8" font-weight="bold" fill="#eab308" text-anchor="middle">25V</text>
+  <text x="54" y="50" font-family="DejaVu Sans, sans-serif" font-size="6.8" fill="#fde047" text-anchor="middle">ECR</text>
+  <text x="43" y="83" font-family="DejaVu Sans, sans-serif" font-size="10" font-weight="bold" fill="#dc2626">+</text>
+</svg>

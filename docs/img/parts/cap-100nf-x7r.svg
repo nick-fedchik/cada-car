@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90" width="120" height="90">
+  <rect width="120" height="90" rx="8" fill="#f8fafc"/>
+  <!-- Non-polar radial leads (2.54 mm pitch) -->
+  <path d="M50 48 L50 82 M70 48 L70 82" stroke="#94a3b8" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- Yellow epoxy dipped multilayer ceramic body (X7R 100nF = 104) -->
+  <path d="M41 24 C41 13, 79 13, 79 24 L77 45 C77 51, 69 52, 68 48 L52 48 C51 52, 43 51, 43 45 Z" fill="#f59e0b" stroke="#b45309" stroke-width="1.3"/>
+  <text x="60" y="35" font-family="DejaVu Sans, sans-serif" font-size="12" font-weight="bold" fill="#1e293b" text-anchor="middle">104</text>
+  <text x="60" y="45" font-family="DejaVu Sans, sans-serif" font-size="6.8" fill="#451a03" text-anchor="middle">100nF X7R</text>
+</svg>
