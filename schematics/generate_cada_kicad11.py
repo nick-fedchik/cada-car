@@ -1815,25 +1815,31 @@ def gen_bb2_project(kicad: KiCad) -> None:
     sb.stub_gnd(c9, "2", dy_mm=2.54)
 
     # 3. UNIFIED CONTINUOUS I2C BUS TRUNK ON BB2: XP1:7..8 <-> U6:R2/R5 <-> U10, U7, U15 & U19 (OLED)!
-    u10 = sb.place("CadaCar:I2C_Sensor_5P",   "U10", "LSM6DS3 (0x6A)",     256.54, 30.48,  fp="CadaCar:LSM6DS3_Socket_5P")
-    u7  = sb.place("CadaCar:I2C_Sensor_4P",   "U7",  "HW-127 (0x1E/0x0D)", 256.54, 55.88,  fp="CadaCar:Header_1x4_I2C")
-    u15 = sb.place("CadaCar:VL53L0X_ToF",     "U15", "VL53L0X_R (0x31)",   256.54, 80.01,  fp="CadaCar:Header_1x5_ToF")
+    u10 = sb.place("CadaCar:LSM6DS3_IMU",     "U10", "LSM6DS3 (0x6A)",     256.54, 30.48,  fp="CadaCar:LSM6DS3_Socket_7P5P")
+    u7  = sb.place("CadaCar:HW127_Compass",   "U7",  "HW-127 (0x1E/0x0D)", 256.54, 55.88,  fp="CadaCar:Header_1x5_I2C")
+    u15 = sb.place("CadaCar:VL53L0X_ToF",     "U15", "VL53L0X_R (0x31)",   256.54, 80.01,  fp="CadaCar:ToF_Socket_6P_RA_Rear")
     u19 = sb.place("CadaCar:OLED_SSD1306_4P", "U19", 'OLED 0,96" (0x3C)',  256.54, 101.60, fp="CadaCar:OLED_096_Rear_ZL263_4P")
 
-    sb.stub_power(u10, "1", "power:+3V3", dx_mm=-3.81, dy_mm=-2.54)
-    sb.stub_gnd(u10, "5", dx_mm=-3.81, dy_mm=2.54)
+    sb.stub_power(u10, "2", "power:+3V3", dx_mm=-3.81, dy_mm=-2.54)
+    sb.stub_gnd(u10, "3", dx_mm=-3.81, dy_mm=2.54)
+    sb.stub_power(u10, "6", "power:+3V3", dx_mm=3.81, dy_mm=-2.54)  # CS high = I2C mode
+    sb.stub_gnd(u10, "7", dx_mm=3.81, dy_mm=2.54)  # SAO low = address 0x6A
+    for num in ("1", "8", "9", "11", "12"):
+        sb.nc(sb.pin(u10, num))
     sb.stub_power(u7, "1", "power:+3V3", dx_mm=-3.81, dy_mm=-2.54)
-    sb.stub_gnd(u7, "4", dx_mm=-3.81, dy_mm=2.54)
+    sb.stub_gnd(u7, "2", dx_mm=-3.81, dy_mm=2.54)
+    sb.nc(sb.pin(u7, "5"))
     sb.stub_power(u15, "1", "power:+3V3", dx_mm=-3.81, dy_mm=-2.54)
-    p_g15 = Vector2.from_xy(sb.pin(u15, "5").x - from_mm(3.81), sb.pin(u15, "5").y)
-    sb.wire(sb.pin(u15, "5"), p_g15)
+    p_g15 = Vector2.from_xy(sb.pin(u15, "2").x - from_mm(3.81), sb.pin(u15, "2").y)
+    sb.wire(sb.pin(u15, "2"), p_g15)
     sb.place_power("power:GND", p_g15, ori=SSO.SSO_270)  # sideways: U19 +3V3 sits right below
+    sb.nc(sb.pin(u15, "5"))
     sb.stub_power(u19, "2", "power:+3V3", dx_mm=-3.81, dy_mm=-2.54)
     sb.stub_gnd(u19, "1", dx_mm=-3.81, dy_mm=2.54)
 
-    # Continuous IMU_INT1 from U6:L13 -> U10:4 & XSHUT_REAR from U6:R6 -> U15:4!
+    # Continuous IMU_INT1 from U6:L13 -> U10:10 & XSHUT_REAR from U6:R6 -> U15:6!
     p_u6_int = sb.pin(u6, "L13")
-    p_u10_int = sb.pin(u10, "4")
+    p_u10_int = sb.pin(u10, "10")
     sb.wire_chain([
         p_u6_int,
         Vector2.from_xy_mm(104.14, to_mm(p_u6_int.y)),
@@ -1845,15 +1851,15 @@ def gen_bb2_project(kicad: KiCad) -> None:
     sb.label("IMU_INT1", Vector2.from_xy_mm(180.34, 22.86))
 
     p_u6_xsh = sb.pin(u6, "R6")
-    p_u15_xsh = sb.pin(u15, "4")
+    p_u15_xsh = sb.pin(u15, "6")
     sb.wire_chain([p_u6_xsh, Vector2.from_xy_mm(204.47, to_mm(p_u6_xsh.y)), Vector2.from_xy_mm(204.47, to_mm(p_u15_xsh.y)), p_u15_xsh])
     sb.label("XSHUT_REAR", Vector2.from_xy_mm(170.18, to_mm(p_u6_xsh.y)))
 
     x_scl_bus, x_sda_bus = from_mm(213.36), from_mm(217.17)
     p_u6_scl, p_u6_sda = sb.pin(u6, "R2"), sb.pin(u6, "R5")
     p_xp_scl, p_xp_sda = sb.pin(xp1, "7"), sb.pin(xp1, "8")
-    scl_pins = [sb.pin(u10, "2"), sb.pin(u7, "2"), sb.pin(u15, "2"), sb.pin(u19, "3")]
-    sda_pins = [sb.pin(u10, "3"), sb.pin(u7, "3"), sb.pin(u15, "3"), sb.pin(u19, "4")]
+    scl_pins = [sb.pin(u10, "4"), sb.pin(u7, "3"), sb.pin(u15, "3"), sb.pin(u19, "3")]
+    sda_pins = [sb.pin(u10, "5"), sb.pin(u7, "4"), sb.pin(u15, "4"), sb.pin(u19, "4")]
 
     y_scl_bot, y_sda_bot = from_mm(134.62), from_mm(137.16)
     sb.wire_chain([p_xp_scl, Vector2.from_xy_mm(71.12, to_mm(p_xp_scl.y)), Vector2.from_xy(from_mm(71.12), y_scl_bot), Vector2.from_xy(x_scl_bus, y_scl_bot), Vector2.from_xy(x_scl_bus, scl_pins[0].y)])
@@ -1970,10 +1976,10 @@ def gen_bb2_project(kicad: KiCad) -> None:
             "JP1": (6,  "D", 0.0, False),     # JP_VIN service jumper 06D..07D
             "TP4": (11, "F", 0.0, False),     # Open +3V3 multimeter test point
             "R3":  (8,  "F", 0.0, False),     # 10k pull-up INA_ALERT 08F..10F
-            "U7":  (1,  "C", 0.0, False),     # HW-127 3-axis compass 01C..01F (front roof deck, max motor distance)
-            "U15": (1,  "H", 0.0, False),     # VL53L0X #2 rear ToF socket 01H..01L
-            "U10": (5,  "G", 0.0, False),     # LSM6DS3 6-axis IMU 05G..05K (clear gap below U7/U15!)
-            "BZ1": (4,  "N", 0.0, False),     # Passive piezo buzzer Ø12mm 04N(+)..04Q(-)
+            "U7":  (1,  "C", 0.0, False),     # HW-127 compass 01C(VCC)..01G(DRDY), body towards row 05
+            "U15": (24, "B", 0.0, False),     # VL53L0X #2 right-angle socket 24B(VIN)..24G(XSHUT), looks rearward
+            "U10": (1,  "H", 0.0, False),     # LSM6DS3 long row 01H(VIN)..07H(SAO), short row 02L..06L
+            "BZ1": (4,  "O", 0.0, False),     # Passive piezo buzzer Ø12mm 04O(+)..04R(-), clear of U10
             "R2":  (8,  "K", 0.0, False),     # 100 Ohm buzzer series resistor 08K..10K
             "R4":  (8,  "M", 0.0, False),     # 220 Ohm TAIL_STOP 08M..09M
             "R5":  (8,  "N", 0.0, False),     # 100 Ohm REV_WHT 08N..09N
@@ -2063,12 +2069,13 @@ def gen_fb1_project(kicad: KiCad) -> None:
     r13 = sb.place("CadaCar:R_V", "R13", "10 кОм", 228.60, 93.98, fp="CadaCar:Res_THT_V_P2.54")
     for rp in (r11, r12, r13):
         sb.stub_power(rp, "1", "power:+3V3", dy_mm=-2.54)
-    u14 = sb.place("CadaCar:VL53L0X_ToF", "U14", "VL53L0X (0x29)", 261.62, 106.68, fp="CadaCar:Header_1x5_ToF")
+    u14 = sb.place("CadaCar:VL53L0X_ToF", "U14", "VL53L0X (0x29)", 261.62, 106.68, fp="CadaCar:ToF_Socket_6P_RA_Fwd")
     sb.stub_power(u14, "1", "power:+3V3", dx_mm=-3.81, dy_mm=-2.54)
-    sb.stub_gnd(u14, "5", dx_mm=-3.81, dy_mm=2.54)
+    sb.stub_gnd(u14, "2", dx_mm=-3.81, dy_mm=2.54)
+    sb.nc(sb.pin(u14, "5"))
 
     p_scl, p_sda = sb.pin(xf1, "5"), sb.pin(xf1, "6")
-    p_u14_scl, p_u14_sda, p_u14_xsh = sb.pin(u14, "2"), sb.pin(u14, "3"), sb.pin(u14, "4")
+    p_u14_scl, p_u14_sda, p_u14_xsh = sb.pin(u14, "3"), sb.pin(u14, "4"), sb.pin(u14, "6")
     sb.wire(p_scl, p_u14_scl)
     sb.wire_chain([p_sda, Vector2.from_xy_mm(182.88, to_mm(p_sda.y)), Vector2.from_xy_mm(182.88, to_mm(p_u14_sda.y)), p_u14_sda])
     for rp, y_net in ((r11, p_u14_scl.y), (r12, p_u14_sda.y)):
@@ -2128,7 +2135,7 @@ def gen_fb1_project(kicad: KiCad) -> None:
     pb.place_footprints(
         {
             "H5":  (1,  "A", 0.0, False),
-            "U14": (1,  "E", 0.0, False),     # VL53L0X #1 front laser ToF dead-center 01E..01I
+            "U14": (1,  "E", 0.0, False),     # VL53L0X #1 right-angle socket 01E(VIN)..01J(XSHUT), looks forward
             "HL3": (2,  "A", 0.0, False),     # Outer-left amber turn signal 02A..02B
             "HL1": (2,  "C", 0.0, False),     # Inner-left white headlight 02C..02D
             "HL2": (2,  "K", 0.0, False),     # Inner-right white headlight 02K..02L

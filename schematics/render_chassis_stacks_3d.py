@@ -532,15 +532,15 @@ def run_inside_blender() -> None:
     add_box("U19_OLED_Riser", 4.5, 0.0, Z_F2_TOP + 8.5, 2.6, 10.4, 17.0, m_idc_blk, col_boards_solid, bevel=0.2)
     add_box("U19_OLED_PCB", 16.2, 0.0, Z_F2_TOP + 18.2, 27.0, 27.0, 1.4, m_pcb_blue, col_boards_solid, bevel=0.2)
     add_box("U19_OLED_Glass", 16.8, 0.0, Z_F2_TOP + 19.3, 16.4, 26.2, 0.8, m_oled_glass, col_boards_solid, bevel=0.15)
-    add_box("U7_HW127", 63.0, 12.0, Z_F2_TOP + 9.0, 9.5, 11.5, 1.5, m_pcb_blue, col_boards_solid, bevel=0.2)
-    add_box("U15_VL53_Rear", 63.0, -1.0, Z_F2_TOP + 9.0, 9.5, 13.5, 1.5, m_pcb_purple, col_boards_solid, bevel=0.2)
-    add_box("U10_LSM6DS3", 52.0, 4.0, Z_F2_TOP + 9.0, 9.5, 13.5, 1.5, m_pcb_purple, col_boards_solid, bevel=0.2)
+    add_box("U7_HW127", 57.5, 11.4, Z_F2_TOP + 9.0, 13.5, 14.0, 1.5, m_pcb_blue, col_boards_solid, bevel=0.2)
+    add_box("U15_VL53_Rear", -3.0, 12.7, Z_F2_TOP + 7.5, 1.6, 25.0, 10.7, m_pcb_purple, col_boards_solid, bevel=0.2)
+    add_box("U10_LSM6DS3", 55.3, -1.3, Z_F2_TOP + 9.0, 18.0, 13.0, 1.5, m_pcb_purple, col_boards_solid, bevel=0.2)
     add_box("J4_RearLight5P", 4.5, -14.5, Z_F2_TOP + 3.2, 2.5, 12.8, 6.4, m_pcb_red, col_boards_solid, bevel=0.2)
 
     # --- FB1 (Front Floor 1, Z_F1_TOP = 53.3 mm): U9 RCWL-0516 Doppler Radar, U14 VL53L0X #1 & Headlights/Turns HL1..HL4 ---
     add_box("U9_RCWL0516", 128.0, -3.5, Z_F1_TOP + 7.5, 17.3, 35.9, 1.4, m_pcb_blue, col_boards_solid, bevel=0.2)
-    add_box("U14_VL53_Front", 158.8, 0.0, Z_F1_TOP + 9.2, 9.2, 13.2, 1.4, m_pcb_purple, col_boards_solid, bevel=0.2)
-    add_box("U14_LaserChip", 159.5, 0.0, Z_F1_TOP + 10.3, 2.6, 4.4, 1.0, m_idc_blk, col_boards_solid, bevel=0.1)
+    add_box("U14_VL53_Front", 171.0, 0.0, Z_F1_TOP + 7.5, 1.6, 25.0, 10.7, m_pcb_purple, col_boards_solid, bevel=0.2)
+    add_box("U14_LaserChip", 172.3, 0.0, Z_F1_TOP + 10.0, 1.0, 4.4, 2.6, m_idc_blk, col_boards_solid, bevel=0.1)
     for hy in (-10.2, 10.2):
         add_cyl(f"Headlight_White_{hy}", 161.2, hy, Z_F1_TOP + 3.8, 2.5, 6.2, m_led_white, col_boards_solid, verts=24, rot_deg=(0.0, 90.0, 0.0))
     for ty in (-15.3, 15.3):
@@ -969,7 +969,7 @@ def annotate_all_views() -> None:
             (a_iso["j_bat"], "Плата BB1: J1, INA226 і MX1508", ["J1 знизу (12R, 14R), U1 (12L..19L),", "U2 + нижні роз'єми моторів J2/J3"], C_AMBER),
             (a_iso["xp1"], "Лівий шлейф XP1 (IDC 2 × 5, AWP-10)", ["Лівий борт 06A..10B: рівно один", "над одним на платах BB1 і BB2"], C_BLUE),
             (a_iso["xp2"], "5-жильний міст XP2 (BB2 ↔ FB1)", ["01M..Q ↔ 20F..J: GND, +5V_CAM,", "FRONT_TX, FRONT_RX, RADAR_OUT"], C_PURPLE),
-            (a_iso["u14_tof"], "Передній далекомір U14 і фари", ["VL53L0X (01E..01I) на FB1 під камерою", "між фарами HL1/HL2 і поворотами"], C_BLUE),
+            (a_iso["u14_tof"], "Передній далекомір U14 і фари", ["VL53L0X (01E..01J) на FB1 під камерою", "вертикально перед фарами HL1/HL2"], C_BLUE),
         ],
         BOT_CARD_Y,
         is_top=False,
@@ -1025,7 +1025,7 @@ def annotate_all_views() -> None:
             (a_prof["m25_stud_rear"], "Шпильки M2,5 і втулки в Lego", ["Потайні M2,5 вплавлені знизу в Lego;", "латунні втулки дають зазор ≥ 10 мм"], C_AMBER),
             (a_prof["tunnel_xp2"], "Міжплатний міст XP2 (5P)", ["5 жил (GND, +5V_CAM, TX, RX, RADAR)", "між переднім краєм BB2 і кормою FB1"], C_PURPLE),
             (a_prof["lego_front_step"], "Сходинка перешийка (3,2 мм)", ["Передній перешийок (4×5 стадів)", "вирівняно втулками до рівня BB1"], C_AMBER),
-            (a_prof["u14_prof"], "Радар U9 і далекомір U14 на FB1", ["RCWL-0516 (11C..15C) та VL53L0X", "(01E..01I) на 1-му поверсі носа"], C_BLUE),
+            (a_prof["u14_prof"], "Радар U9 і далекомір U14 на FB1", ["RCWL-0516 (11C..15C) та VL53L0X", "(01E..01J) на 1-му поверсі носа"], C_BLUE),
         ],
         BOT_CARD_Y,
         is_top=False,

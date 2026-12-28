@@ -511,30 +511,39 @@ def build_symbol_library() -> None:
     symbols.append(make_box_symbol(
         "VL53L0X_ToF", "U", 22.86, 15.24,
         [
-            ("1", "VCC", "power_in", "L", 5.08),
-            ("2", "SCL", "input", "L", 2.54),
-            ("3", "SDA", "bidirectional", "L", 0.0),
-            ("4", "XSHUT", "input", "L", -2.54),
-            ("5", "GND", "power_in", "L", -5.08),
+            ("1", "VIN", "power_in", "L", 5.08),
+            ("3", "SCL", "input", "L", 2.54),
+            ("4", "SDA", "bidirectional", "L", 0.0),
+            ("6", "XSHUT", "input", "L", -2.54),
+            ("2", "GND", "power_in", "L", -5.08),
+            ("5", "GPIO1", "output", "R", 0.0),
         ],
     ))
     symbols.append(make_box_symbol(
-        "I2C_Sensor_5P", "U", 22.86, 15.24,
+        "LSM6DS3_IMU", "U", 22.86, 25.40,
         [
-            ("1", "VCC", "power_in", "L", 5.08),
-            ("2", "SCL", "input", "L", 2.54),
-            ("3", "SDA", "bidirectional", "L", 0.0),
-            ("4", "INT", "output", "L", -2.54),
-            ("5", "GND", "power_in", "L", -5.08),
+            ("2", "3V3", "power_in", "L", 5.08),
+            ("4", "SCL", "input", "L", 2.54),
+            ("5", "SDA", "bidirectional", "L", 0.0),
+            ("10", "INT1", "output", "L", -2.54),
+            ("3", "GND", "power_in", "L", -5.08),
+            ("6", "CS", "input", "R", 10.16),
+            ("1", "VIN", "passive", "R", 5.08),
+            ("8", "OCS", "passive", "R", 2.54),
+            ("9", "INT2", "passive", "R", 0.0),
+            ("11", "SCX", "passive", "R", -2.54),
+            ("12", "SDX", "passive", "R", -5.08),
+            ("7", "SAO", "input", "R", -10.16),
         ],
     ))
     symbols.append(make_box_symbol(
-        "I2C_Sensor_4P", "U", 22.86, 12.70,
+        "HW127_Compass", "U", 22.86, 12.70,
         [
             ("1", "VCC", "power_in", "L", 3.81),
-            ("2", "SCL", "input", "L", 1.27),
-            ("3", "SDA", "bidirectional", "L", -1.27),
-            ("4", "GND", "power_in", "L", -3.81),
+            ("3", "SCL", "input", "L", 1.27),
+            ("4", "SDA", "bidirectional", "L", -1.27),
+            ("2", "GND", "power_in", "L", -3.81),
+            ("5", "DRDY", "output", "R", 0.0),
         ],
     ))
     symbols.append(make_box_symbol(
@@ -1480,47 +1489,45 @@ def build_footprint_library() -> None:
     )
 
     # 15. Compact I2C / analog / digital sensor headers (exact pin order matching symbols)
-    # 1x5 horizontal (VL53L0X_ToF & I2C_Sensor_5P: 1=VCC, 5=GND, 2=SCL, 3=SDA, 4=XSHUT/INT -> 01E..01I order: 3V3, GND, SCL, SDA, XSH!)
+    # Module pin order is taken from the silkscreen of the owned modules; socket pin N = module pin N.
+    tof_pads = [(str(k + 1), k * P, 0.0, "rect" if k == 0 else "circle", 1.6, 0.95) for k in range(6)]
     write_footprint(
-        "Header_1x5_ToF", "U",
-        (-1.2, -1.2, 4 * P + 1.2, 2 * P + 1.2),
-        [
-            ("1", 0 * P, 0.0, "rect", 1.6, 0.95),
-            ("5", 1 * P, 0.0, "circle", 1.6, 0.95),
-            ("2", 2 * P, 0.0, "circle", 1.6, 0.95),
-            ("3", 3 * P, 0.0, "circle", 1.6, 0.95),
-            ("4", 4 * P, 0.0, "circle", 1.6, 0.95),
-        ],
-        height_mm=10.5, gap_mm=8.0, color=(0.10, 0.52, 0.25, 1.0),
-        crtyd_rect=(-1.0, -1.0, 4 * P + 1.0, 1.5),
-        descr="1x5 2.54 mm VL53L0X ToF socket (VCC-GND-SCL-SDA-XSHUT)",
+        "ToF_Socket_6P_RA_Fwd", "U",
+        (-1.2, -5.2, 5 * P + 1.2, 1.2),
+        tof_pads,
+        height_mm=5.5, gap_mm=0.0, color=(0.10, 0.52, 0.25, 1.0),
+        ref_pos=(2.5 * P, 2.0),
+        crtyd_rect=(-0.95, -5.2, 5 * P + 0.95, 0.95),
+        descr="1x6 right-angle VL53L0X socket, mouth forward -Y (VIN-GND-SCL-SDA-GPIO1-XSHUT)",
     )
     write_footprint(
-        "LSM6DS3_Socket_5P", "U",
-        (-1.2, -1.2, 4 * P + 1.2, 2 * P + 1.2),
-        [
-            ("1", 0 * P, 0.0, "rect", 1.6, 0.95),
-            ("5", 1 * P, 0.0, "circle", 1.6, 0.95),
-            ("2", 2 * P, 0.0, "circle", 1.6, 0.95),
-            ("3", 3 * P, 0.0, "circle", 1.6, 0.95),
-            ("4", 4 * P, 0.0, "circle", 1.6, 0.95),
-        ],
+        "ToF_Socket_6P_RA_Rear", "U",
+        (-1.2, -1.2, 5 * P + 1.2, 5.2),
+        tof_pads,
+        height_mm=5.5, gap_mm=0.0, color=(0.10, 0.52, 0.25, 1.0),
+        ref_pos=(2.5 * P, -2.0),
+        crtyd_rect=(-0.95, -0.95, 5 * P + 0.95, 5.2),
+        descr="1x6 right-angle VL53L0X socket, mouth rear +Y (VIN-GND-SCL-SDA-GPIO1-XSHUT)",
+    )
+    # Long row 1..7 = VIN 3V3 GND SCL SDA CS SAO; short row 8..12 = OCS INT2 INT1 SCX SDX, 4 pitches away.
+    lsm_pads = [(str(k + 1), 0.0, k * P, "rect" if k == 0 else "circle", 1.6, 0.95) for k in range(7)]
+    lsm_pads += [(str(k + 8), 4 * P, (k + 1) * P, "circle", 1.6, 0.95) for k in range(5)]
+    write_footprint(
+        "LSM6DS3_Socket_7P5P", "U",
+        (-1.3, -1.3, 4 * P + 1.3, 6 * P + 1.3),
+        lsm_pads,
         height_mm=10.5, gap_mm=8.0, color=(0.12, 0.36, 0.72, 1.0),
-        crtyd_rect=(-1.0, -1.0, 4 * P + 1.0, 1.5),
-        descr="1x5 2.54 mm LSM6DS3 IMU socket (VCC-GND-SCL-SDA-INT1)",
+        ref_pos=(2 * P, 3 * P),
+        crtyd_rect=(-1.3, -1.3, 4 * P + 1.3, 6 * P + 1.3),
+        descr="LSM6DS3 IMU socket 1x7 + 1x5, row spacing 10.16 mm",
     )
     write_footprint(
-        "Header_1x4_I2C", "U",
-        (-1.2, -1.2, 3 * P + 1.2, 2 * P + 1.2),
-        [
-            ("4", 0 * P, 0.0, "circle", 1.6, 0.95),
-            ("1", 1 * P, 0.0, "rect", 1.6, 0.95),
-            ("2", 2 * P, 0.0, "circle", 1.6, 0.95),
-            ("3", 3 * P, 0.0, "circle", 1.6, 0.95),
-        ],
+        "Header_1x5_I2C", "U",
+        (-1.2, -1.2, 4 * P + 1.2, 1.2),
+        [(str(k + 1), k * P, 0.0, "rect" if k == 0 else "circle", 1.6, 0.95) for k in range(5)],
         height_mm=10.0, gap_mm=8.0, color=(0.12, 0.42, 0.72, 1.0),
-        crtyd_rect=(-1.0, -1.0, 3 * P + 1.0, 1.5),
-        descr="1x4 2.54 mm I2C sensor socket (GND-VCC-SCL-SDA for HW-127 compass)",
+        crtyd_rect=(-1.0, -1.0, 4 * P + 1.0, 1.5),
+        descr="1x5 2.54 mm HW-127 compass socket (VCC-GND-SCL-SDA-DRDY)",
     )
     write_footprint(
         "Buzzer_Piezo_12mm", "BZ",

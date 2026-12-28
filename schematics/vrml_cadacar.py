@@ -696,26 +696,29 @@ def build_component_3d_models() -> Dict[str, str]:
     vb.add_segment((cx_cam, 0.05 * P + 6.4, 14.8), (cx_cam, 0.05 * P + 6.8, 14.8), 2.4, (0.08, 0.24, 0.44), specular=(0.88, 0.92, 0.98), shininess=0.92, n_sides=24)
     reg("ESP32_CAM_Socket", vb)
 
-    # Navigation & Laser ToF Sensor Sockets (5-pin VL53L0X, 5-pin LSM6DS3, 4-pin HW-127 Compass)
+    # Navigation & Laser ToF Sensor Sockets (6-pin VL53L0X, 7+5 LSM6DS3, 5-pin HW-127). VRML +y = KiCad -y.
+    for name, mouth in (("ToF_Socket_6P_RA_Fwd", 1.0), ("ToF_Socket_6P_RA_Rear", -1.0)):
+        vb = VrmlBuilder()
+        vb.add_box(2.5 * P, 2.0 * mouth, 2.75, 6 * P, 6.4, 5.5, CLR_IC_BLACK, shininess=0.25)
+        for k in range(6):
+            _add_solder_joint_bottom(vb, k * P, 0.0, -2.20)
+        # Module stands vertically in the right-angle socket, laser facing outward.
+        vb.add_box(2.5 * P, 6.0 * mouth, 7.0, 25.0, 1.4, 10.7, CLR_PCB_PURPLE, shininess=0.38)
+        vb.add_box(2.5 * P, 7.2 * mouth, 8.0, 4.4, 1.0, 2.4, CLR_IC_BLACK, shininess=0.35)
+        reg(name, vb)
+
     vb = VrmlBuilder()
-    _add_zl262_female_socket_strip(vb, [(i * P, 0.0) for i in range(5)])
-    vb.add_box(2.0 * P, -1.3, 9.2, 5 * P + 0.6, 9.2, 1.3, CLR_PCB_PURPLE, shininess=0.38)
-    vb.add_box(2.0 * P, -1.6, 10.35, 4.4, 2.4, 1.0, CLR_IC_BLACK, shininess=0.35)
-    vb.add_cylinder_z(2.0 * P - 1.1, -1.6, 10.85, 10.95, 0.55, CLR_GOLD, shininess=0.80, n_sides=14)
-    vb.add_cylinder_z(2.0 * P + 1.1, -1.6, 10.85, 10.95, 0.55, CLR_GOLD, shininess=0.80, n_sides=14)
-    reg("Header_1x5_ToF", vb)
+    _add_zl262_female_socket_strip(vb, [(0.0, -i * P) for i in range(7)])
+    _add_zl262_female_socket_strip(vb, [(4 * P, -i * P) for i in range(1, 6)])
+    vb.add_box(2.0 * P, -3.0 * P, 9.2, 13.0, 18.0, 1.3, CLR_PCB_PURPLE, shininess=0.38)
+    vb.add_box(2.0 * P, -3.0 * P, 10.30, 3.2, 3.2, 0.9, CLR_IC_BLACK, shininess=0.35)
+    reg("LSM6DS3_Socket_7P5P", vb)
 
     vb = VrmlBuilder()
     _add_zl262_female_socket_strip(vb, [(i * P, 0.0) for i in range(5)])
-    vb.add_box(2.0 * P, -1.5, 9.2, 5 * P + 0.8, 9.6, 1.3, CLR_PCB_PURPLE, shininess=0.38)
-    vb.add_box(2.0 * P, -2.0, 10.30, 3.2, 3.2, 0.9, CLR_IC_BLACK, shininess=0.35)
-    reg("LSM6DS3_Socket_5P", vb)
-
-    vb = VrmlBuilder()
-    _add_zl262_female_socket_strip(vb, [(i * P, 0.0) for i in range(4)])
-    vb.add_box(1.5 * P, -1.5, 9.2, 4 * P + 0.8, 9.6, 1.3, CLR_PCB_BLUE, shininess=0.38)
-    vb.add_box(1.5 * P, -2.0, 10.30, 3.0, 3.0, 0.9, CLR_IC_BLACK, shininess=0.35)
-    reg("Header_1x4_I2C", vb)
+    vb.add_box(2.0 * P, -5.5, 9.2, 13.8, 14.6, 1.3, CLR_PCB_BLUE, shininess=0.38)
+    vb.add_box(2.0 * P, -6.5, 10.30, 3.0, 3.0, 0.9, CLR_IC_BLACK, shininess=0.35)
+    reg("Header_1x5_I2C", vb)
 
     # ESP32_C3_SuperMini_Transverse (2x8 ZL262 sockets at y=0 and y=-6*P, USB-C on left -X, ceramic antenna on right +X)
     vb = VrmlBuilder()

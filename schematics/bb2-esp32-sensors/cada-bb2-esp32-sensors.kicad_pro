@@ -841,7 +841,7 @@
       {
         "filename": "cada-bb2-esp32-sensors.kicad_sch",
         "name": "",
-        "uuid": "82c0280a-8a7b-445f-a6de-0f8ce30cbb8c"
+        "uuid": "64d2dba6-7406-48bb-96e4-874140ed6c11"
       }
     ],
     "used_designators": "",
@@ -849,7 +849,7 @@
   },
   "sheets": [
     [
-      "82c0280a-8a7b-445f-a6de-0f8ce30cbb8c",
+      "64d2dba6-7406-48bb-96e4-874140ed6c11",
       ""
     ]
   ],
