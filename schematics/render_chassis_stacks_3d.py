@@ -528,11 +528,12 @@ def run_inside_blender() -> None:
     add_box("U6_ESP32_PCB", 25.7, 0.3, Z_F2_TOP + 9.4, 28.5, 51.0, 1.6, m_pcb_blk, col_boards_solid, bevel=0.25)
     add_box("U6_WROOM_Shield", 25.7, -8.5, Z_F2_TOP + 11.6, 16.0, 18.0, 3.0, m_rf_shield, col_boards_solid, bevel=0.3)
     add_box("U6_USBC", 25.7, 24.4, Z_F2_TOP + 11.4, 8.9, 7.4, 3.2, m_steel, col_boards_solid, bevel=0.4)
-    # Horizontal top-facing 0.96" OLED U19 on straight ZL262-4SG + 4P riser at 24H..24K (x=4.5, y=0.0), extending forward over ESP32!
+    # Horizontal top-facing 0.96" OLED U19 on straight ZL262-4SG + 4P riser at 24H..24K (x=4.5, y=0.0), overhanging rearward!
     add_box("U19_OLED_Riser", 4.5, 0.0, Z_F2_TOP + 8.5, 2.6, 10.4, 17.0, m_idc_blk, col_boards_solid, bevel=0.2)
-    add_box("U19_OLED_PCB", 16.2, 0.0, Z_F2_TOP + 18.2, 27.0, 27.0, 1.4, m_pcb_blue, col_boards_solid, bevel=0.2)
-    add_box("U19_OLED_Glass", 16.8, 0.0, Z_F2_TOP + 19.3, 16.4, 26.2, 0.8, m_oled_glass, col_boards_solid, bevel=0.15)
-    add_box("U7_HW127", 57.5, 11.4, Z_F2_TOP + 9.0, 13.5, 14.0, 1.5, m_pcb_blue, col_boards_solid, bevel=0.2)
+    add_box("U19_OLED_PCB", -7.2, 0.0, Z_F2_TOP + 18.2, 27.0, 27.0, 1.4, m_pcb_blue, col_boards_solid, bevel=0.2)
+    add_box("U19_OLED_Glass", -7.8, 0.0, Z_F2_TOP + 19.3, 16.4, 26.2, 0.8, m_oled_glass, col_boards_solid, bevel=0.15)
+    add_box("U7_HW127_Riser", 63.0, 11.4, Z_F2_TOP + 8.5, 2.5, 12.8, 17.0, m_idc_blk, col_boards_solid, bevel=0.2)
+    add_box("U7_HW127", 57.5, 11.4, Z_F2_TOP + 18.2, 13.5, 14.0, 1.5, m_pcb_blue, col_boards_solid, bevel=0.2)
     add_box("U15_VL53_Rear", -3.0, 12.7, Z_F2_TOP + 7.5, 1.6, 25.0, 10.7, m_pcb_purple, col_boards_solid, bevel=0.2)
     add_box("U10_LSM6DS3", 55.3, -1.3, Z_F2_TOP + 9.0, 18.0, 13.0, 1.5, m_pcb_purple, col_boards_solid, bevel=0.2)
     add_box("J4_RearLight5P", 4.5, -14.5, Z_F2_TOP + 3.2, 2.5, 12.8, 6.4, m_pcb_red, col_boards_solid, bevel=0.2)
@@ -737,7 +738,7 @@ def run_inside_blender() -> None:
             "Ground": True,
         },
         anchors_3d={
-            "oled_top": (16.8, 0.0, Z_F2_TOP + 19.3),
+            "oled_top": (-7.8, 0.0, Z_F2_TOP + 19.3),
             "bb2_board": (52.0, 4.0, Z_F2_TOP + 10.0),
             "front_fb2": (148.5, -1.2, Z_FF2_TOP + 16.5),
             "steer_wheel": (160.0, 68.0, 48.0),
@@ -771,7 +772,7 @@ def run_inside_blender() -> None:
             "Ground": True,
         },
         anchors_3d={
-            "oled_prof": (16.8, 0.0, Z_F2_TOP + 19.3),
+            "oled_prof": (-7.8, 0.0, Z_F2_TOP + 19.3),
             "locknut_top": (3.0, -22.2, Z_F2_TOP + 2.2),
             "xp1_side": (XP1_X, 38.0, 66.0),
             "nose_optics": (153.5, -1.2, Z_FF2_TOP + 16.5),
@@ -955,7 +956,7 @@ def annotate_all_views() -> None:
     draw_callout_band(
         s_iso,
         [
-            (a_iso["oled_top"], "Горизонтальний OLED U19 над ESP32", ["24H..24K на прямій проставці ZL262;", "склом догори, антена 14R..22R відкрита"], C_BLUE),
+            (a_iso["oled_top"], "Горизонтальний OLED U19 назад", ["24H..24K на прямій проставці ZL262;", "склом догори, за задньою кромкою BB2"], C_BLUE),
             (a_iso["bb2_board"], "Плата BB2 (FR4 70 × 50 мм)", ["ESP32, компас HW-127, LSM6DS3,", "задній далекомір U15 і світло J4"], C_GREEN),
             (a_iso["front_fb2"], "Носовий стек FB1 + FB2 (60 × 40 мм)", ["FB1: радар RCWL-0516, U14 і фари;", "FB2: піднята камера ESP32-CAM + C1"], C_GREEN),
             (a_iso["steer_wheel"], "Передня рульова вісь F130", ["Повний зазор для вивороту коліс", "під носовим стеком FB1 → FB2"], C_AMBER),
@@ -1012,7 +1013,7 @@ def annotate_all_views() -> None:
         s_prof,
         [
             (a_prof["locknut_top"], "Шпильки M2,5×40 та зазор 18,5 мм", ["Латунні втулки M2,5×4×3,5 із запасом", "+5,5 мм над конденсаторами Ø10×13 мм"], C_BLUE),
-            (a_prof["oled_prof"], "Горизонтальний OLED U19 (24H..24K)", ["На проставці ZL262 над центром ESP32", "склом догори (висота 17 мм)"], C_RED),
+            (a_prof["oled_prof"], "Горизонтальний OLED U19 (24H..24K)", ["На проставці ZL262, корпус назад", "склом догори (висота 17 мм)"], C_RED),
             (a_prof["xp1_side"], "Лівий шлейф XP1 (AWP-10, 10P)", ["Вилки ZL231-10KG у 06A..10B;", "пряма петля без перекруту (1-в-1)"], C_BLUE),
             (a_prof["nose_optics"], "Камера U16 на 2-му поверсі FB2", ["Об'єктив OV2640 піднято вище фар", "і радара RCWL-0516 (шлейф XF1 10P)"], C_GREEN),
         ],

@@ -1786,7 +1786,7 @@ def gen_bb2_project(kicad: KiCad) -> None:
 
     # SHR-14 Passive Piezo Buzzer BZ1 (1-4 kHz audio only) wired continuously from U6:L6 (clear left of x=101.60!)
     r2 = sb.place("CadaCar:R_H", "R2", "100 Ом", 68.58, 157.48, fp="CadaCar:Res_THT_V_P5.08", ori=SSO.SSO_0)
-    bz1 = sb.place("CadaCar:Buzzer_Passive_2P", "BZ1", "Piezo 1-4 кГц", 88.90, 160.02, fp="CadaCar:Buzzer_Piezo_12mm")
+    bz1 = sb.place("CadaCar:Buzzer_Passive_2P", "BZ1", "Piezo 1-4 кГц", 88.90, 160.02, fp="CadaCar:Header_1x2_Buzzer")
     p_u6_bz = sb.pin(u6, "L6")
     sb.wire_chain([p_u6_bz, Vector2.from_xy_mm(62.23, to_mm(p_u6_bz.y)), Vector2.from_xy_mm(62.23, to_mm(sb.pin(r2, "1").y)), sb.pin(r2, "1")])
     sb.label("BUZZER_PWM", Vector2.from_xy_mm(95.25, to_mm(p_u6_bz.y)))
@@ -1970,7 +1970,7 @@ def gen_bb2_project(kicad: KiCad) -> None:
             "XP1": (6,  "A", 0.0, False),     # 10P IDC 06A..10B on left edge, directly above BB1!
             "XP2": (1,  "M", 0.0, False),     # 5P bridge socket 01M..01Q on front edge to Front Board FB1!
             "U6":  (13, "C", 0.0, False),     # Transverse ESP32 13C..13Q & 23C..23Q (USB left, antenna right)
-            "U19": (24, "H", 0.0, False),     # Rear OLED 0.96" (27x27 mm) at 24H(SDA), 24I(SCL), 24J(+3V3), 24K(GND)!
+            "U19": (24, "H", 0.0, False),     # Rear OLED 0.96" (27x27 mm) at 24H(GND), 24I(+3V3), 24J(SCL), 24K(SDA)!
             "C8":  (10, "C", 0.0, False),     # 10 uF +3V3 filter on top F.Cu (10C+/11C-, clear of XP1 ear!)
             "C9":  (10, "D", 0.0, False),     # 100 nF +3V3 ceramic on top F.Cu (10D/11D)
             "JP1": (6,  "D", 0.0, False),     # JP_VIN service jumper 06D..07D
@@ -1979,7 +1979,7 @@ def gen_bb2_project(kicad: KiCad) -> None:
             "U7":  (1,  "C", 0.0, False),     # HW-127 compass 01C(VCC)..01G(DRDY), body towards row 05
             "U15": (24, "B", 0.0, False),     # VL53L0X #2 right-angle socket 24B(VIN)..24G(XSHUT), looks rearward
             "U10": (1,  "H", 0.0, False),     # LSM6DS3 long row 01H(VIN)..07H(SAO), short row 02L..06L
-            "BZ1": (4,  "O", 0.0, False),     # Passive piezo buzzer Ø12mm 04O(+)..04R(-), clear of U10
+            "BZ1": (4,  "O", 0.0, False),     # 2P header for the off-board buzzer: 04O(+), 04P(GND)
             "R2":  (8,  "K", 0.0, False),     # 100 Ohm buzzer series resistor 08K..10K
             "R4":  (8,  "M", 0.0, False),     # 220 Ohm TAIL_STOP 08M..09M
             "R5":  (8,  "N", 0.0, False),     # 100 Ohm REV_WHT 08N..09N

@@ -499,20 +499,11 @@ def build_component_3d_models() -> Dict[str, str]:
     _add_pls_post(vb, 0.0, -P)
     reg("Jumper_1x2_V", vb)
 
-    # Passive Piezo Buzzer BZ1 (Ø12.0 mm x 8.5 mm, 1-4 kHz audio only, pins at (0,0)=+ and (3*P, 0)=-)
+    # 1x2 header for the off-board buzzer BZ1: pin 1 (+) at (0,0), pin 2 (GND) at (P,0)
     vb = VrmlBuilder()
-    _add_solder_joint_bottom(vb, 0.0, 0.0, -2.15)
-    _add_solder_joint_bottom(vb, 3 * P, 0.0, -2.15)
-    vb.add_cylinder_z(0.0, 0.0, 0.0, 1.2, 0.30, CLR_TIN, shininess=0.7)
-    vb.add_cylinder_z(3 * P, 0.0, 0.0, 1.2, 0.30, CLR_TIN, shininess=0.7)
-    cx_bz = 1.5 * P
-    vb.add_cylinder_z(cx_bz, 0.0, 0.4, 8.6, 5.95, CLR_IC_BLACK, shininess=0.32, n_sides=28)
-    vb.add_cylinder_z(cx_bz, 0.0, 8.55, 8.70, 1.85, (0.05, 0.05, 0.06), shininess=0.10, n_sides=20)
-    vb.add_cylinder_z(cx_bz, 0.0, 8.40, 8.56, 1.55, CLR_BRASS, shininess=0.75, n_sides=20)
-    # '+' polarity mark near Pin 1
-    vb.add_box(cx_bz - 3.6, 0.0, 8.66, 1.4, 0.32, 0.10, CLR_SILK_WHITE)
-    vb.add_box(cx_bz - 3.6, 0.0, 8.66, 0.32, 1.4, 0.10, CLR_SILK_WHITE)
-    reg("Buzzer_Piezo_12mm", vb)
+    _add_pls_post(vb, 0.0, 0.0)
+    _add_pls_post(vb, P, 0.0)
+    reg("Header_1x2_Buzzer", vb)
 
     # 4. Right-angle shrouded IDC 2x8 XP1 (03Q..10R, +X) & v2.0 2x5 XP1 on LEFT edge (06A..10B, mouth facing -X)
     vb = VrmlBuilder()
@@ -577,13 +568,13 @@ def build_component_3d_models() -> Dict[str, str]:
         vb.add_box(3.1, py, 3.0, 1.2, 1.7, 2.2, CLR_IC_BLACK, shininess=0.1)
     reg("DC308_2.54_2P_Right", vb)
 
-    # 4a-oled. Horizontal Top-Facing 0.96" OLED SSD1306 above ESP32 center at 24H(SDA)..24K(GND)!
+    # 4a-oled. Horizontal Top-Facing 0.96" OLED SSD1306 overhanging the rear edge at 24H(GND)..24K(SDA)!
     # Soldered 4-pin straight female socket ZL262-4SG (z=0..8.5 mm) + plug-in 4-pin ZL262 riser (z=8.5..17.0 mm)
-    # holds the 27.0 x 27.0 mm OLED PCB horizontally at z=18.2 mm (5 mm clear above ESP32 shield z=13.05 mm),
-    # extending forward (+vy = 0..+25.2 mm, cols D..O) while leaving USB-C left and Wi-Fi antenna (14R..22R) right wide open!
+    # holds the 27.0 x 27.0 mm OLED PCB horizontally at z=18.2 mm (above the U15 plate and J4 plugs),
+    # extending rearward (vy = +1.8..-25.2 mm).
     vb = VrmlBuilder()
     cx_oled = 1.5 * P
-    cy_oled = 11.70  # spans vy = [-1.80 .. +25.20] mm (rows 24..14 over ESP32 center)
+    cy_oled = -11.70  # spans vy = [-25.20 .. +1.80] mm (behind row 24)
     # Lower soldered ZL262-4SG female socket at 24H..24K (z = 0..8.5 mm)
     _add_zl262_female_socket_strip(vb, [(k * P, 0.0) for k in range(4)])
     # Upper plug-in 4-pin ZL262 riser socket (z = 8.5..17.0 mm) + OLED male header shroud (z = 17.0..18.5 mm)
@@ -599,12 +590,12 @@ def build_component_3d_models() -> Dict[str, str]:
     for ox_m in (-11.4, 11.4):
         for oy_m in (-11.4, 11.4):
             vb.add_ring_z(cx_oled + ox_m, cy_oled + oy_m, z_oled_pcb, 0.95, 1.65, 1.46, CLR_TIN, shininess=0.72, n_sides=16)
-    # Top (+Z) glossy OLED glass bezel + glowing 128x64 active matrix + front-edge amber Kapton FPC ribbon
-    vb.add_box(cx_oled, cy_oled + 0.6, z_oled_pcb + 1.05, 26.4, 16.4, 0.75, (0.04, 0.05, 0.07), shininess=0.84)
-    vb.add_box(cx_oled, cy_oled - 0.2, z_oled_pcb + 1.46, 21.8, 11.2, 0.14, (0.06, 0.22, 0.36), shininess=0.92)
-    vb.add_box(cx_oled, cy_oled + 9.8, z_oled_pcb + 0.90, 12.0, 3.4, 0.42, (0.78, 0.50, 0.12), shininess=0.48)
+    # Top (+Z) glossy OLED glass bezel + glowing 128x64 active matrix + far-edge amber Kapton FPC ribbon
+    vb.add_box(cx_oled, cy_oled - 0.6, z_oled_pcb + 1.05, 26.4, 16.4, 0.75, (0.04, 0.05, 0.07), shininess=0.84)
+    vb.add_box(cx_oled, cy_oled + 0.2, z_oled_pcb + 1.46, 21.8, 11.2, 0.14, (0.06, 0.22, 0.36), shininess=0.92)
+    vb.add_box(cx_oled, cy_oled - 9.8, z_oled_pcb + 0.90, 12.0, 3.4, 0.42, (0.78, 0.50, 0.12), shininess=0.48)
     # Underside (-Z) SMD passives & SOT-23 regulator under OLED PCB
-    vb.add_box(cx_oled - 4.5, cy_oled - 2.0, z_oled_pcb - 1.00, 2.8, 1.6, 0.65, CLR_IC_BLACK, shininess=0.30)
+    vb.add_box(cx_oled + 4.5, cy_oled + 2.0, z_oled_pcb - 1.00, 2.8, 1.6, 0.65, CLR_IC_BLACK, shininess=0.30)
     reg("OLED_096_Rear_ZL263_4P", vb)
 
     # 4b. v2.0 5-pin right-angle inter-stack sockets (ZL263-5SG) & 5-pin XF1 right-edge socket
@@ -716,8 +707,11 @@ def build_component_3d_models() -> Dict[str, str]:
 
     vb = VrmlBuilder()
     _add_zl262_female_socket_strip(vb, [(i * P, 0.0) for i in range(5)])
-    vb.add_box(2.0 * P, -5.5, 9.2, 13.8, 14.6, 1.3, CLR_PCB_BLUE, shininess=0.38)
-    vb.add_box(2.0 * P, -6.5, 10.30, 3.0, 3.0, 0.9, CLR_IC_BLACK, shininess=0.35)
+    # Plug-in 5-pin ZL262 riser (z = 8.5..17.0 mm) lifts HW-127 so its body can overlap the LSM6DS3 module
+    vb.add_box(2.0 * P, 0.0, 12.75, 5 * P + 0.35, 2.50, 8.40, CLR_SHROUD, shininess=0.30)
+    vb.add_box(2.0 * P, 0.0, 17.40, 5 * P - 0.10, 2.40, 0.80, (0.10, 0.11, 0.13), shininess=0.22)
+    vb.add_box(2.0 * P, -5.5, 18.45, 13.8, 14.6, 1.3, CLR_PCB_BLUE, shininess=0.38)
+    vb.add_box(2.0 * P, -6.5, 19.55, 3.0, 3.0, 0.9, CLR_IC_BLACK, shininess=0.35)
     reg("Header_1x5_I2C", vb)
 
     # ESP32_C3_SuperMini_Transverse (2x8 ZL262 sockets at y=0 and y=-6*P, USB-C on left -X, ceramic antenna on right +X)
