@@ -1414,7 +1414,11 @@ def build_footprint_library() -> None:
             '(fp_text user "ANT" (at 38.6 12.7 90) (layer "F.Fab") (effects (font (size 0.90 0.90) (thickness 0.15))))',
         ],
         ref_pos=(17.78, 12.7),
-        crtyd_rect=(-1.0, -1.0, 14 * P + 1.0, 10 * P + 1.0),
+        # The module stands on two socket strips, so only the strips occupy board area (low parts may lie under it)
+        crtyd_rect=(-1.0, -1.0, 14 * P + 1.0, 1.0),
+        silk_extra=[
+            f'(fp_rect (start -1.0 {10 * P - 1.0:.2f}) (end {14 * P + 1.0:.2f} {10 * P + 1.0:.2f}) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd"))',
+        ],
         descr="ESP32 DevKit 30-pin transverse module (caliper: 51.0x28.5 mm PCB, 53.3 mm w/ USB-C, 25.4 mm row spacing)",
     )
 
@@ -1501,13 +1505,13 @@ def build_footprint_library() -> None:
         descr="1x6 right-angle VL53L0X socket, mouth forward -Y (VIN-GND-SCL-SDA-GPIO1-XSHUT)",
     )
     write_footprint(
-        "ToF_Socket_6P_RA_Rear", "U",
-        (-1.2, -1.2, 5 * P + 1.2, 5.2),
+        "Header_1x6_ToF_Offboard", "U",
+        (-1.2, -1.2, 5 * P + 1.2, 1.2),
         tof_pads,
-        height_mm=5.5, gap_mm=0.0, color=(0.10, 0.52, 0.25, 1.0),
+        height_mm=8.5, gap_mm=0.0, color=(0.14, 0.15, 0.18, 1.0),
         ref_pos=(2.5 * P, -2.0),
-        crtyd_rect=(-0.95, -0.95, 5 * P + 0.95, 5.2),
-        descr="1x6 right-angle VL53L0X socket, mouth rear +Y (VIN-GND-SCL-SDA-GPIO1-XSHUT)",
+        crtyd_rect=(-0.95, -0.95, 5 * P + 0.95, 0.95),
+        descr="1x6 straight pin header for the off-board rear VL53L0X (VIN-GND-SCL-SDA-GPIO1-XSHUT)",
     )
     # Long row 1..7 = VIN 3V3 GND SCL SDA CS SAO; short row 8..12 = OCS INT2 INT1 SCX SDX, 4 pitches away.
     lsm_pads = [(str(k + 1), 0.0, k * P, "rect" if k == 0 else "circle", 1.6, 0.95) for k in range(7)]
@@ -1675,6 +1679,15 @@ def build_footprint_library() -> None:
         [("1", 0.0, 0.0, "circle", 1.55, 0.85), ("2", 0.0, 2 * P, "circle", 1.55, 0.85)],
         height_mm=3.5, gap_mm=0.5, color=(0.24, 0.56, 0.78, 1.0),
         descr="Axial metal-film resistor on 5.08 mm (2-hole) vertical pitch",
+    )
+    write_footprint(
+        "Res_THT_V_P10.16", "R",
+        (-1.2, -0.9, 1.2, 4 * P + 0.9),
+        [("1", 0.0, 0.0, "circle", 1.55, 0.85), ("2", 0.0, 4 * P, "circle", 1.55, 0.85)],
+        height_mm=3.5, gap_mm=0.5, color=(0.24, 0.56, 0.78, 1.0),
+        ref_pos=(0.0, -1.75),
+        ref_size=0.72,
+        descr="Axial 0.25 W resistor lying flat on 10.16 mm (4-hole) vertical pitch",
     )
     write_footprint(
         "Res_THT_H_P7.62", "R",

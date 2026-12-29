@@ -534,7 +534,7 @@ def run_inside_blender() -> None:
     add_box("U19_OLED_Glass", -7.8, 0.0, Z_F2_TOP + 19.3, 16.4, 26.2, 0.8, m_oled_glass, col_boards_solid, bevel=0.15)
     add_box("U7_HW127_Riser", 63.0, 11.4, Z_F2_TOP + 8.5, 2.5, 12.8, 17.0, m_idc_blk, col_boards_solid, bevel=0.2)
     add_box("U7_HW127", 57.5, 11.4, Z_F2_TOP + 18.2, 13.5, 14.0, 1.5, m_pcb_blue, col_boards_solid, bevel=0.2)
-    add_box("U15_VL53_Rear", -3.0, 12.7, Z_F2_TOP + 7.5, 1.6, 25.0, 10.7, m_pcb_purple, col_boards_solid, bevel=0.2)
+    add_box("U15_Header6P", 4.5, 12.7, Z_F2_TOP + 4.25, 2.5, 15.2, 8.5, m_idc_blk, col_boards_solid, bevel=0.2)
     add_box("U10_LSM6DS3", 55.3, -1.3, Z_F2_TOP + 9.0, 18.0, 13.0, 1.5, m_pcb_purple, col_boards_solid, bevel=0.2)
     add_box("J4_RearLight5P", 4.5, -14.5, Z_F2_TOP + 3.2, 2.5, 12.8, 6.4, m_pcb_red, col_boards_solid, bevel=0.2)
 
@@ -957,7 +957,7 @@ def annotate_all_views() -> None:
         s_iso,
         [
             (a_iso["oled_top"], "Горизонтальний OLED U19 назад", ["24H..24K на прямій проставці ZL262;", "склом догори, за задньою кромкою BB2"], C_BLUE),
-            (a_iso["bb2_board"], "Плата BB2 (FR4 70 × 50 мм)", ["ESP32, компас HW-127, LSM6DS3,", "задній далекомір U15 і світло J4"], C_GREEN),
+            (a_iso["bb2_board"], "Плата BB2 (FR4 70 × 50 мм)", ["ESP32, компас HW-127, LSM6DS3,", "штирі далекоміра U15 і світло J4"], C_GREEN),
             (a_iso["front_fb2"], "Носовий стек FB1 + FB2 (60 × 40 мм)", ["FB1: радар RCWL-0516, U14 і фари;", "FB2: піднята камера ESP32-CAM + C1"], C_GREEN),
             (a_iso["steer_wheel"], "Передня рульова вісь F130", ["Повний зазор для вивороту коліс", "під носовим стеком FB1 → FB2"], C_AMBER),
         ],

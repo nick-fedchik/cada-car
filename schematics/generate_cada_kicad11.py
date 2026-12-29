@@ -1817,7 +1817,7 @@ def gen_bb2_project(kicad: KiCad) -> None:
     # 3. UNIFIED CONTINUOUS I2C BUS TRUNK ON BB2: XP1:7..8 <-> U6:R2/R5 <-> U10, U7, U15 & U19 (OLED)!
     u10 = sb.place("CadaCar:LSM6DS3_IMU",     "U10", "LSM6DS3 (0x6A)",     256.54, 30.48,  fp="CadaCar:LSM6DS3_Socket_7P5P")
     u7  = sb.place("CadaCar:HW127_Compass",   "U7",  "HW-127 (0x1E/0x0D)", 256.54, 55.88,  fp="CadaCar:Header_1x5_I2C")
-    u15 = sb.place("CadaCar:VL53L0X_ToF",     "U15", "VL53L0X_R (0x31)",   256.54, 80.01,  fp="CadaCar:ToF_Socket_6P_RA_Rear")
+    u15 = sb.place("CadaCar:VL53L0X_ToF",     "U15", "VL53L0X_R (0x31)",   256.54, 80.01,  fp="CadaCar:Header_1x6_ToF_Offboard")
     u19 = sb.place("CadaCar:OLED_SSD1306_4P", "U19", 'OLED 0,96" (0x3C)',  256.54, 101.60, fp="CadaCar:OLED_096_Rear_ZL263_4P")
 
     sb.stub_power(u10, "2", "power:+3V3", dx_mm=-3.81, dy_mm=-2.54)
@@ -1925,7 +1925,7 @@ def gen_bb2_project(kicad: KiCad) -> None:
     ]
     for rref, rval, u6_pin, rnet, out_net, jpin, x_drop in rear_res_specs:
         pj = sb.pin(j4, jpin)
-        rr = sb.place("CadaCar:R_H", rref, rval, 208.28, to_mm(pj.y), fp="CadaCar:Res_THT_V_P2.54", ori=SSO.SSO_0)
+        rr = sb.place("CadaCar:R_H", rref, rval, 208.28, to_mm(pj.y), fp="CadaCar:Res_THT_V_P10.16", ori=SSO.SSO_0)
         pu_ctrl = sb.pin(u6, u6_pin)
         pr1 = sb.pin(rr, "1")
         sb.wire_chain([pu_ctrl, Vector2.from_xy_mm(x_drop, to_mm(pu_ctrl.y)), Vector2.from_xy_mm(x_drop, to_mm(pr1.y)), pr1])
@@ -1977,14 +1977,14 @@ def gen_bb2_project(kicad: KiCad) -> None:
             "TP4": (11, "F", 0.0, False),     # Open +3V3 multimeter test point
             "R3":  (8,  "F", 0.0, False),     # 10k pull-up INA_ALERT 08F..10F
             "U7":  (1,  "C", 0.0, False),     # HW-127 compass 01C(VCC)..01G(DRDY), body towards row 05
-            "U15": (24, "B", 0.0, False),     # VL53L0X #2 right-angle socket 24B(VIN)..24G(XSHUT), looks rearward
+            "U15": (24, "B", 0.0, False),     # Pin header 24B(VIN)..24G(XSHUT) for the off-board rear VL53L0X
             "U10": (1,  "H", 0.0, False),     # LSM6DS3 long row 01H(VIN)..07H(SAO), short row 02L..06L
             "BZ1": (4,  "O", 0.0, False),     # 2P header for the off-board buzzer: 04O(+), 04P(GND)
             "R2":  (8,  "K", 0.0, False),     # 100 Ohm buzzer series resistor 08K..10K
-            "R4":  (8,  "M", 0.0, False),     # 220 Ohm TAIL_STOP 08M..09M
-            "R5":  (8,  "N", 0.0, False),     # 100 Ohm REV_WHT 08N..09N
-            "R6":  (8,  "O", 0.0, False),     # 220 Ohm TURN_RL 08O..09O
-            "R7":  (8,  "P", 0.0, False),     # 220 Ohm TURN_RR 08P..09P
+            "R4":  (18, "N", 0.0, False),     # 220 Ohm TAIL_STOP 18N..22N, lying under the ESP32 above J4
+            "R5":  (18, "O", 0.0, False),     # 100 Ohm REV_WHT 18O..22O
+            "R6":  (18, "P", 0.0, False),     # 220 Ohm TURN_RL 18P..22P
+            "R7":  (18, "Q", 0.0, False),     # 220 Ohm TURN_RR 18Q..22Q
             "J4":  (24, "M", 0.0, False),     # 5P rear automotive light header 24M..24Q (rear edge)
         },
         hide_silk_refs=True,

@@ -688,7 +688,14 @@ def build_component_3d_models() -> Dict[str, str]:
     reg("ESP32_CAM_Socket", vb)
 
     # Navigation & Laser ToF Sensor Sockets (6-pin VL53L0X, 7+5 LSM6DS3, 5-pin HW-127). VRML +y = KiCad -y.
-    for name, mouth in (("ToF_Socket_6P_RA_Fwd", 1.0), ("ToF_Socket_6P_RA_Rear", -1.0)):
+    vb = VrmlBuilder()
+    vb.add_box(2.5 * P, 0.0, 1.25, 6 * P, 2.5, 2.5, CLR_IC_BLACK, shininess=0.25)
+    for k in range(6):
+        vb.add_box(k * P, 0.0, 5.5, 0.64, 0.64, 6.0, CLR_TIN, shininess=0.75)
+        _add_solder_joint_bottom(vb, k * P, 0.0, -2.20)
+    reg("Header_1x6_ToF_Offboard", vb)
+
+    for name, mouth in (("ToF_Socket_6P_RA_Fwd", 1.0),):
         vb = VrmlBuilder()
         vb.add_box(2.5 * P, 2.0 * mouth, 2.75, 6 * P, 6.4, 5.5, CLR_IC_BLACK, shininess=0.25)
         for k in range(6):
@@ -915,6 +922,19 @@ def build_component_3d_models() -> Dict[str, str]:
         by = -1.35 - idx * 0.78
         vb.add_segment((0.0, by, z_rv), (0.0, by - 0.30, z_rv), 1.02, bclr, shininess=0.45)
     reg("Res_THT_V_P5.08", vb)
+
+    # Lying 4-hole resistor (Res_THT_V_P10.16: pins at (0,0) and (0, 4*P) -> vy=0..-4*P)
+    vb = VrmlBuilder()
+    y_a = -(4 * P - 6.3) / 2.0
+    y_b = -4 * P - y_a
+    for y_pin, y_end in ((0.0, y_a), (-4 * P, y_b)):
+        vb.add_polyline([(0.0, y_pin, 0.0), (0.0, y_pin, z_rv), (0.0, y_end, z_rv)], 0.28, CLR_TIN, shininess=0.7)
+        _add_solder_joint_bottom(vb, 0.0, y_pin, -2.1)
+    vb.add_segment((0.0, y_a, z_rv), (0.0, y_b, z_rv), 1.15, CLR_RES_BLUE, shininess=0.40)
+    for idx, bclr in enumerate([(0.84, 0.14, 0.12), (0.84, 0.14, 0.12), (0.52, 0.24, 0.08), (0.84, 0.68, 0.18)]):
+        by = y_a - 0.9 - idx * 1.15
+        vb.add_segment((0.0, by, z_rv), (0.0, by - 0.42, z_rv), 1.19, bclr, shininess=0.45)
+    reg("Res_THT_V_P10.16", vb)
 
     # 5 mm forward-aimed automotive LEDs (LED_5mm_P2.54 white headlights & LED_5mm_Amber turn signals)
     for fp_led, lens_clr in (
