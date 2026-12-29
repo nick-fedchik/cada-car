@@ -8,6 +8,7 @@ tables of docs/board-assembly-and-unit-testing.md, so pictures cannot drift from
 
 from __future__ import annotations
 
+import heapq
 import math
 import re
 import subprocess
@@ -96,9 +97,9 @@ def hole_mapper(svg: str, mirrored: bool):
     x0, x1 = min(p[0] for p in pts), max(p[0] for p in pts)
     y0, y1 = min(p[1] for p in pts), max(p[1] for p in pts)
 
-    def xy(hole: tuple[int, str]) -> tuple[float, float]:
+    def xy(hole: tuple[float, str | float]) -> tuple[float, float]:
         row, col = hole
-        ci = COLS.index(col)
+        ci = COLS.index(col) if isinstance(col, str) else col
         if mirrored:
             ci = len(COLS) - 1 - ci
         return x0 + ci * (x1 - x0) / (len(COLS) - 1), y0 + (row - 1) * (y1 - y0) / (ROWS - 1)
@@ -188,18 +189,70 @@ def xp1_tags(pins: dict, xy, mirrored: bool, labels: Labels) -> list[str]:
     return out
 
 
-def overlaps(a: tuple, b: tuple) -> bool:
-    """True when two wires given as (row, col) end pairs run along each other."""
-    (p, q), (r, s) = [[(COLS.index(c), row) for row, c in wire] for wire in (a, b)]
-    dx, dy = q[0] - p[0], q[1] - p[1]
-    if any(dx * (y - p[1]) != dy * (x - p[0]) for x, y in (r, s)):
-        return False
-    length = dx * dx + dy * dy
-    t = sorted(((x - p[0]) * dx + (y - p[1]) * dy) / length for x, y in (r, s))
-    return min(t[1], 1.0) - max(t[0], 0.0) > 0
+def route_wires(parts: dict, steps: dict) -> dict[str, list[tuple[float, float]]]:
+    """Lay every wire around the soldered pins on a half-pitch grid.
+
+    Returns {wire: [(row, column index), ...]} with fractional positions between holes.
+    """
+    pads = {
+        (2 * (row - 1), 2 * COLS.index(col))
+        for row, col in XP1_PINS | SOCKET_PINS | {h for part in parts.values() for h in part}
+    }
+    used: set[tuple[int, int]] = set()
+
+    def crowding(v: int, u: int) -> float:
+        if (v % 2 and {(v - 1, u), (v + 1, u)} <= pads) or (u % 2 and {(v, u - 1), (v, u + 1)} <= pads):
+            return 6.0  # squeezing between two neighbouring joints
+        return 2.0 if any((v + i, u + j) in pads for i in (-1, 0, 1) for j in (-1, 0, 1)) else 0.0
+
+    routes = {}
+    for step in sorted(steps):
+        for name, _, a, b in steps[step]:
+            start, goal = [(2 * (row - 1), 2 * COLS.index(col)) for row, col in (a, b)]
+            queue = [(0.0, start, (0, 0), [start])]
+            seen = set()
+            while queue:
+                cost, node, heading, path = heapq.heappop(queue)
+                if node == goal:
+                    break
+                if (node, heading) in seen:
+                    continue
+                seen.add((node, heading))
+                for move in ((-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (-1, 1), (1, -1), (1, 1)):
+                    nxt = node[0] + move[0], node[1] + move[1]
+                    # One half-row below row 24 and above row 1 is free board margin.
+                    if not (-1 <= nxt[0] <= 2 * ROWS - 1 and -1 <= nxt[1] <= 2 * len(COLS) - 1):
+                        continue
+                    if nxt in pads and nxt != goal:
+                        continue
+                    price = math.hypot(*move) + crowding(*nxt) + (3.0 if nxt in used else 0.0)
+                    price += 0.4 if move != heading else 0.0
+                    heapq.heappush(queue, (cost + price, nxt, move, path + [nxt]))
+            else:
+                raise RuntimeError(f"No route for {name}")
+            used.update(path[1:-1])
+            corners = [
+                p for i, p in enumerate(path)
+                if i in (0, len(path) - 1)
+                or (p[0] - path[i - 1][0], p[1] - path[i - 1][1]) != (path[i + 1][0] - p[0], path[i + 1][1] - p[1])
+            ]
+            routes[name] = [(v / 2 + 1, u / 2) for v, u in corners]
+    return routes
 
 
-def overlay(svg_path: Path, mirrored: bool, step: int, parts: dict, steps: dict) -> None:
+def point_along(points: list[tuple[float, float]], t: float) -> tuple[float, float]:
+    """Point at fraction t of a polyline's length."""
+    lengths = [math.dist(p, q) for p, q in zip(points, points[1:])]
+    rest = t * sum(lengths)
+    for (p, q), length in zip(zip(points, points[1:]), lengths):
+        if rest <= length:
+            k = rest / length
+            return p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k
+        rest -= length
+    return points[-1]
+
+
+def overlay(svg_path: Path, mirrored: bool, step: int, parts: dict, steps: dict, routes: dict) -> None:
     svg = svg_path.read_text(encoding="utf-8")
     xy = hole_mapper(svg, mirrored)
     out: list[str] = []
@@ -207,7 +260,8 @@ def overlay(svg_path: Path, mirrored: bool, step: int, parts: dict, steps: dict)
     tags: list[str] = []
 
     for name, _, a, b in steps[step]:
-        labels.wires.append((xy(a), xy(b)))
+        points = [xy(p) for p in routes[name]]
+        labels.wires += zip(points, points[1:])
         labels.keep_clear(*xy(a))
         labels.keep_clear(*xy(b))
 
@@ -223,35 +277,25 @@ def overlay(svg_path: Path, mirrored: bool, step: int, parts: dict, steps: dict)
     ends = [h for _, _, a, b in steps[step] for h in (a, b)]
     for n in range(2, step + 1):
         new = n == step
-        drawn: list[tuple] = []
         for name, color, a, b in steps[n]:
             (x1, y1), (x2, y2) = xy(a), xy(b)
-            # Bow a wire that would otherwise hide under another one in the same row or column.
-            bow = 2.4 if any(overlaps((a, b), other) for other in drawn) else 0.0
-            drawn.append((a, b))
-            length = math.hypot(x2 - x1, y2 - y1)
-            nx, ny = (y1 - y2) / length, (x2 - x1) / length
-            if ny < 0:
-                nx, ny = -nx, -ny
-            mx, my = (x1 + x2) / 2 + nx * bow, (y1 + y2) / 2 + ny * bow
-
-            def along(t: float) -> tuple[float, float]:
-                u = 1 - t
-                return u * u * x1 + 2 * u * t * mx + t * t * x2, u * u * y1 + 2 * u * t * my + t * t * y2
-
+            points = [xy(p) for p in routes[name]]
+            path = " L ".join(f"{x:.3f} {y:.3f}" for x, y in points)
             # On the component side the wires are behind the board: draw them dashed.
             dash = "" if mirrored else ' stroke-dasharray="1.3 0.8"'
-            width, alpha = (0.75, 1.0 if mirrored else 0.65) if new else (0.45, 0.28)
+            width, alpha = (0.65, 1.0 if mirrored else 0.65) if new else (0.4, 0.28)
             out.append(
-                f'<path d="M {x1:.3f} {y1:.3f} Q {mx:.3f} {my:.3f} {x2:.3f} {y2:.3f}" fill="none" '
-                f'stroke="{color}" stroke-width="{width}" stroke-linecap="round" opacity="{alpha}"{dash}/>'
+                f'<path d="M {path}" fill="none" stroke="{color}" stroke-width="{width}" '
+                f'stroke-linecap="round" stroke-linejoin="round" opacity="{alpha}"{dash}/>'
             )
             if new:
                 out += [f'<circle cx="{x:.3f}" cy="{y:.3f}" r="0.85" fill="{color}"/>' for x, y in ((x1, y1), (x2, y2))]
                 if {a, b} & XP1_PINS:
                     continue
                 # Point the leader at a hole used by this wire only, otherwise at the wire body.
-                anchors = [xy(h) for h in (b, a) if ends.count(h) == 1] or [along(t) for t in (0.5, 0.35, 0.65)]
+                anchors = [xy(h) for h in (b, a) if ends.count(h) == 1] or [
+                    point_along(points, t) for t in (0.5, 0.35, 0.65)
+                ]
                 if anchors[0] not in (xy(a), xy(b)):
                     out.append(f'<circle cx="{anchors[0][0]:.3f}" cy="{anchors[0][1]:.3f}" r="0.5" fill="{color}"/>')
                 tags.append(labels.add(name, anchors, color))
@@ -277,6 +321,7 @@ def overlay(svg_path: Path, mirrored: bool, step: int, parts: dict, steps: dict)
 def main() -> None:
     cli = resolve_cli(DEFAULT_CLI)
     parts, steps = read_guide()
+    routes = route_wires(parts, steps)
     OUT_STAGES_DIR.mkdir(parents=True, exist_ok=True)
     spec = StageSpec(
         out_name="",
@@ -311,7 +356,7 @@ def main() -> None:
                     text=True,
                 )
                 normalize_svg_for_web(svg, target_width_px=760, pad_mm=2.5, kind="pcb")
-                overlay(svg, mirrored, step, parts, steps)
+                overlay(svg, mirrored, step, parts, steps, routes)
                 views.append(svg)
 
             out_svg = OUT_STAGES_DIR / f"mb2-route-a{step}.svg"
