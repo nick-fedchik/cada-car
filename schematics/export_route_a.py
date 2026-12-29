@@ -36,13 +36,18 @@ COLORS = {
     "Зелений": "#15803D",
 }
 NEW_PART = "#E8590C"
+XP1_PINS = {(row, col) for row in range(6, 11) for col in "AB"}
+SOCKET_PINS = (
+    {(row, col) for row in (13, 23) for col in COLS[2:17]}
+    | {(24, col) for col in COLS[1:11]}
+)
 TITLES = {
     1: "деталі зверху",
     2: "земля",
     3: "живлення 3,3 В",
     4: "живлення 5 В",
-    5: "мотори та сигнал перевантаження",
-    6: "шина I²C",
+    5: "шина I²C",
+    6: "мотори та сигнал перевантаження",
 }
 HOLE = re.compile(r"(\d\d)([A-R])")
 
@@ -139,12 +144,48 @@ class Labels:
         self.boxes.append(box)
         return (
             f'<line x1="{ax:.3f}" y1="{ay:.3f}" x2="{cx:.3f}" y2="{cy:.3f}" stroke="{color}" stroke-width="0.2"/>'
-            f'<rect x="{box[0]:.3f}" y="{box[1]:.3f}" width="{w:.3f}" height="{h}" rx="0.5" '
-            f'fill="#FFFFFF" stroke="{color}" stroke-width="0.25"/>'
-            f'<text x="{cx:.3f}" y="{cy + 0.55:.3f}" font-family="DejaVu Sans Mono, monospace" '
-            f'font-size="1.55" font-weight="bold" text-anchor="middle" fill="{color}" stroke="none" '
-            f'opacity="1">{text}</text>'
+            + tag(text, box, color)
         )
+
+
+def tag(text: str, box: tuple[float, float, float, float], color: str) -> str:
+    cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+    return (
+        f'<rect x="{box[0]:.3f}" y="{box[1]:.3f}" width="{box[2] - box[0]:.3f}" height="{box[3] - box[1]:.3f}" '
+        f'rx="0.5" fill="#FFFFFF" stroke="{color}" stroke-width="0.25"/>'
+        f'<text x="{cx:.3f}" y="{cy + 0.55:.3f}" font-family="DejaVu Sans Mono, monospace" '
+        f'font-size="1.55" font-weight="bold" text-anchor="middle" fill="{color}" stroke="none" '
+        f'opacity="1">{text}</text>'
+    )
+
+
+def xp1_tags(pins: dict, xy, mirrored: bool, labels: Labels) -> list[str]:
+    """Stack "hole wire" labels outside the XP1 edge so that no connector pin is covered."""
+    if not pins:
+        return []
+    pitch = xy((2, "A"))[1] - xy((1, "A"))[1]
+    side = 1 if mirrored else -1
+    order = sorted(pins, key=lambda pin: (pin[0], pin[1] != "B"))
+    step = 2.3
+    middle = sum(xy(pin)[1] for pin in order) / len(order)
+    out = []
+    for i, pin in enumerate(order):
+        color, names = pins[pin]
+        text = f"{pin[0]:02d}{pin[1]} {' '.join(names)}"
+        w = 0.95 * len(text) + 0.7
+        px, py = xy(pin)
+        ax = xy((pin[0], "A"))[0]
+        near = ax + side * 1.6
+        cy = middle + (i - (len(order) - 1) / 2) * step
+        box = (min(near, near + side * w), cy - 1.0, max(near, near + side * w), cy + 1.0)
+        labels.boxes.append(box)
+        # A leader from an inner (column B) pin runs between the rows to miss the column A pin.
+        bend = f" L {ax:.3f} {py - pitch / 2:.3f}" if pin[1] == "B" else ""
+        out.append(
+            f'<path d="M {px:.3f} {py:.3f}{bend} L {near:.3f} {cy:.3f}" fill="none" '
+            f'stroke="{color}" stroke-width="0.2"/>' + tag(text, box, color)
+        )
+    return out
 
 
 def overlaps(a: tuple, b: tuple) -> bool:
@@ -169,6 +210,15 @@ def overlay(svg_path: Path, mirrored: bool, step: int, parts: dict, steps: dict)
         labels.wires.append((xy(a), xy(b)))
         labels.keep_clear(*xy(a))
         labels.keep_clear(*xy(b))
+
+    for hole in XP1_PINS | SOCKET_PINS | {h for part in parts.values() for h in part}:
+        labels.keep_clear(*xy(hole))
+
+    xp1: dict[tuple, tuple[str, list[str]]] = {}
+    for name, color, a, b in steps[step]:
+        for pin in {a, b} & XP1_PINS:
+            xp1.setdefault(pin, (color, []))[1].append(name)
+    tags += xp1_tags(xp1, xy, mirrored, labels)
 
     ends = [h for _, _, a, b in steps[step] for h in (a, b)]
     for n in range(2, step + 1):
@@ -198,6 +248,8 @@ def overlay(svg_path: Path, mirrored: bool, step: int, parts: dict, steps: dict)
             )
             if new:
                 out += [f'<circle cx="{x:.3f}" cy="{y:.3f}" r="0.85" fill="{color}"/>' for x, y in ((x1, y1), (x2, y2))]
+                if {a, b} & XP1_PINS:
+                    continue
                 # Point the leader at a hole used by this wire only, otherwise at the wire body.
                 anchors = [xy(h) for h in (b, a) if ends.count(h) == 1] or [along(t) for t in (0.5, 0.35, 0.65)]
                 if anchors[0] not in (xy(a), xy(b)):
