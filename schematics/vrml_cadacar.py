@@ -49,7 +49,7 @@ CLR_CAP_NAVY = (0.11, 0.15, 0.24)
 CLR_RES_BLUE = (0.22, 0.56, 0.80)
 CLR_SILK_WHITE = (0.94, 0.94, 0.91)
 
-# Strict 6-color AF-200 (0.35 mm2 / 22 AWG PTFE, RCS 219763..219768) inventory palette:
+# Strict 6-color AF-200 (0.35 mm2 / 22 AWG PTFE) palette:
 # (3D diffuse RGB, 2D User.1/User.2 stroke width mm for SVG color mapping)
 WIRE_STYLES: Dict[str, Tuple[Tuple[float, float, float], float]] = {
     "RED":    ((0.85, 0.14, 0.12), 0.34),  # Червоний AF-200: +BAT, V_SYS, +5V_LOGIC, +5V_CAM, +3V3/3V3_IO

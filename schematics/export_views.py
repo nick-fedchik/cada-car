@@ -76,7 +76,7 @@ def normalize_svg_for_web(
             txt = txt[: svg_end + 1] + bg_rect + txt[svg_end + 1 :]
 
     if kind == "pcb":
-        # Strict 6-color AF-200 (RCS 219763..219768) 2D wire stroke mapping (Floor 1 User.2 + Floor 2/F1 Cu):
+        # Strict 6-color AF-200 2D wire stroke mapping (Floor 1 User.2 + Floor 2/F1 Cu):
         # RED (0.34), YELLOW (0.36 / 0.26), BLUE (0.37 / 0.24), GREEN (0.38 / 0.22), BLACK (0.40), WHITE (0.39 / 0.28 double-cased)
         wire_width_colors = [
             ("0.3400", "#C8372D"),  # Червоний AF-200: +BAT / V_SYS / +5V_LOGIC / +5V_CAM / +3V3

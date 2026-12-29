@@ -1358,7 +1358,7 @@ def build_footprint_library() -> None:
             ("1", 8 * P, 6 * P, "circle", 1.65, 0.95), # 09O +VDD
         ],
         height_mm=11.0, gap_mm=8.5, color=(0.82, 0.30, 0.08, 1.0),
-        descr="MX1508 2-channel module (Solder) on ZL262 sockets (M1: 03G..10O)",
+        descr="MX1508 2-channel module on ZL262 sockets (M1: 03G..10O)",
     )
 
     # 11. Single flat MT3608 Boost DC-DC converter (17.0 x 36.8 mm PCB, 4x13 perfboard holes = 7.62 x 30.48 mm):

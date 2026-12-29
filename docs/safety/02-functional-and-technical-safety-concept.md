@@ -44,7 +44,7 @@ flowchart LR
     CRC --> FSM["Бар'єр 2 (SW)<br/>FSM Fail-Closed + Slew ≤ 250%/с<br/>+ Кермо ≤ 75% після 220 мс"]
     FSM --> PWM["Бар'єр 3 (SW)<br/>Взаємне виключення IN1/IN2<br/>+ TWDT 300 мс"]
     INA["Бар'єр 4 (HW+ISR)<br/>INA226 шунт 0,1 Ом → ALE → GPIO34<br/>Відсічка ≤ 10 мс при ≥ 0,80 А"] --> PWM
-    PWM --> DRV["2 × MX1508 («Солдер»)"] --> MOT["260SC + F130"]
+    PWM --> DRV["2 × MX1508"] --> MOT["260SC + F130"]
     SA1["Бар'єр 5 (HW)<br/>Механічний тумблер SA1 OFF<br/>+ безпечна хімія 3S Ni-MH"] --> DRV
 ```
 
