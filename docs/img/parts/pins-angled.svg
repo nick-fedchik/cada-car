@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90" width="120" height="90">
+  <rect width="120" height="90" rx="8" fill="#f8fafc"/>
+  <!-- Right-angle male pin header, 2 contacts, side view -->
+  <path d="M38 78 V36 Q38 30 44 30 H104" fill="none" stroke="#d4a017" stroke-width="4" stroke-linecap="round"/>
+  <path d="M26 78 V22 Q26 18 32 18 H104" fill="none" stroke="#b8860b" stroke-width="4" stroke-linecap="round"/>
+  <rect x="18" y="44" width="30" height="16" rx="2" fill="#1e293b"/>
+</svg>

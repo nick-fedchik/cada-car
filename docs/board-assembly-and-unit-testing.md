@@ -78,7 +78,7 @@ MB означає основний стек (Main / Middle Board), FB — пер
 | Позиція | Деталь | Отвори | Маркування на деталі | Фото |
 | :---: | :--- | :--- | :--- | :---: |
 | — | двостороння плата FR4 70 × 50 мм | 01A..24R | — | <img src="img/parts/fr4-perfboard.jpg" width="70" alt="Макетна плата"> |
-| **TP1, TP2** | поодинокі позолочені штирі | 20N, 07C | — | <img src="img/parts/zl262-pbs40.jpg" width="70" alt="Штирі"> |
+| **TP1, TP2** | поодинокі позолочені штирі | 20N, 07C | — | <img src="img/parts/pins-straight.svg" width="70" alt="Штирі"> |
 | Star GND | луджена жила 22 AWG і припій | 04I..23I | — | <img src="img/parts/wire-af200-ptfe.jpg" width="70" alt="Провід AF-200"> |
 
 ![Плата MB1 — Етап 1.1](kicad11/stages/mb1-stage1.svg)
@@ -110,7 +110,7 @@ MB означає основний стек (Main / Middle Board), FB — пер
 | :---: | :--- | :--- | :--- | :---: |
 | **U1** | модуль INA226 | 12L..19L, 14R, 16R | «CJMCU-226», шунт «R100» | <img src="img/parts/u1-ina226.jpg" width="70" alt="INA226"> |
 | **U2** | драйвер двигунів | 03J..09Q | модуль MX1508 | <img src="img/parts/u2-mx1508.jpg" width="70" alt="MX1508"> |
-| **J1** | вилка живлення ZL211, 2 контакти | 13R (−), 14R (+) | без маркування, «+» позначте самі | <img src="img/parts/zl262-pbs40.jpg" width="70" alt="Гребінка"> |
+| **J1** | вилка живлення ZL211, 2 контакти | 13R (−), 14R (+) | без маркування, «+» позначте самі | <img src="img/parts/pins-angled.svg" width="70" alt="Кутова вилка"> |
 | **U4** | підвищувальний перетворювач MT3608 | 12D, 12G, 24D, 24G | дросель «220», підлаштовувач «3296W», діод «SS34» | <img src="img/parts/u4-u5-mt3608.jpg" width="70" alt="MT3608"> |
 | **C1** | електроліт 470 мкФ | 02G (+), 04G (−) | «470µF 16V», смуга — «−» | <img src="img/parts/cap-470uf-hitano.jpg" width="70" alt="Конденсатор 470 мкФ"> |
 | **C4** | електроліт 470 мкФ | 21Q (+), 23Q (−) | «470µF 16V», смуга — «−» | <img src="img/parts/cap-470uf-hitano.jpg" width="70" alt="Конденсатор 470 мкФ"> |
@@ -167,7 +167,7 @@ MB означає основний стек (Main / Middle Board), FB — пер
 
 | Позиція | Деталь | Отвори | Маркування на деталі | Фото |
 | :---: | :--- | :--- | :--- | :---: |
-| **J2, J3** | кутові 2-контактні пари ZL263 + ZL211 (знизу, B.Cu) | 06Q..07Q, 08Q..09Q | — | <img src="img/parts/zl262-pbs40.jpg" width="70" alt="Кутові гребінки"> |
+| **J2, J3** | кутові 2-контактні пари ZL263 + ZL211 (знизу, B.Cu) | 06Q..07Q, 08Q..09Q | — | <img src="img/parts/pins-angled.svg" width="70" alt="Кутові штирі"> |
 | **XP1** | кутова вилка ZL231-10KG (зверху) | 06A..10B | ключ «▲1» біля 06A | <img src="img/parts/xp1-zl231-10kg.jpg" width="70" alt="ZL231-10KG"> |
 
 **Таблиця Д-3. 10-жильний шлейф XP1 (MB1 ↔ MB2, 1-в-1)**
@@ -231,12 +231,12 @@ MB означає основний стек (Main / Middle Board), FB — пер
 
 | ☐ | Деталь | Отвори | Маркування на деталі | Фото |
 | :---: | :--- | :--- | :--- | :---: |
-| ☐ | JP1: 2 штирі, ковпачок не одягати | 06D, 07D | без маркування | <img src="img/parts/zl262-pbs40.jpg" width="70" alt="Штирі"> |
+| ☐ | JP1: 2 штирі, ковпачок не одягати | 06D, 07D | без маркування | <img src="img/parts/pins-straight.svg" width="70" alt="Штирі"> |
 | ☐ | R3: 10 кОм | 08F, 10F | смуги: коричнева, чорна, чорна, червона + коричнева | <img src="img/parts/res-mf-025w.svg" width="70" alt="Резистор"> |
-| ☐ | TP4: контрольний штир | 11F | без маркування | <img src="img/parts/zl262-pbs40.jpg" width="70" alt="Штир"> |
+| ☐ | TP4: контрольний штир | 11F | без маркування | <img src="img/parts/pins-straight.svg" width="70" alt="Штир"> |
 | ☐ | C8: 10 мкФ, «+» у 10C | 10C, 11C | «10µF 25V»; смуга на корпусі — «−» (11C), довга ніжка — «+» (10C) | <img src="img/parts/cap-10uf-hitano.svg" width="70" alt="Конденсатор 10 мкФ"> |
 | ☐ | C9: 100 нФ | 10D, 11D | «104», без полярності | <img src="img/parts/cap-100nf-x7r.svg" width="70" alt="Конденсатор 104"> |
-| ☐ | U15: 6 прямих штирів (через них проходять провідники A3 та A6) | 24B..24G | без маркування | <img src="img/parts/zl262-pbs40.jpg" width="70" alt="Штирі"> |
+| ☐ | U15: 6 прямих штирів (через них проходять провідники A3 та A6) | 24B..24G | без маркування | <img src="img/parts/pins-straight.svg" width="70" alt="Штирі"> |
 
 Смуги резисторів наведено для металоплівкових 1 % з п'ятьма смугами; остання коричнева смуга (допуск) стоїть трохи окремо. Кольори на блакитному корпусі легко сплутати, тому перед паянням перевірте опір мультиметром.
 
@@ -253,6 +253,12 @@ MB означає основний стек (Main / Middle Board), FB — пер
 | ☐ | JW5 | 13D (ESP32 GND) | 23D (ESP32 GND) |
 | ☐ | JW28 | 23D (ESP32 GND) | 24H (OLED GND) |
 
+**Таблиця А-2. Деталі, між якими проходять проводи кроку А2**
+
+| C8 «−» | C9 | XP1 | ESP32 | OLED |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="img/parts/cap-10uf-hitano.svg" width="70" alt="C8"> | <img src="img/parts/cap-100nf-x7r.svg" width="70" alt="C9"> | <img src="img/parts/xp1-zl231-10kg.jpg" width="70" alt="XP1"> | <img src="img/parts/u6-esp32-typec.jpg" width="70" alt="ESP32"> | <img src="img/parts/u19-oled-096.jpg" width="70" alt="OLED"> |
+
 ![Плата MB2 після кроку А2](kicad11/stages/mb2-route-a2.svg)
 *Рис. А-2. Плата MB2 після кроку А2.*
 
@@ -268,6 +274,12 @@ MB означає основний стек (Main / Middle Board), FB — пер
 | ☐ | JW33 | 23C (ESP32 3V3) | 24B (U15 VIN) |
 | ☐ | JW34 | 24B (U15 VIN) | 24I (OLED VCC) |
 
+**Таблиця А-3. Деталі, між якими проходять проводи кроку А3**
+
+| R3 | C8 «+» | C9 | TP4 | XP1 | ESP32 | U15 (штирі) | OLED |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| <img src="img/parts/res-mf-025w.svg" width="70" alt="R3"> | <img src="img/parts/cap-10uf-hitano.svg" width="70" alt="C8"> | <img src="img/parts/cap-100nf-x7r.svg" width="70" alt="C9"> | <img src="img/parts/pins-straight.svg" width="70" alt="TP4"> | <img src="img/parts/xp1-zl231-10kg.jpg" width="70" alt="XP1"> | <img src="img/parts/u6-esp32-typec.jpg" width="70" alt="ESP32"> | <img src="img/parts/pins-straight.svg" width="70" alt="Штирі U15"> | <img src="img/parts/u19-oled-096.jpg" width="70" alt="OLED"> |
+
 ![Плата MB2 після кроку А3](kicad11/stages/mb2-route-a3.svg)
 *Рис. А-3. Плата MB2 після кроку А3.*
 
@@ -279,6 +291,12 @@ MB означає основний стек (Main / Middle Board), FB — пер
 | :---: | :---: | :--- | :--- |
 | ☐ | JW11 | 06D (JP1) | 10B (XP1:10) |
 | ☐ | JW13 | 13C (ESP32 VIN) | 07D (JP1) |
+
+**Таблиця А-4. Деталі, між якими проходять проводи кроку А4**
+
+| JP1 | XP1 | ESP32 |
+| :---: | :---: | :---: |
+| <img src="img/parts/pins-straight.svg" width="70" alt="JP1"> | <img src="img/parts/xp1-zl231-10kg.jpg" width="70" alt="XP1"> | <img src="img/parts/u6-esp32-typec.jpg" width="70" alt="ESP32"> |
 
 ![Плата MB2 після кроку А4](kicad11/stages/mb2-route-a4.svg)
 *Рис. А-4. Плата MB2 після кроку А4.*
@@ -294,6 +312,12 @@ MB означає основний стек (Main / Middle Board), FB — пер
 | ☐ | JW18 | Синій | 10F (R3) | 08B (XP1:6) |
 | ☐ | JW19 | Синій | 10F (R3) | 13N (D34) |
 
+**Таблиця А-5. Деталі, між якими проходять проводи кроку А5**
+
+| ESP32 | XP1 | R3 |
+| :---: | :---: | :---: |
+| <img src="img/parts/u6-esp32-typec.jpg" width="70" alt="ESP32"> | <img src="img/parts/xp1-zl231-10kg.jpg" width="70" alt="XP1"> | <img src="img/parts/res-mf-025w.svg" width="70" alt="R3"> |
+
 ![Плата MB2 після кроку А5](kicad11/stages/mb2-route-a5.svg)
 *Рис. А-5. Плата MB2 після кроку А5.*
 
@@ -307,6 +331,12 @@ MB означає основний стек (Main / Middle Board), FB — пер
 | ☐ | JW44 | Зелений | 24K (OLED SDA) | 23M (D21) |
 | ☐ | JW45 | Зелений | 24K (OLED SDA) | 24E (U15 SDA) |
 | ☐ | JW43 | Зелений | 24E (U15 SDA) | 09B (XP1:8) |
+
+**Таблиця А-6. Деталі, між якими проходять проводи кроку А6**
+
+| OLED | ESP32 | U15 (штирі) | XP1 |
+| :---: | :---: | :---: | :---: |
+| <img src="img/parts/u19-oled-096.jpg" width="70" alt="OLED"> | <img src="img/parts/u6-esp32-typec.jpg" width="70" alt="ESP32"> | <img src="img/parts/pins-straight.svg" width="70" alt="Штирі U15"> | <img src="img/parts/xp1-zl231-10kg.jpg" width="70" alt="XP1"> |
 
 ![Плата MB2 після кроку А6](kicad11/stages/mb2-route-a6.svg)
 *Рис. А-6. Плата MB2 після кроку А6.*
@@ -345,13 +375,13 @@ idf.py flash monitor
 
 ### Маршрут Б: решта плати
 
-| Група | Деталі | Провідники (Таблиця З-4б) |
-| :--- | :--- | :--- |
-| Міст XP2 до передніх плат | XP2 | JW3, JW12, JW16, JW17, JW20 |
-| Гіроскоп і компас | U10, U7 | JW24–JW26, JW30–JW32, JW36, JW37, JW41, JW42, JW46 |
-| Задній далекомір | U15 (модуль) | JW27, JW56 |
-| Зумер | R2, BZ1 | JW23, JW35, JW47 |
-| Задні вогні | R4–R7, J4 | JW29, JW48–JW55 |
+| Група | Деталі | Провідники (Таблиця З-4б) | Фото |
+| :--- | :--- | :--- | :---: |
+| Міст XP2 до передніх плат | XP2 | JW3, JW12, JW16, JW17, JW20 | <img src="img/parts/zl262-pbs40.jpg" width="70" alt="Гніздо XP2"> |
+| Гіроскоп і компас | U10, U7 | JW24–JW26, JW30–JW32, JW36, JW37, JW41, JW42, JW46 | <img src="img/parts/u10-lsm6ds3.jpg" width="70" alt="LSM6DS3"> <img src="img/parts/u7-hw127.jpg" width="70" alt="HW-127"> |
+| Задній далекомір | U15 (модуль) | JW27, JW56 | <img src="img/parts/u14-u15-vl53l0x.jpg" width="70" alt="VL53L0X"> |
+| Зумер | R2, BZ1 | JW23, JW35, JW47 | <img src="img/parts/res-mf-025w.svg" width="70" alt="Резистор"> <img src="img/parts/bz1-piezo-12mm.jpg" width="70" alt="Зумер"> |
+| Задні вогні | R4–R7, J4 | JW29, JW48–JW55 | <img src="img/parts/res-mf-025w.svg" width="70" alt="Резистор"> <img src="img/parts/pins-straight.svg" width="70" alt="Штирі J4"> |
 
 ---
 
@@ -417,9 +447,9 @@ GPIO32 керує пасивним зумером лише в чутному д�
 
 | Етап | Позиція | Що встановлюється | Отвори | Маркування на деталі | Фото |
 | :---: | :---: | :--- | :--- | :--- | :---: |
-| 2.1 | **JP1** | 2 штирі з ковпачком (ковпачок поки зняти) | 06D, 07D | — | <img src="img/parts/zl262-pbs40.jpg" width="70" alt="Штирі"> |
+| 2.1 | **JP1** | 2 штирі з ковпачком (ковпачок поки зняти) | 06D, 07D | — | <img src="img/parts/pins-straight.svg" width="70" alt="Штирі"> |
 | 2.1 | **R3** | резистор 10 кОм | 08F, 10F | коричнева, чорна, чорна, червона + коричнева | <img src="img/parts/res-mf-025w.svg" width="70" alt="Резистор"> |
-| 2.1 | **TP4** | контрольний штир +3V3 | 11F | — | <img src="img/parts/zl262-pbs40.jpg" width="70" alt="Штир"> |
+| 2.1 | **TP4** | контрольний штир +3V3 | 11F | — | <img src="img/parts/pins-straight.svg" width="70" alt="Штир"> |
 | 2.1 | **C8** | електроліт 10 мкФ | 10C (+), 11C (−) | «10µF 25V», смуга — «−» | <img src="img/parts/cap-10uf-hitano.svg" width="70" alt="Конденсатор 10 мкФ"> |
 | 2.1 | **C9** | кераміка 100 нФ | 10D, 11D | «104» | <img src="img/parts/cap-100nf-x7r.svg" width="70" alt="Конденсатор 104"> |
 | 2.1 | **U6** | два сокети по 15 контактів під ESP32 | 13C..13Q та 23C..23Q | — | <img src="img/parts/u6-esp32-typec.jpg" width="70" alt="ESP32"> |
@@ -435,7 +465,7 @@ GPIO32 керує пасивним зумером лише в чутному д�
 | 2.2 | **R5** | резистор 100 Ом, лежачи під ESP32 | 18O, 22O | коричнева, чорна, чорна, чорна + коричнева | <img src="img/parts/res-mf-025w.svg" width="70" alt="Резистор"> |
 | 2.2 | **R6** | резистор 220 Ом, лежачи під ESP32 | 18P, 22P | червона, червона, чорна, чорна + коричнева | <img src="img/parts/res-mf-025w.svg" width="70" alt="Резистор"> |
 | 2.2 | **R7** | резистор 220 Ом, лежачи під ESP32 | 18Q, 22Q | червона, червона, чорна, чорна + коричнева | <img src="img/parts/res-mf-025w.svg" width="70" alt="Резистор"> |
-| 2.2 | **J4** | гребінка 5 контактів заднього світла | 24M..24Q | — | <img src="img/parts/zl262-pbs40.jpg" width="70" alt="Гребінка"> |
+| 2.2 | **J4** | гребінка 5 контактів заднього світла | 24M..24Q | — | <img src="img/parts/pins-straight.svg" width="70" alt="Штирі"> |
 
 **Таблиця З-4б. Повна відомість монтажних провідників JW1..JW56 плати MB2 (AF-200)**
 
@@ -502,6 +532,12 @@ GPIO32 керує пасивним зумером лише в чутному д�
 
 ### Етап 2.1. Базове ядро ESP32, фільтр C8/C9, перемичка JP1, підтяжка R3, вилка XP1 і міст XP2
 
+**Таблиця З-4в. Деталі етапу 2.1**
+
+| JP1 | R3 | TP4 | C8 | C9 | U6 (ESP32) | XP1 | XP2 |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| <img src="img/parts/pins-straight.svg" width="70" alt="JP1"> | <img src="img/parts/res-mf-025w.svg" width="70" alt="R3"> | <img src="img/parts/pins-straight.svg" width="70" alt="TP4"> | <img src="img/parts/cap-10uf-hitano.svg" width="70" alt="C8"> | <img src="img/parts/cap-100nf-x7r.svg" width="70" alt="C9"> | <img src="img/parts/u6-esp32-typec.jpg" width="70" alt="ESP32"> | <img src="img/parts/xp1-zl231-10kg.jpg" width="70" alt="XP1"> | <img src="img/parts/zl262-pbs40.jpg" width="70" alt="Гніздо XP2"> |
+
 1. **Контроль зони антени та монтаж пасивних елементів (зверху F.Cu):** позначте маркером вільну від міді зону під антеною Wi-Fi у **14R..22R**. Впаяйте зверху джампер **JP1 (JP\_VIN)** у **06D..07D** (**ковпачок зняти!**), резистор підтяжки **R3 = 10 кОм** у **08F..10F**, контрольний штир **TP4** у **11F**, компактний електроліт **C8 = 10 мкФ** (**10C+ / 11C−**) та кераміку **C9 = 100 нФ** (**10D..11D**).
 2. **Монтаж панельок U6 (ESP32), вилки XP1 і базових провідників:** наріжте дві 15-контактні лінійки із ZL262-20SG, вирівняйте їх вимкненим модулем ESP32 у координатах **13C..13Q** та **23C..23Q**, прихопіть крайні виводи, **вийміть ESP32** і пропаяйте всі контакти. На лівому борту зверху впаяйте кутову вилку **XP1: ZL231-10KG** (**06A..10B** вікном ліворуч рівно над вилкою плати MB1) і з'єднайте шини живлення (GND, +3V3, +5V\_LOGIC, ESP\_VIN) та лінії керування двигунами й ALE до XP1.
 3. **Монтаж мосту XP2 (зверху F.Cu):** на передньому краю впаяйте 5-контактне кутове гніздо **XP2** (ZL263-5SG, відрізане від ZL263-40SG; **01M..01Q**, вікном уперед) і з'єднайте: 01M — GND, 01N — +5V\_LOGIC від XP1:10 (10B) **до** перемички JP1, 01O — напряму з 23I (GPIO17, FRONT\_TX), 01P — напряму з 23H (GPIO16, FRONT\_RX), 01Q — напряму з 13M (GPIO35, RADAR\_OUT).
@@ -528,15 +564,16 @@ GPIO32 керує пасивним зумером лише в чутному д�
 
 **Таблиця З-5а. Призначення виводів гнізд і колодок етапу 2.2**
 
-| Позиція | Отвори та виводи |
-| :---: | :--- |
-| **U7** (HW-127) | 01C VCC (+3V3), 01D GND, 01E SCL, 01F SDA, 01G DRDY (не підключений) |
-| **U10** (LSM6DS3), довгий ряд | 01H VIN (не підключений), 02H 3V3, 03H GND, 04H SCL, 05H SDA, 06H CS (+3V3), 07H SAO (GND) |
-| **U10**, короткий ряд | 02L OCS, 03L INT2, 04L INT1 (→ 13E / GPIO13), 05L SCX, 06L SDX |
-| **U15** (VL53L0X № 2) | 24B VIN (+3V3), 24C GND, 24D SCL, 24E SDA, 24F GPIO01 (не підключений), 24G XSHUT_REAR (→ 23L / GPIO19) |
-| **U19** (OLED) | 24H GND, 24I +3V3, 24J SCL, 24K SDA |
-| **BZ1** | 04O «+» (через R2 від 13L), 04P «−» (GND) |
-| **J4** | 24M GND, 24N TAIL_STOP, 24O REV_WHT, 24P TURN_RL, 24Q TURN_RR |
+| Позиція | Отвори та виводи | Фото |
+| :---: | :--- | :---: |
+| **U7** (HW-127) | 01C VCC (+3V3), 01D GND, 01E SCL, 01F SDA, 01G DRDY (не підключений) | <img src="img/parts/u7-hw127.jpg" width="70" alt="HW-127"> |
+| **U10** (LSM6DS3), довгий ряд | 01H VIN (не підключений), 02H 3V3, 03H GND, 04H SCL, 05H SDA, 06H CS (+3V3), 07H SAO (GND) | <img src="img/parts/u10-lsm6ds3.jpg" width="70" alt="LSM6DS3"> |
+| **U10**, короткий ряд | 02L OCS, 03L INT2, 04L INT1 (→ 13E / GPIO13), 05L SCX, 06L SDX | <img src="img/parts/u10-lsm6ds3.jpg" width="70" alt="LSM6DS3"> |
+| **U15** (VL53L0X № 2) | 24B VIN (+3V3), 24C GND, 24D SCL, 24E SDA, 24F GPIO01 (не підключений), 24G XSHUT_REAR (→ 23L / GPIO19) | <img src="img/parts/u14-u15-vl53l0x.jpg" width="70" alt="VL53L0X"> |
+| **U19** (OLED) | 24H GND, 24I +3V3, 24J SCL, 24K SDA | <img src="img/parts/u19-oled-096.jpg" width="70" alt="OLED"> |
+| **BZ1** | 04O «+» (через R2 від 13L), 04P «−» (GND) | <img src="img/parts/bz1-piezo-12mm.jpg" width="70" alt="Зумер"> |
+| **R2, R4..R7** | 08K–10K; 18N–22N, 18O–22O, 18P–22P, 18Q–22Q (номінали в тексті нижче) | <img src="img/parts/res-mf-025w.svg" width="70" alt="Резистор"> |
+| **J4** | 24M GND, 24N TAIL_STOP, 24O REV_WHT, 24P TURN_RL, 24Q TURN_RR | <img src="img/parts/pins-straight.svg" width="70" alt="Штирі J4"> |
 
 1. **Впаювання гнізд трьох навігаційних датчиків і дисплея U19 (зверху F.Cu):** при вимкненому живленні та вийнятому ESP32 впаяйте 5-контактний сокет компаса **U7: HW-127** (**01C..01G**), 6 прямих штирів під виносний кормовий далекомір **U15: VL53L0X № 2** (**24B..24G**; модуль стоїть поза платою й під'єднується проводами), два сокети гіроскопа/акселерометра **U10: LSM6DS3** — 7-контактний (**01H..07H**) і 5-контактний (**02L..06L**) та на задньому краю за сокетом ESP32 — 4-контактне гніздо дисплея **U19: OLED 0,96"** (**24H = GND, 24I = +3V3, 24J = SCL, 24K = SDA**: пряме гніздо ZL262-4SG із додатковою проставкою 4P, модуль горизонтально склом догори й назад за край плати).
 2. **Монтаж пасивного зумера BZ1 і задньої автосвітлотехніки J4:** впаяйте резистор **R2 = 100 Ом** (**08K..10K**) і два штирі колодки **BZ1** (**04O = +, 04P = −**) під виносний пасивний п'єзозумер. Під модулем ESP32, між двома рядами його гнізд, впаяйте лежачи чотири резистори з виводами через 4 отвори: **R4 = 220 Ом** (**18N..22N**), **R5 = 100 Ом** (**18O..22O**), **R6 = 220 Ом** (**18P..22P**), **R7 = 220 Ом** (**18Q..22Q**), а також 5-контактну гребінку **J4** на задньому краю (**24M..24Q**, праворуч від гнізда U19) і розпаяйте їхні лінії. Кормові світлодіоди HL5..HL8 (стоп/габарит, реверс, два повороти) монтуються на кормі шасі: аноди — на 24N..24Q, катоди всіх чотирьох з'єднайте разом і поверніть одним проводом на 24M (GND).
@@ -715,7 +752,7 @@ GPIO32 керує пасивним зумером лише в чутному д�
 | :---: | :--- | :--- | :--- | :---: |
 | **XF1** | вилка ZL231-10KG | 08A..12B | — | <img src="img/parts/xp1-zl231-10kg.jpg" width="70" alt="ZL231-10KG"> |
 | **C2** | кераміка 100 нФ | 12D..13D | «104», без полярності | <img src="img/parts/cap-100nf-x7r.svg" width="70" alt="Конденсатор 104"> |
-| **JP2** | джампер | 15B..16B | — | <img src="img/parts/zl262-pbs40.jpg" width="70" alt="Штирі"> |
+| **JP2** | джампер | 15B..16B | — | <img src="img/parts/pins-straight.svg" width="70" alt="Штирі"> |
 | **C1** | електроліт 470 мкФ | 17L (+), 19L (−) | «470µF 16V», смуга — «−» | <img src="img/parts/cap-470uf-hitano.jpg" width="70" alt="Конденсатор 470 мкФ"> |
 
 ![Плата FB2 — Етап 4.1](kicad11/stages/fb2-stage1.svg)
