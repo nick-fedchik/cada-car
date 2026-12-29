@@ -22,6 +22,7 @@ all: libs generate verify stages
 
 stages:
 	$(KIPY_PYTHON) ./export_assembly_stages.py
+	$(KIPY_PYTHON) ./export_route_a.py
 
 chassis-3d:
 	python3 ./render_chassis_stacks_3d.py
