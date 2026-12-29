@@ -27,7 +27,7 @@
 | 4 | Виконання аналізів безпеки (FMEA, FTA, DFAR) | `03-safety-analysis-fmea-and-fta.md`, `05-dfar-dependent-failure-analysis.md` | **PARTIAL** | Аналізи виконано; DFA-01, DFA-04, DFA-05 відкриті |
 | 5 | Верифікація схем і плат (HWE.2/HWE.3) | `make -C schematics verify` | **PASS** | 0 ERC, 0 DRC, 0 unrouted, 0 parity |
 | 6 | Верифікація ПЗ та SW-SEooC (SWE.4/SWE.5) | `ctest` (3/3 PASS), `06-sw-seooc-cada-fsm.md` | **PASS** | C11 `-Werror`, 0 `malloc`, підтверджені AoU-01..04, AoU-07; AoU-05 частково, AoU-06 без перевірки на залізі |
-| 7 | Стендові вимірювання плат і калібрування MT3608 (HWE.4) | `pre-power-multimeter-checklist.md`, `board-assembly-and-unit-testing.md` | **OPEN (M3)** | Заплановано на Фазу 2 після пайки плат BB1 і BB2 |
+| 7 | Стендові вимірювання плат і калібрування MT3608 (HWE.4) | `pre-power-multimeter-checklist.md`, `board-assembly-and-unit-testing.md` | **OPEN (M3)** | Заплановано на Фазу 2 після пайки плат MB1 і MB2 |
 | 8 | Інструментальне підтвердження FTTI на зібраному шасі (SYS.4/SYS.5) | `system-integration-and-testing.md` (Pico + LogicTracer), TC-01..TC-05 | **OPEN (M4–M5)** | Підтвердити `INA_ALERT → GPIO34` ≤ 10 мс і deadman ≤ 300 мс на реальному залізі |
 
 ---

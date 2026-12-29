@@ -11,8 +11,8 @@ KICAD10_DIST ?= dist-kicad10
 PROJECTS := \
 	stock-chassis \
 	poc-bench \
-	bb1-power-drives \
-	bb2-esp32-sensors \
+	mb1-power-drives \
+	mb2-esp32-sensors \
 	fb1-sensors \
 	fb2-camera
 

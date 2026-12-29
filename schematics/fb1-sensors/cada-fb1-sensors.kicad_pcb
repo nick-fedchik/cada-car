@@ -120,7 +120,7 @@
 				)
 			)
 		)
-		(property "Value" "ZL263-5SG (20F..20J → BB2)"
+		(property "Value" "ZL263-5SG (20F..20J → MB2)"
 			(at 5.08 6.1 0)
 			(layer "F.Fab")
 			(hide yes)

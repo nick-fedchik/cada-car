@@ -149,7 +149,7 @@ def build_symbol_library() -> None:
         ],
     ))
 
-    # v2.0 10-pin inter-floor header XP1 on LEFT edge (06A..10B on both BB1 & BB2, mouth facing -X, 1-to-1!)
+    # v2.0 10-pin inter-floor header XP1 on LEFT edge (06A..10B on both MB1 & MB2, mouth facing -X, 1-to-1!)
     xp1_spec = [
         ("1", "1: STR_IN4 (06A)", "passive", 11.43),
         ("2", "2: STR_IN3 (06B)", "passive", 8.89),
@@ -162,14 +162,14 @@ def build_symbol_library() -> None:
         ("9", "9: +3V3_IO (10A)", "passive", -8.89),
         ("10", "10: +5V_LOGIC (10B)", "passive", -11.43),
     ]
-    xp1_spec_type = {"R": {"5": "power_out"}}  # on BB2, XP1:5 is where ground enters the board
+    xp1_spec_type = {"R": {"5": "power_out"}}  # on MB2, XP1:5 is where ground enters the board
     for xp1_name, xp1_side in (("Conn_J_STACK_10P", "L"), ("Conn_J_STACK_10P_R", "R")):
         symbols.append(make_box_symbol(
             xp1_name, "XP", 27.94, 27.94,
             [(num, lbl, xp1_spec_type.get(xp1_side, {}).get(num, pt), xp1_side, py) for num, lbl, pt, py in xp1_spec],
         ))
 
-    # v2.0 5-pin inter-stack bridge XP2 (BB2 01M..01Q) <-> FB1 (20F..20J), 1-to-1
+    # v2.0 5-pin inter-stack bridge XP2 (MB2 01M..01Q) <-> FB1 (20F..20J), 1-to-1
     symbols.append(make_box_symbol(
         "Conn_Bridge_5P_L", "XP", 25.40, 15.24,
         [
@@ -666,7 +666,7 @@ def build_symbol_library() -> None:
         '\t)'
     )
 
-    # Same jumper with pin 1 as the driving side (BB1 JW11: pad 1 sits at U1:VCC 19L).
+    # Same jumper with pin 1 as the driving side (MB1 JW11: pad 1 sits at U1:VCC 19L).
     symbols.append(
         symbols[-1]
         .replace("WireJumper_Pwr", "WireJumper_Pwr1")
@@ -925,7 +925,7 @@ def build_footprint_library() -> None:
         descr="3-pin 5.0 mm blue PCB screw terminal DG301-5.0-3P12 (starboard edge, wire mouth +X)",
     )
 
-    # 1b. 2-pin blue screw terminal DT-166-5,0-2P / ВП301-5.0-02P mounted on the BOTTOM (B.Cu) of BB1 at col R.
+    # 1b. 2-pin blue screw terminal DT-166-5,0-2P / ВП301-5.0-02P mounted on the BOTTOM (B.Cu) of MB1 at col R.
     # Drawn before flip_items() (X -> -X): origin at pin 1 = 14R (+BAT), pin 2 = 12R (GND); wire mouth -X here -> +X after flip.
     write_footprint(
         "DT166_5.0_2P_Right_Bot", "J",
@@ -1180,7 +1180,7 @@ def build_footprint_library() -> None:
         height_mm=5.5, gap_mm=0.0, color=(0.14, 0.16, 0.20, 1.0),
         ref_pos=(2.0 * P, -6.2),
         crtyd_rect=(-0.95, -5.2, 4 * P + 0.95, 0.95),
-        descr="5-pin 2.54 mm right-angle socket XP2 on BB2 front edge (01M..01Q, mouth forward -Y)",
+        descr="5-pin 2.54 mm right-angle socket XP2 on MB2 front edge (01M..01Q, mouth forward -Y)",
     )
     write_footprint(
         "Conn_Bridge_5P_Rear", "XP",
@@ -1753,7 +1753,7 @@ def build_footprint_library() -> None:
         descr="Corner M2.5 mounting hole (2.5 mm drill + M2.5x4x3.5 brass knurled sleeve)",
     )
 
-    build_perfboard_3d_carrier("Perfboard_FR4_BB2", 18, 24)
+    build_perfboard_3d_carrier("Perfboard_FR4_MB2", 18, 24)
     build_perfboard_3d_carrier("Perfboard_FR4_FB1", 14, 20)
     build_perfboard_3d_carrier("Perfboard_FR4_FB2", 14, 20)
 

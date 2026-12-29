@@ -4575,7 +4575,7 @@
 				)
 			)
 		)
-		(property "Value" "ZL263-5SG (20F..20J → BB2)"
+		(property "Value" "ZL263-5SG (20F..20J → MB2)"
 			(at 264.16 152.4 0)
 			(show_name no)
 			(do_not_autoplace no)

@@ -599,7 +599,7 @@ def build_component_3d_models() -> Dict[str, str]:
     reg("OLED_096_Rear_ZL263_4P", vb)
 
     # 4b. v2.0 5-pin right-angle inter-stack sockets (ZL263-5SG) & 5-pin XF1 right-edge socket
-    # Conn_Bridge_5P_Fwd (BB2 01M..01Q, mouth -Y_pcb = +vy) / _Rear (FB1 20F..20J, mouth +Y_pcb = -vy)
+    # Conn_Bridge_5P_Fwd (MB2 01M..01Q, mouth -Y_pcb = +vy) / _Rear (FB1 20F..20J, mouth +Y_pcb = -vy)
     cx_5p = 2.0 * P
     for name, s in (("Conn_Bridge_5P_Fwd", 1.0), ("Conn_Bridge_5P_Rear", -1.0)):
         vb = VrmlBuilder()
@@ -955,7 +955,7 @@ def build_component_3d_models() -> Dict[str, str]:
 
 
 # ==============================================================================
-# 3. Board BB1 SHR v2.0 Real-Dimension Solder Buses & 14 Pure-Bottom AF-200 Wires (`JW1..JW14`)
+# 3. Board MB1 SHR v2.0 Real-Dimension Solder Buses & 14 Pure-Bottom AF-200 Wires (`JW1..JW14`)
 # ==============================================================================
 FLOOR1_SOLDER_BUSES: List[Tuple[str, float, List[Tuple[float, str]]]] = [
     # Central Star GND spine along the free column I on B.Cu (23I up to 04I)
@@ -982,7 +982,7 @@ FLOOR1_SOLDER_BUSES: List[Tuple[str, float, List[Tuple[float, str]]]] = [
     ("/+5V_LOGIC",      0.80, [(7, "C"), (7, "F")]),
 ]
 
-# All 14 pure-bottom AF-200 wires JW1..JW14 in the strict 6-color inventory palette (U19 & XP2 moved to BB2!):
+# All 14 pure-bottom AF-200 wires JW1..JW14 in the strict 6-color inventory palette (U19 & XP2 moved to MB2!):
 FLOOR1_WIRE_SPECS: List[Tuple[str, str, str, List[Tuple[float, str | float]], List[Tuple[float, str | float]]]] = [
     # As built: U4:VOUT+ (12G) feeds TP2/C5+ (JW1) and XP1:10 (JW2) separately
     ("JW1",  "RED",    "BOT", [], [(7, "C"), (11.4, "C"), (11.4, "G"), (12, "G")]),
@@ -1248,9 +1248,9 @@ def build_floor1_perfboard_and_jumpers(
     """
     PRETTY_DIR.mkdir(parents=True, exist_ok=True)
     SHAPES_DIR.mkdir(parents=True, exist_ok=True)
-    for stale_mod in PRETTY_DIR.glob("Jumper_bb1_*.kicad_mod"):
+    for stale_mod in PRETTY_DIR.glob("Jumper_mb1_*.kicad_mod"):
         stale_mod.unlink()
-    for stale_wrl in SHAPES_DIR.glob("Jumper_bb1_*.wrl"):
+    for stale_wrl in SHAPES_DIR.glob("Jumper_mb1_*.wrl"):
         stale_wrl.unlink()
 
     # 1. Compute all holes touched by component pins or B.Cu solder buses
@@ -1380,18 +1380,18 @@ def build_floor1_perfboard_and_jumpers(
             draw_vrml_label(vb_pb, lbl, vx_b, vy_r, z_bar + 0.18, char_h=1.05, clr=ruler_ink_clr, mirror_x=False)
             draw_vrml_label(vb_pb, lbl, vx_b, vy_r, z_bar - 0.18, char_h=1.05, clr=ruler_ink_clr, mirror_x=True)
 
-    pb_wrl = "Perfboard_FR4_BB1.wrl"
+    pb_wrl = "Perfboard_FR4_MB1.wrl"
     vb_pb.save(SHAPES_DIR / pb_wrl)
     pb_mod = "\n".join([
-        '(footprint "Perfboard_FR4_BB1"',
+        '(footprint "Perfboard_FR4_MB1"',
         '  (version 20241229)',
         '  (generator "cada_kicad11_libgen")',
         '  (generator_version "11.0")',
         '  (layer "F.Cu")',
-        '  (descr "50x70 mm 18x24 FR4 perfboard carrier BB1 with 3D HASL rings, solder buses & silkscreen grid")',
+        '  (descr "50x70 mm 18x24 FR4 perfboard carrier MB1 with 3D HASL rings, solder buses & silkscreen grid")',
         '  (attr board_only exclude_from_pos_files exclude_from_bom)',
         '  (property "Reference" "H**" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 0.8 0.8) (thickness 0.12))))',
-        '  (property "Value" "Perfboard_FR4_BB1" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 0.8 0.8) (thickness 0.12))))',
+        '  (property "Value" "Perfboard_FR4_MB1" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 0.8 0.8) (thickness 0.12))))',
         *np_pads,
         f'  (model "{SHAPES_REL}/{pb_wrl}"',
         '    (offset (xyz 0 0 0))',
@@ -1400,7 +1400,7 @@ def build_floor1_perfboard_and_jumpers(
         '  )',
         ')',
     ]) + "\n"
-    (PRETTY_DIR / "Perfboard_FR4_BB1.kicad_mod").write_text(pb_mod, encoding="utf-8")
+    (PRETTY_DIR / "Perfboard_FR4_MB1.kicad_mod").write_text(pb_mod, encoding="utf-8")
 
     # 3. Assign collision-free direct point-to-point 3D Bezier arches (0 sharp 90-deg corners in 3D!)
     # Short wires sit closest to the FR4 surface; longer cross-wires arch smoothly over them.
@@ -1464,9 +1464,9 @@ def build_floor1_perfboard_and_jumpers(
         vb_target.add_polyline(pts[i0 : i1 + 1], w_rad, ins_rgb, shininess=0.22)
 
     out_jumpers: Dict[str, Tuple[str, Tuple[int, str]]] = {}
-    for old_jw in PRETTY_DIR.glob("Jumper_bb1_JW*.kicad_mod"):
+    for old_jw in PRETTY_DIR.glob("Jumper_mb1_JW*.kicad_mod"):
         old_jw.unlink()
-    for old_wrl in SHAPES_DIR.glob("Jumper_bb1_JW*.wrl"):
+    for old_wrl in SHAPES_DIR.glob("Jumper_mb1_JW*.wrl"):
         old_wrl.unlink()
     for wref, clr_key, mode, tpts, bpts in FLOOR1_WIRE_SPECS:
         rgb_3d, w_2d = WIRE_STYLES[clr_key]
@@ -1535,7 +1535,7 @@ def build_floor1_perfboard_and_jumpers(
             gfx_lines.append(f'  (fp_circle (center {dx_end:.3f} {dy_end:.3f}) (end {dx_end + 0.22:.3f} {dy_end:.3f}) (stroke (width {w_2d:.2f}) (type solid)) (fill none) (layer "User.1"))')
             pad1_lyr, pad2_lyr = '"B.Cu"', '"F.Cu"'
 
-        fp_name = f"Jumper_bb1_{wref}"
+        fp_name = f"Jumper_mb1_{wref}"
         wrl_name = f"{fp_name}.wrl"
         vb_w.save(SHAPES_DIR / wrl_name)
         mod_txt = "\n".join([

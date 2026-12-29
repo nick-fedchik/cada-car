@@ -400,20 +400,20 @@ F2_STAGE1_NETS = {
 
 
 STAGES: Sequence[StageSpec] = [
-    # --- Board BB1 (Back Board, Floor 1 — Power & Drives, 70x50 mm, A..R) ---
+    # --- Board MB1 (Middle Board, Floor 1 — Power & Drives, 70x50 mm, A..R) ---
     StageSpec(
-        out_name="bb1-stage1.svg",
-        pcb_rel="bb1-power-drives/cada-bb1-power-drives.kicad_pcb",
-        header_title="Плата BB1 — Етап 1.1: магістраль Star GND (колонка I), нижній правий ввід батареї J1 та контрольні штирі TP1, TP2",
+        out_name="mb1-stage1.svg",
+        pcb_rel="mb1-power-drives/cada-mb1-power-drives.kicad_pcb",
+        header_title="Плата MB1 — Етап 1.1: магістраль Star GND (колонка I), нижній правий ввід батареї J1 та контрольні штирі TP1, TP2",
         right_col_letter="R",
         keep_refs={"J1", "TP1", "TP2"},
         keep_segment_pred=f1_stage1_seg,
         keep_via_pred=lambda _: False,
     ),
     StageSpec(
-        out_name="bb1-stage2.svg",
-        pcb_rel="bb1-power-drives/cada-bb1-power-drives.kicad_pcb",
-        header_title="Плата BB1 — Етап 1.2: U1 (INA226), U2 (MX1508 на правому краю), U4 (MT3608 плазом), C1/C4/C5 (Ø10×13 мм) і калібрування +5,00 В на TP2",
+        out_name="mb1-stage2.svg",
+        pcb_rel="mb1-power-drives/cada-mb1-power-drives.kicad_pcb",
+        header_title="Плата MB1 — Етап 1.2: U1 (INA226), U2 (MX1508 на правому краю), U4 (MT3608 плазом), C1/C4/C5 (Ø10×13 мм) і калібрування +5,00 В на TP2",
         right_col_letter="R",
         keep_refs={
             "U1", "U2", "U4",
@@ -426,9 +426,9 @@ STAGES: Sequence[StageSpec] = [
         prune_dangling=True,
     ),
     StageSpec(
-        out_name="bb1-stage3.svg",
-        pcb_rel="bb1-power-drives/cada-bb1-power-drives.kicad_pcb",
-        header_title="Плата BB1 — Етап 1.3: роз'єми J2, J3 знизу B.Cu в отворах MOTOR_A/B (06Q..09Q), XP1 (10P) і 14 провідників JW1..JW14",
+        out_name="mb1-stage3.svg",
+        pcb_rel="mb1-power-drives/cada-mb1-power-drives.kicad_pcb",
+        header_title="Плата MB1 — Етап 1.3: роз'єми J2, J3 знизу B.Cu в отворах MOTOR_A/B (06Q..09Q), XP1 (10P) і 14 провідників JW1..JW14",
         right_col_letter="R",
         keep_refs={
             "U1", "U2", "U4",
@@ -441,11 +441,11 @@ STAGES: Sequence[StageSpec] = [
         keep_via_pred=lambda _: True,
     ),
 
-    # --- Board BB2 (Back Board, Floor 2 — ESP32, Navigation, Rear OLED U19, XP2 Bridge, Rear Lights & Buzzer, 70x50 mm, A..R) ---
+    # --- Board MB2 (Middle Board, Floor 2 — ESP32, Navigation, Rear OLED U19, XP2 Bridge, Rear Lights & Buzzer, 70x50 mm, A..R) ---
     StageSpec(
-        out_name="bb2-stage1.svg",
-        pcb_rel="bb2-esp32-sensors/cada-bb2-esp32-sensors.kicad_pcb",
-        header_title="Плата BB2 — Етап 2.1: підтяжка R3, джампер JP1, штир TP4, фільтр C8/C9, сокети U6 (ESP32), вилка XP1 (10P) та міст XP2 (5P, 01M..01Q)",
+        out_name="mb2-stage1.svg",
+        pcb_rel="mb2-esp32-sensors/cada-mb2-esp32-sensors.kicad_pcb",
+        header_title="Плата MB2 — Етап 2.1: підтяжка R3, джампер JP1, штир TP4, фільтр C8/C9, сокети U6 (ESP32), вилка XP1 (10P) та міст XP2 (5P, 01M..01Q)",
         right_col_letter="R",
         keep_refs={"R3", "JP1", "TP4", "C8", "C9", "U6", "XP1", "XP2"},
         keep_segment_pred=lambda ch: _seg_net(ch) in F2_STAGE1_NETS,
@@ -453,9 +453,9 @@ STAGES: Sequence[StageSpec] = [
         prune_dangling=True,
     ),
     StageSpec(
-        out_name="bb2-stage2.svg",
-        pcb_rel="bb2-esp32-sensors/cada-bb2-esp32-sensors.kicad_pcb",
-        header_title="Плата BB2 — Етап 2.2: навігація U7 (HW-127), U10 (LSM6DS3), штирі U15 (виносний VL53L0X_R), кормовий OLED U19 (24H..24K), колодка зумера BZ1 (04O..04P) + R2 та світло J4 (24M..24Q) + R4..R7",
+        out_name="mb2-stage2.svg",
+        pcb_rel="mb2-esp32-sensors/cada-mb2-esp32-sensors.kicad_pcb",
+        header_title="Плата MB2 — Етап 2.2: навігація U7 (HW-127), U10 (LSM6DS3), штирі U15 (виносний VL53L0X_R), кормовий OLED U19 (24H..24K), колодка зумера BZ1 (04O..04P) + R2 та світло J4 (24M..24Q) + R4..R7",
         right_col_letter="R",
         keep_refs={
             "R3", "JP1", "TP4", "C8", "C9", "U6", "XP1", "XP2",

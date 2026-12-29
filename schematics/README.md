@@ -12,8 +12,8 @@
 | :--- | :--- | :--- |
 | **`stock-chassis/`** | Принципова схема штатної плати SY-C51001R-DL | [`docs/stock-chassis.md`](../docs/stock-chassis.md) |
 | **`poc-bench/`** | Принципова схема настільного стенда PoC-1 (Wi-Fi тест моторів) | [`docs/wiring-and-layout-poc.md`](../docs/wiring-and-layout-poc.md) |
-| **`bb1-power-drives/`** | BB1: схема + плата FR4 50 × 70 мм — кормовий 1-й ярус (живлення та привід) | [`docs/wiring-and-layout.md`](../docs/wiring-and-layout.md) |
-| **`bb2-esp32-sensors/`** | BB2: схема + плата FR4 50 × 70 мм — кормовий 2-й ярус (ESP32, навігація, міст XP2) | [`docs/wiring-and-layout.md`](../docs/wiring-and-layout.md) |
+| **`mb1-power-drives/`** | MB1: схема + плата FR4 50 × 70 мм — основний 1-й ярус (живлення та привід) | [`docs/wiring-and-layout.md`](../docs/wiring-and-layout.md) |
+| **`mb2-esp32-sensors/`** | MB2: схема + плата FR4 50 × 70 мм — основний 2-й ярус (ESP32, навігація, міст XP2) | [`docs/wiring-and-layout.md`](../docs/wiring-and-layout.md) |
 | **`fb1-sensors/`** | FB1: схема + плата FR4 40 × 60 мм — носовий 1-й ярус (радар RCWL-0516, далекомір, фари) | [`docs/wiring-and-layout.md`](../docs/wiring-and-layout.md) |
 | **`fb2-camera/`** | FB2: схема + плата FR4 40 × 60 мм — носовий 2-й ярус (ESP32-CAM) | [`docs/wiring-and-layout.md`](../docs/wiring-and-layout.md) |
 

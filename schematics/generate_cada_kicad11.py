@@ -92,7 +92,7 @@ WIRE_LAYERS = {
     "WHITE": (BoardLayer.BL_User_5, "білий (сірим)"),
 }
 
-PERFBOARD_PROJECTS = ("bb1-power-drives", "bb2-esp32-sensors", "fb1-sensors", "fb2-camera")
+PERFBOARD_PROJECTS = ("mb1-power-drives", "mb2-esp32-sensors", "fb1-sensors", "fb2-camera")
 LAYER_PRESET_NAME = "CaDA: вигляд зверху + знизу"
 # PCB_LAYER_ID bits: F.Cu, F.Mask, F.SilkS, Dwgs, Cmts, Eco1, Eco2, Edge.Cuts, F.Fab, User.1, User.3, User.5..9
 SHEET_VISIBLE_LAYERS = (0, 1, 5, 17, 19, 21, 23, 25, 35, 39, 43, 47, 49, 51, 53, 55)
@@ -504,10 +504,10 @@ class SchBuilder:
 # Perfboard 2.54 mm PCB Builder + 2-Layer Orthogonal A* Jumper Router
 # ==============================================================================
 BOARD_FLOORS = {
-    "BB1": "Back Board, Floor 1", "BB2": "Back Board, Floor 2",
+    "MB1": "Middle Board, Floor 1", "MB2": "Middle Board, Floor 2",
     "FB1": "Front Board, Floor 1", "FB2": "Front Board, Floor 2",
 }
-BOARD_SHEETS = {"BB1": "1/4", "BB2": "2/4", "FB1": "3/4", "FB2": "4/4"}
+BOARD_SHEETS = {"MB1": "1/4", "MB2": "2/4", "FB1": "3/4", "FB2": "4/4"}
 
 
 class PerfboardBuilder:
@@ -1206,7 +1206,7 @@ class PerfboardBuilder:
                 text(f"{r:02d}", x_right_center_mm + x - x_left_center, self.row_1_y + (r - 1) * P, 1.00)
 
         # Component bodies (dashed = on the far, top side) and pads
-        jumper_colors = {spec[0]: spec[1] for spec in FLOOR1_WIRE_SPECS} if self.board_code == "BB1" else {}
+        jumper_colors = {spec[0]: spec[1] for spec in FLOOR1_WIRE_SPECS} if self.board_code == "MB1" else {}
         own_callouts: list[tuple[str, float, float, float]] = []
         for fp in self.board.get_footprints():
             ref = fp.reference_field.text.value
@@ -1263,7 +1263,7 @@ class PerfboardBuilder:
         used_colors = set(jumper_colors.values())
 
         def copper_layer(net_name: str) -> int:
-            if self.board_code == "BB1" or net_name == "GND":
+            if self.board_code == "MB1" or net_name == "GND":
                 return BoardLayer.BL_Cmts_User
             color = net_wire_style(net_name)[1]
             used_colors.add(color)
@@ -1346,12 +1346,12 @@ class PerfboardBuilder:
 
 
 # ==============================================================================
-# Project 1: Board BB1 (Back Board, Floor 1) — Power, INA226, Right-Edge MX1508 & Flat MT3608
+# Project 1: Board MB1 (Middle Board, Floor 1) — Power, INA226, Right-Edge MX1508 & Flat MT3608
 # ==============================================================================
-def gen_bb1_project(kicad: KiCad) -> None:
-    proj_dir = ROOT / "bb1-power-drives"
+def gen_mb1_project(kicad: KiCad) -> None:
+    proj_dir = ROOT / "mb1-power-drives"
     write_project_lib_tables(proj_dir)
-    stem = "cada-bb1-power-drives"
+    stem = "cada-mb1-power-drives"
     sch_path = proj_dir / f"{stem}.kicad_sch"
     pcb_path = proj_dir / f"{stem}.kicad_pcb"
 
@@ -1372,16 +1372,16 @@ def gen_bb1_project(kicad: KiCad) -> None:
         kicad,
         sch_path,
         paper="A4",
-        title="Плата BB1 (Back Board, Floor 1): ввід 3S Ni-MH, INA226, MX1508 і MT3608",
+        title="Плата MB1 (Middle Board, Floor 1): ввід 3S Ni-MH, INA226, MX1508 і MT3608",
         sheet_num="1/4",
     )
 
     # Sync 3D FR4 perfboard carrier (lower-left, clear of border & title block)
-    sb.place("CadaCar:Mechanical_Sync", "H5", "FR4_BB1", 22.86, 175.26, fp="CadaCar:Perfboard_FR4_BB1")
+    sb.place("CadaCar:Mechanical_Sync", "H5", "FR4_MB1", 22.86, 175.26, fp="CadaCar:Perfboard_FR4_MB1")
 
-    # 1. Off-board chassis battery pack GB1 + switch SA1 -> screw terminal J1 under BB1 right edge (14R/12R)
+    # 1. Off-board chassis battery pack GB1 + switch SA1 -> screw terminal J1 under MB1 right edge (14R/12R)
     sb.dashed_box(16.51, 77.47, 48.26, 132.08)
-    sb.note_text(32.38, 82.55, "Поза платою BB1 (шасі)", size=1.18, bold=True)
+    sb.note_text(32.38, 82.55, "Поза платою MB1 (шасі)", size=1.18, bold=True)
 
     gb1 = sb.place("Device:Battery", "GB1", "3S Ni-MH", 22.86, 111.76, exclude_from_board=True)
     sa1 = sb.place("Switch:SW_SPDT", "SA1", "SA1 ON/OFF", 38.10, 96.52, exclude_from_board=True)
@@ -1471,7 +1471,7 @@ def gen_bb1_project(kicad: KiCad) -> None:
             sb.junction(p_j)
             sb.label(net, Vector2.from_xy_mm(234.95, to_mm(p_j.y)))
     sb.dashed_box(236.22, 20.32, 279.40, 60.96)
-    sb.note_text(257.81, 24.13, "Поза платою BB1 (шасі)", size=1.18, bold=True)
+    sb.note_text(257.81, 24.13, "Поза платою MB1 (шасі)", size=1.18, bold=True)
 
     # 4. Kelvin Branch #1 (DOWN): V_SHUNT -> JW13 -> V_U4 -> Single Flat MT3608 U4 (12D..24G) + C5 + TP2
     u4 = sb.place("CadaCar:MT3608_Boost", "U4", "MT3608 (+5,00 В)", 157.48, 157.48, fp="CadaCar:MT3608_3x13")
@@ -1504,7 +1504,7 @@ def gen_bb1_project(kicad: KiCad) -> None:
     sb.label("+5V_LOGIC", Vector2.from_xy_mm(195.58, to_mm(p_u4_out.y)), spin=SchematicLabelSpinStyle.SLSS_RIGHT)
 
     # 5. XP1 (10P IDC ZL231-10KG on LEFT edge 06A..10B -> all pins continuously wired across sheet!)
-    xp1 = sb.place("CadaCar:Conn_J_STACK_10P", "XP1", "ZL231-10KG (до Плати BB2)", 259.08, 106.68, fp="CadaCar:IDC_RA_2x5_ZL231_10KG_Left")
+    xp1 = sb.place("CadaCar:Conn_J_STACK_10P", "XP1", "ZL231-10KG (до Плати MB2)", 259.08, 106.68, fp="CadaCar:IDC_RA_2x5_ZL231_10KG_Left")
 
     # JW2 leaves U4:VOUT+ (12G) ahead of JW1, exactly as soldered, and runs to XP1:10
     p_xp_5v = sb.pin(xp1, "10")
@@ -1586,8 +1586,8 @@ def gen_bb1_project(kicad: KiCad) -> None:
     sb.add_mounting_holes(30.48, 175.26, 4)
     sb.finish()
 
-    # Synchronize and build 50x70 mm perfboard PCB BB1 (18x24 holes A..R x 01..24)
-    pb = PerfboardBuilder(kicad, sb, pcb_path, ncols=18, nrows=24, board_code="BB1")
+    # Synchronize and build 50x70 mm perfboard PCB MB1 (18x24 holes A..R x 01..24)
+    pb = PerfboardBuilder(kicad, sb, pcb_path, ncols=18, nrows=24, board_code="MB1")
     placements: dict[str, tuple[int, str, float, bool]] = {
         "H5":  (1,  "A", 0.0, False),
         "XP1": (6,  "A", 0.0, False),     # Left-edge 10P IDC 06A..10B, mouth facing -X!
@@ -1608,7 +1608,7 @@ def gen_bb1_project(kicad: KiCad) -> None:
 
     pb.place_footprints(placements, hide_silk_refs=True)
 
-    # Hide baked-in default footprint References on BB1 and place clean zero-overlap callouts
+    # Hide baked-in default footprint References on MB1 and place clean zero-overlap callouts
     f1_fps = pb.board.get_footprints()
     for fp in f1_fps:
         fp.reference_field.visible = False
@@ -1650,7 +1650,7 @@ def gen_bb1_project(kicad: KiCad) -> None:
         callouts=[(cref, *rc_mm(br, bc), fsz) for cref, _, (br, bc), fsz in f1_callouts]
     )
 
-    # Strip static `(fp_text user "${REFERENCE}" ...)` inside BB1 PCB using exact balanced-paren scan
+    # Strip static `(fp_text user "${REFERENCE}" ...)` inside MB1 PCB using exact balanced-paren scan
     pcb_txt = pcb_path.read_text(encoding="utf-8")
     needle = '(fp_text user "${REFERENCE}"'
     out_chunks = []
@@ -1684,16 +1684,16 @@ def gen_bb1_project(kicad: KiCad) -> None:
             j += 1
         pos_i = j
     pcb_path.write_text("".join(out_chunks), encoding="utf-8")
-    print(f"[OK] Built KiCad 11 project (BB1 solder buses + 14 3D hookup wires): {proj_dir.name}")
+    print(f"[OK] Built KiCad 11 project (MB1 solder buses + 14 3D hookup wires): {proj_dir.name}")
 
 
 # ==============================================================================
-# Project 2: Board BB2 (Back Board, Floor 2) — ESP32, I2C (Nav + OLED), XP2 Bridge, Buzzer & Rear Lights
+# Project 2: Board MB2 (Middle Board, Floor 2) — ESP32, I2C (Nav + OLED), XP2 Bridge, Buzzer & Rear Lights
 # ==============================================================================
-def gen_bb2_project(kicad: KiCad) -> None:
-    proj_dir = ROOT / "bb2-esp32-sensors"
+def gen_mb2_project(kicad: KiCad) -> None:
+    proj_dir = ROOT / "mb2-esp32-sensors"
     write_project_lib_tables(proj_dir)
-    stem = "cada-bb2-esp32-sensors"
+    stem = "cada-mb2-esp32-sensors"
     sch_path = proj_dir / f"{stem}.kicad_sch"
     pcb_path = proj_dir / f"{stem}.kicad_pcb"
 
@@ -1701,15 +1701,15 @@ def gen_bb2_project(kicad: KiCad) -> None:
         kicad,
         sch_path,
         paper="A4",
-        title="Плата BB2 (Back Board, Floor 2): ESP32, шина I²C (навігація + OLED), міст XP2 і світло",
+        title="Плата MB2 (Middle Board, Floor 2): ESP32, шина I²C (навігація + OLED), міст XP2 і світло",
         sheet_num="2/4",
     )
 
     # Sync 3D FR4 perfboard carrier (lower-left, clear of border & title block)
-    sb.place("CadaCar:Mechanical_Sync", "H5", "FR4_BB2", 22.86, 175.26, fp="CadaCar:Perfboard_FR4_BB2")
+    sb.place("CadaCar:Mechanical_Sync", "H5", "FR4_MB2", 22.86, 175.26, fp="CadaCar:Perfboard_FR4_MB2")
 
     # 1. XP1 (10P IDC ZL231-10KG on LEFT edge 06A..10B -> right-facing symbol facing U6 ESP32 directly!)
-    xp1 = sb.place("CadaCar:Conn_J_STACK_10P_R", "XP1", "ZL231-10KG (від Плати BB1)", 35.56, 99.06, fp="CadaCar:IDC_RA_2x5_ZL231_10KG_Left")
+    xp1 = sb.place("CadaCar:Conn_J_STACK_10P_R", "XP1", "ZL231-10KG (від Плати MB1)", 35.56, 99.06, fp="CadaCar:IDC_RA_2x5_ZL231_10KG_Left")
     p_xp1_gnd = sb.pin(xp1, "5")
     gx_xp1 = p_xp1_gnd.x + from_mm(3.81)
     y_gnd_top = sb.pin(xp1, "1").y - from_mm(8.89)
@@ -1723,7 +1723,7 @@ def gen_bb2_project(kicad: KiCad) -> None:
     ])
     sb.place_power("power:GND", Vector2.from_xy(gx_xp1 + from_mm(7.62), y_gnd_sym))
 
-    # XP1:9 (+3V3_IO feed down to BB1 U1 INA226)
+    # XP1:9 (+3V3_IO feed down to MB1 U1 INA226)
     p_xp1_3v3 = sb.pin(xp1, "9")
     sb.wire_chain([p_xp1_3v3, Vector2.from_xy_mm(58.42, to_mm(p_xp1_3v3.y)), Vector2.from_xy_mm(58.42, to_mm(p_xp1_3v3.y) + 6.35)])
     sb.place_power("power:+3V3", Vector2.from_xy_mm(58.42, to_mm(p_xp1_3v3.y) + 6.35), ori=SSO.SSO_180)
@@ -1772,13 +1772,13 @@ def gen_bb2_project(kicad: KiCad) -> None:
     sb.label("INA_ALERT", Vector2.from_xy_mm(86.36, to_mm(p_u6_ale.y)))
 
     # Continuous 4-wire PWM bus directly between XP1:4..1 and U6:L8..L7!
-    bb2_pwm_map = [
+    mb2_pwm_map = [
         ("4", "L8",  "DRV_IN1", 81.28),
         ("3", "L9",  "DRV_IN2", 78.74),
         ("2", "L10", "STR_IN3", 76.20),
         ("1", "L7",  "STR_IN4", 73.66),
     ]
-    for xp_p, u6_p, net_lbl, x_step in bb2_pwm_map:
+    for xp_p, u6_p, net_lbl, x_step in mb2_pwm_map:
         px = sb.pin(xp1, xp_p)
         pu = sb.pin(u6, u6_p)
         sb.wire_chain([px, Vector2.from_xy_mm(x_step, to_mm(px.y)), Vector2.from_xy_mm(x_step, to_mm(pu.y)), pu])
@@ -1814,7 +1814,7 @@ def gen_bb2_project(kicad: KiCad) -> None:
     sb.stub_gnd(c8, "2", dy_mm=2.54)
     sb.stub_gnd(c9, "2", dy_mm=2.54)
 
-    # 3. UNIFIED CONTINUOUS I2C BUS TRUNK ON BB2: XP1:7..8 <-> U6:R2/R5 <-> U10, U7, U15 & U19 (OLED)!
+    # 3. UNIFIED CONTINUOUS I2C BUS TRUNK ON MB2: XP1:7..8 <-> U6:R2/R5 <-> U10, U7, U15 & U19 (OLED)!
     u10 = sb.place("CadaCar:LSM6DS3_IMU",     "U10", "LSM6DS3 (0x6A)",     256.54, 30.48,  fp="CadaCar:LSM6DS3_Socket_7P5P")
     u7  = sb.place("CadaCar:HW127_Compass",   "U7",  "HW-127 (0x1E/0x0D)", 256.54, 55.88,  fp="CadaCar:Header_1x5_I2C")
     u15 = sb.place("CadaCar:VL53L0X_ToF",     "U15", "VL53L0X_R (0x31)",   256.54, 80.01,  fp="CadaCar:Header_1x6_ToF_Offboard")
@@ -1883,7 +1883,7 @@ def gen_bb2_project(kicad: KiCad) -> None:
 
     sb.note_text(175.0, 26.8, "Основна шина I²C 400 кГц (ESP32 ↔ U10, U7, U15, U19 + XP1:7..8)", size=1.12, bold=True)
 
-    # 4. XP2 on BB2 front edge (01M..01Q): UART2 (U6:R9/R10), +5V_LOGIC and RADAR_OUT (U6:L5 = GPIO35) with FB1!
+    # 4. XP2 on MB2 front edge (01M..01Q): UART2 (U6:R9/R10), +5V_LOGIC and RADAR_OUT (U6:L5 = GPIO35) with FB1!
     xp2 = sb.place("CadaCar:Conn_Bridge_5P_L", "XP2", "ZL263-5SG (01M..01Q до FB1)", 256.54, 124.46, fp="CadaCar:Conn_Bridge_5P_Fwd")
     p_g1 = sb.pin(xp2, "1")
     p_g1_top = Vector2.from_xy(p_g1.x - from_mm(3.81), p_g1.y - from_mm(2.54))
@@ -1938,7 +1938,7 @@ def gen_bb2_project(kicad: KiCad) -> None:
 
     # Off-board rear LEDs (chassis tail) — drawn for wiring clarity only, not placed on the PCB.
     sb.dashed_box(237.49, 137.16, 284.48, 182.88)
-    sb.note_text(260.99, 139.70, "Поза платою BB2 (корма шасі)", size=1.20, bold=True)
+    sb.note_text(260.99, 139.70, "Поза платою MB2 (корма шасі)", size=1.20, bold=True)
     x_cathode_bus = 271.78
     cathode_pts = []
     for href, hval, jpin in [
@@ -1962,12 +1962,12 @@ def gen_bb2_project(kicad: KiCad) -> None:
     sb.add_mounting_holes(30.48, 175.26, 4)
     sb.finish()
 
-    # Build 50x70 mm perfboard PCB BB2 (XP2 at 01M..01Q, U6 ESP32 at 13C..23Q, U19 OLED at 24H..24K, J4 at 24M..24Q!)
-    pb = PerfboardBuilder(kicad, sb, pcb_path, ncols=18, nrows=24, board_code="BB2")
+    # Build 50x70 mm perfboard PCB MB2 (XP2 at 01M..01Q, U6 ESP32 at 13C..23Q, U19 OLED at 24H..24K, J4 at 24M..24Q!)
+    pb = PerfboardBuilder(kicad, sb, pcb_path, ncols=18, nrows=24, board_code="MB2")
     pb.place_footprints(
         {
             "H5":  (1,  "A", 0.0, False),
-            "XP1": (6,  "A", 0.0, False),     # 10P IDC 06A..10B on left edge, directly above BB1!
+            "XP1": (6,  "A", 0.0, False),     # 10P IDC 06A..10B on left edge, directly above MB1!
             "XP2": (1,  "M", 0.0, False),     # 5P bridge socket 01M..01Q on front edge to Front Board FB1!
             "U6":  (13, "C", 0.0, False),     # Transverse ESP32 13C..13Q & 23C..23Q (USB left, antenna right)
             "U19": (24, "H", 0.0, False),     # Rear OLED 0.96" (27x27 mm) at 24H(GND), 24I(+3V3), 24J(SCL), 24K(SDA)!
@@ -1995,7 +1995,7 @@ def gen_bb2_project(kicad: KiCad) -> None:
         power_nets={"GND", "+3V3", "+5V_LOGIC", "ESP_VIN"},
         keepout_rects=[(xr_ant - 1.1, yr14 - 1.2, pb.x_max, yr22 + 1.2)],
     )
-    pb.export_3d_wiring_to_carrier("Perfboard_FR4_BB2")
+    pb.export_3d_wiring_to_carrier("Perfboard_FR4_MB2")
     pb.build_mirrored_bottom_panel_on_sheet()
     print(f"[OK] Built KiCad 11 project: {proj_dir.name}")
 
@@ -2088,8 +2088,8 @@ def gen_fb1_project(kicad: KiCad) -> None:
     sb.label("XSHUT_F", Vector2.from_xy_mm(231.14, to_mm(p_u14_xsh.y)))
     sb.note_text(205.0, 81.3, "Носова шина I²C (XF1 ← ESP32-CAM ↔ U14 VL53L0X)", size=1.20, bold=True)
 
-    # XP2 (5-pin rear socket 20F..20J to BB2), UART protection R9/R10 and +5V_CAM
-    xp2 = sb.place("CadaCar:Conn_Bridge_5P_R", "XP2", "ZL263-5SG (20F..20J → BB2)", 264.16, 134.62, fp="CadaCar:Conn_Bridge_5P_Rear")
+    # XP2 (5-pin rear socket 20F..20J to MB2), UART protection R9/R10 and +5V_CAM
+    xp2 = sb.place("CadaCar:Conn_Bridge_5P_R", "XP2", "ZL263-5SG (20F..20J → MB2)", 264.16, 134.62, fp="CadaCar:Conn_Bridge_5P_Rear")
     # Reference beside the box: above it would collide with the U14 value.
     xp2.reference_field.text.position = Vector2.from_xy_mm(281.94, 121.92)
     xp2.proto.ClearField("definition")
@@ -2114,7 +2114,7 @@ def gen_fb1_project(kicad: KiCad) -> None:
         sb.label(net_cam, Vector2.from_xy_mm(91.44, to_mm(pr1.y)))
         sb.label(net_front, Vector2.from_xy_mm(195.58, to_mm(p_xp.y)))
 
-    # U9 RCWL-0516 Doppler radar: VIN from +5V_CAM, 3,3 V OUT -> XP2:5 -> ESP32 GPIO35 on BB2
+    # U9 RCWL-0516 Doppler radar: VIN from +5V_CAM, 3,3 V OUT -> XP2:5 -> ESP32 GPIO35 on MB2
     u9 = sb.place("CadaCar:RCWL_0516_5P", "U9", "RCWL-0516", 147.32, 160.02, fp="CadaCar:Header_1x5_RCWL0516")
     sb.nc(sb.pin(u9, "1"))
     sb.nc(sb.pin(u9, "5"))
@@ -2419,8 +2419,8 @@ def gen_poc_bench_project(kicad: KiCad) -> None:
 PROJECTS = [
     ("stock-chassis", gen_stock_chassis_project),
     ("poc-bench", gen_poc_bench_project),
-    ("bb1-power-drives", gen_bb1_project),
-    ("bb2-esp32-sensors", gen_bb2_project),
+    ("mb1-power-drives", gen_mb1_project),
+    ("mb2-esp32-sensors", gen_mb2_project),
     ("fb1-sensors", gen_fb1_project),
     ("fb2-camera", gen_fb2_project),
 ]

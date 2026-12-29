@@ -1,10 +1,10 @@
 #ifndef CADA_BOARD_PINS_H
 #define CADA_BOARD_PINS_H
 
-/* Rear controller U6 (ESP32-DOWD-V3, 30 pins) on board BB2, revision v2.0.
-   Source: docs/wiring-and-layout.md, Tables 4 and 5. Holes are BB2 perfboard coordinates. */
+/* Rear controller U6 (ESP32-DOWD-V3, 30 pins) on board MB2, revision v2.0.
+   Source: docs/wiring-and-layout.md, Tables 4 and 5. Holes are MB2 perfboard coordinates. */
 enum {
-    /* MX1508 U2 on BB1, 20 kHz LEDC PWM through XP1:1..4 */
+    /* MX1508 U2 on MB1, 20 kHz LEDC PWM through XP1:1..4 */
     CADA_PIN_DRV_IN1     = 25, /* 13J -> XP1:4 -> U2 IN1 (260SC forward) */
     CADA_PIN_DRV_IN2     = 26, /* 13I -> XP1:3 -> U2 IN2 (260SC reverse) */
     CADA_PIN_STR_IN3     = 27, /* 13H -> XP1:2 -> U2 IN3 (F130 steer left) */
