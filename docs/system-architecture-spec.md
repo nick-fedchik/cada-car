@@ -1,7 +1,7 @@
 # System Architecture Specification (SAS: System, HW & SW Spec)
 
 > **Автор проєкту:** Микола Федчик  
-> **Обсяг документа:** лише прийняті та перевірені технічні рішення (ADR-001..ADR-009), що реалізують кодифіковані вимоги [STK / SYS / SW / HW](requirements/README.md). Перспективні ідеї поза цим обсягом винесено до [VISION.md](../VISION.md) (розділ Stakeholder Ideas).
+> **Обсяг документа:** лише прийняті та перевірені технічні рішення (ADR-001..ADR-010), що реалізують кодифіковані вимоги [SHR / SYS / SW / HW](requirements/README.md). Перспективні ідеї поза цим обсягом винесено до [VISION.md](../VISION.md) (розділ Stakeholder Ideas).
 
 ---
 

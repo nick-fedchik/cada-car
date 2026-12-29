@@ -55,7 +55,7 @@
 * [`VISION.md`](VISION.md) — інженерне бачення, принципи безпеки та перелік ідей власника на майбутнє (Stakeholder Ideas).
 * [`docs/requirements/README.md`](docs/requirements/README.md) — кодифіковані вимоги (`STK`, `SYS`, `SW`, `HW`) та матриця трасування.
 * [`docs/system-architecture-spec.md`](docs/system-architecture-spec.md) — System Architecture Specification (System, HW і SW Spec по прийнятих і перевірених рішеннях).
-* [`docs/adr/README.md`](docs/adr/README.md) — реєстр атомарних архітектурних рішень (`ADR-001..ADR-009`).
+* [`docs/adr/README.md`](docs/adr/README.md) — реєстр атомарних архітектурних рішень (`ADR-001..ADR-010`).
 * [`ROADMAP.md`](ROADMAP.md) — актуальний поетапний план робіт і чеклист приймальних випробувань.
 * [`docs/plans/README.md`](docs/plans/README.md) — управлінські та інженерні плани проєкту (ProjectPlan, EngineeringPlan із Tool Criteria Evaluation / TQR, Master TestPlan).
 * [`docs/aspice-development-guide.md`](docs/aspice-development-guide.md) — прикладний гід із розробки за V-моделлю ASPICE на прикладі CaDA Rover (послідовність робіт, віхи M0..M5, плюси та мінуси).
