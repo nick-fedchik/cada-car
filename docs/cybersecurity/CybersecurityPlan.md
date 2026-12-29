@@ -38,6 +38,6 @@
 | :---: | :--- | :---: |
 | **M1** | Item Definition & CIL (`01-item-and-cil.md`), TARA і цілі CSG-01..04 (`02-tara.md`) | **Виконано** |
 | **M2** | Cybersecurity Concept / CSR-01..06 (`03-cybersecurity-concept-and-controls.md`), хост-тести парсера й анти-replay (`ctest`), попередній CAR | **Виконано (Conditional)** |
-| **M3** | Додати явний `WIFI_AUTH_WPA2_PSK` у `firmware/freertos/esp32_rover/main/rover_main.c` та задати локальний пароль у NVS перед бойовим прошиванням | **Відкрита дія (Фаза 2)** |
+| **M3** | Задати локальний пароль AP у `idf.py menuconfig` перед бойовим прошиванням і перевірити WPA2-PSK на залізі | **Відкрита дія (Фаза 2)** |
 | **M4–M5** | Бортові тести CS-V-02 (биті UDP-пакети) і CS-V-03 (глушіння/обрив Wi-Fi → FAULT_LOCKOUT ≤ 300 мс), фінальний CAR | **Заплановано** |
 | **Після M5** | При активації HTTP `/ota` (ESP32 / ESP32-CAM) — обов'язково реалізувати CSR-04 (стан DISARMED + токен) і пройти CS-V-04 | **Умовно при ввімкненні OTA** |

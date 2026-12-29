@@ -423,7 +423,43 @@ static void test_handoff_and_large_dt_clamp(void) {
     CHECK(fsm.target_steer_permille == 150);
 }
 
+static void test_non_operator_frames_cannot_weaken_safety(void) {
+    cada_fsm_t fsm;
+    uint32_t op_seq = 0u;
+    uint32_t ap_seq = 0u;
+    uint32_t t = 0u;
+    cada_fsm_init(&fsm, t);
+
+    /* DISARM during operator holdoff must not skip the INIT supply check */
+    send_cmd(&fsm, &op_seq, t, CADA_ACT_HEARTBEAT, CADA_SRC_OPERATOR, 0, 0);
+    send_cmd(&fsm, &ap_seq, t, CADA_ACT_DISARM, CADA_SRC_AUTOPILOT, 0, 0);
+    CHECK(fsm.state == CADA_STATE_INIT);
+
+    cada_board_sensors_t s = healthy_sensors(t);
+    cada_fsm_step(&fsm, &s);
+    send_cmd(&fsm, &op_seq, t, CADA_ACT_ARM, CADA_SRC_OPERATOR, 0, 0);
+    send_cmd(&fsm, &op_seq, t, CADA_ACT_START, CADA_SRC_OPERATOR, 600, 0);
+
+    /* Ignored non-operator frames must not keep the deadman alive */
+    for (int i = 0; i < 4; ++i) {
+        t += 100u;
+        send_cmd(&fsm, &ap_seq, t, CADA_ACT_ARM, CADA_SRC_AUTOPILOT, 0, 0);
+        send_cmd(&fsm, &ap_seq, t, CADA_ACT_CLEAR_FAULT, CADA_SRC_AUTOPILOT, 0, 0);
+        s = healthy_sensors(t);
+        cada_fsm_step(&fsm, &s);
+    }
+    CHECK(fsm.state == CADA_STATE_FAULT_LOCKOUT);
+    CHECK(fsm.applied_throttle_milli == 0);
+
+    /* Non-operator DISARM must not leave FAULT_LOCKOUT */
+    send_cmd(&fsm, &op_seq, t, CADA_ACT_ESTOP, CADA_SRC_OPERATOR, 0, 0);
+    send_cmd(&fsm, &op_seq, t, CADA_ACT_HEARTBEAT, CADA_SRC_OPERATOR, 0, 0);
+    send_cmd(&fsm, &ap_seq, t, CADA_ACT_DISARM, CADA_SRC_AUTOPILOT, 0, 0);
+    CHECK(fsm.state == CADA_STATE_FAULT_LOCKOUT);
+}
+
 int main(void) {
+    test_non_operator_frames_cannot_weaken_safety();
     test_crc_and_wire_codec();
     test_tc_poc_01_nominal_cycle_and_slew();
     test_tc_poc_02_03_deadman_and_no_autorestart();

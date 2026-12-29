@@ -145,9 +145,7 @@ bool cada_fsm_on_udp_packet(cada_fsm_t *fsm, const uint8_t *wire, size_t len, ui
               (action == CADA_ACT_START &&
                fsm->state != CADA_STATE_RUNNING &&
                fsm->state != CADA_STATE_RAMP_UP)))) {
-            fsm->has_valid_rx = true;
-            fsm->last_rx_ms = now_ms;
-            fsm->last_client_ms = cmd.client_ms;
+            /* Ignored frames must not feed the deadman: they would sustain operator throttle */
             return true;
         }
     }
@@ -169,7 +167,10 @@ bool cada_fsm_on_udp_packet(cada_fsm_t *fsm, const uint8_t *wire, size_t len, ui
                 fsm->target_throttle_milli = 0;
                 fsm->target_steer_permille = 0;
             }
-            if (action == CADA_ACT_DISARM) {
+            /* DISARM must never leave FAULT_LOCKOUT (operator CLEAR_FAULT only) or skip INIT checks */
+            if (action == CADA_ACT_DISARM &&
+                fsm->state != CADA_STATE_INIT &&
+                fsm->state != CADA_STATE_FAULT_LOCKOUT) {
                 fsm->state = CADA_STATE_DISARMED;
                 force_zero_outputs(fsm);
             } else if (action == CADA_ACT_STOP &&

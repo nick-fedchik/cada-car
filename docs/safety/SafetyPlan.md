@@ -8,7 +8,7 @@
 ## 1. Обсяг, класифікація та адаптація (Tailoring)
 
 * **Об'єкт (Item):** автономне шасі CaDA Rover (ESP32-DOWD-V3 + 2 × MX1508 + INA226 + MT3608 + 3S Ni-MH).
-* **Максимальний рівень безпеки:** **QM** (основний рух, телеметрія, світлотехніка) + **навчальний ASIL A (tailored)** для контуру аварійного відсікання струму та безпечної зупинки (SG-01..SG-04).
+* **Максимальний рівень безпеки:** **QM** (основний рух, телеметрія, світлотехніка) + **навчальний ASIL A (tailored)** для контуру аварійного відсікання струму та безпечної зупинки (SG-01..SG-04). За HARA небезпеки H-03 і H-04 мають ASIL B; обмеження обсягом ASIL A є свідомим відступом.
 * **Підстава адаптації (ISO 26262-2, п. 6.4.5):** дослідницька домашня платформа (маса ~0,6 кг, живлення 3,6 В); формальна зовнішня сертифікація не проводиться, але збережено повний наскрізний ланцюг інженерної доказовості: HARA → FSC/TSC → FMEA/FTA/DFAR → SW-SEooC → Verification → Safety Case → SAR.
 
 ---
@@ -34,7 +34,7 @@
 | Віха | Етап життєвого циклу | Обов'язкові артефакти та ворота безпеки (Safety Gates) | Поточний статус |
 | :---: | :--- | :--- | :---: |
 | **M0** | Ініціація та концепт | Item Definition, HARA (`01-item-definition-and-hara.md`), призначення QM / ASIL A | **Виконано** |
-| **M1** | Системна архітектура | FSC/TSC (`02-functional-and-technical-safety-concept.md`), FMEA/FTA (`03-safety-analysis-fmea-and-fta.md`), DFAR (`05-dfar-dependent-failure-analysis.md`), ADR-001..009 | **Виконано** |
+| **M1** | Системна архітектура | FSC/TSC (`02-functional-and-technical-safety-concept.md`), FMEA/FTA (`03-safety-analysis-fmea-and-fta.md`), DFAR (`05-dfar-dependent-failure-analysis.md`), ADR-001..010 | **Виконано** |
 | **M2** | Верифікація проєкту (ПЗ + PCB) | `make -C schematics verify` (0 ERC/DRC/unrouted/parity), `ctest` (3/3 PASS), специфікація SW-SEooC (`06-sw-seooc-cada-fsm.md`), попередній SAR | **Виконано (Conditional)** |
 | **M3** | Збірка та юніт-тести плат (HWE.4) | Передпускова перевірка мультиметром (`pre-power-multimeter-checklist.md`), калібрування MT3608 = 5,00 В, стендові тести плат BB1 і BB2 (`board-assembly-and-unit-testing.md`) | **Наступний етап (Фаза 2)** |
 | **M4** | Інтеграція системи (SYS.4) | Складання стеків, вимірювання FTTI струмового відсікання (`INA_ALERT → GPIO34` ≤ 10 мс) та deadman (≤ 300 мс) через Pico + LogicTracer (`system-integration-and-testing.md`) | **Заплановано** |

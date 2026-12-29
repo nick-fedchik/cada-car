@@ -1,0 +1,15 @@
+menu "CaDA rover Wi-Fi access point"
+
+    config CADA_WIFI_AP_SSID
+        string "AP SSID"
+        default "CADA-ROVER"
+
+    config CADA_WIFI_AP_PASSWORD
+        string "AP WPA2 password (12..63 characters)"
+        default ""
+        help
+            Stored only in the local sdkconfig, which git ignores. Never put it
+            into sdkconfig.defaults. While it is shorter than 12 characters the
+            access point is not started and the rover cannot be driven over it.
+
+endmenu

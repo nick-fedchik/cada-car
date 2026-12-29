@@ -558,7 +558,7 @@ static void init_peripherals_and_wifi(void) {
     ESP_ERROR_CHECK(uart_set_pin(UART_NUM_2, CADA_PIN_CAM_UART_TX, CADA_PIN_CAM_UART_RX,
                                  UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE));
 
-    /* 6. Core-0 lwIP & Wi-Fi APSTA initialization (brings up CADA-ROVER AP if STA not provisioned) */
+    /* 6. Core-0 lwIP & Wi-Fi: WPA2-PSK access point only, never an open one (CSR-01) */
     ESP_ERROR_CHECK(esp_netif_init());
     ESP_ERROR_CHECK(esp_event_loop_create_default());
     (void)esp_netif_create_default_wifi_sta();
@@ -566,7 +566,22 @@ static void init_peripherals_and_wifi(void) {
     wifi_init_config_t winit = WIFI_INIT_CONFIG_DEFAULT();
     ESP_ERROR_CHECK(esp_wifi_init(&winit));
     ESP_ERROR_CHECK(esp_wifi_set_storage(WIFI_STORAGE_FLASH));
-    ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_APSTA));
+    wifi_config_t ap_cfg = {0};
+    const size_t pass_len = strlen(CONFIG_CADA_WIFI_AP_PASSWORD);
+    if (strlen(CONFIG_CADA_WIFI_AP_SSID) > 0u &&
+        pass_len >= 12u && pass_len < sizeof(ap_cfg.ap.password)) {
+        strlcpy((char *)ap_cfg.ap.ssid, CONFIG_CADA_WIFI_AP_SSID, sizeof(ap_cfg.ap.ssid));
+        memcpy(ap_cfg.ap.password, CONFIG_CADA_WIFI_AP_PASSWORD, pass_len);
+        ap_cfg.ap.channel = 1u;
+        ap_cfg.ap.max_connection = 4u;
+        ap_cfg.ap.authmode = WIFI_AUTH_WPA2_PSK;
+        ap_cfg.ap.pairwise_cipher = WIFI_CIPHER_TYPE_CCMP;
+        ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_APSTA));
+        ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_AP, &ap_cfg));
+    } else {
+        ESP_LOGE("cada_wifi", "AP disabled: set an SSID and a 12..63 character password in idf.py menuconfig");
+        ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
+    }
     ESP_ERROR_CHECK(esp_wifi_start());
 }
 

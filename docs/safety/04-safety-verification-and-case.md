@@ -26,8 +26,8 @@
 | **TSR-03** | SG-01 | Автотест Fail-Closed і триступеневого рестарту | `ctest`: `proto_and_fsm`; `TC-03` | **ПЗ: PASS** / Шасі: Фаза 2 |
 | **TSR-04** | SG-02 | Автотест ISR + замір **Pico / Pico 2 + LogicTracer** (≤ 10 мс) | `test_onboard_modules`, `IT-04`, `TC-04` | **ПЗ: PASS** / Шасі: Фаза 2 |
 | **TSR-05** | SG-02 | Автотест + стенд PoC-1 + замір **LogicTracer** (≤ 75 % після 220 мс) | `proto_and_fsm`, стенд `PoC-1`, `TC-02` | **ПЗ + PoC-1: PASS** / Стек: Фаза 2 |
-| **TSR-06** | SG-02 | Автотест взаємного виключення + **LogicTracer** (`BT-F2-05`) | `test_onboard_modules`, `BT-F2-05` | **ПЗ: PASS** / Плата: Фаза 2 |
-| **TSR-07** | SG-03 | KiCad 11 DRC/ERC + мультиметр (`pre-power-multimeter-checklist.md`) | `make -C schematics verify` (0/0/0/0), `BT-F1-01..03`, `BT-F2-02` | **KiCad 11: PASS** / Пайка: Фаза 2 |
+| **TSR-06** | SG-02 | Автотест взаємного виключення + **LogicTracer** (`IT-03`) | `test_onboard_modules`, `IT-03` | **ПЗ: PASS** / Плата: Фаза 2 |
+| **TSR-07** | SG-03 | KiCad 11 DRC/ERC + мультиметр (`pre-power-multimeter-checklist.md`) | `make -C schematics verify` (0/0/0/0), `Т-1.1..Т-2.2` | **KiCad 11: PASS** / Пайка: Фаза 2 |
 | **TSR-08** | SG-04 | Автотест порогу 3,15 В + тест на розрядженій 3S Ni-MH | `proto_and_fsm`, `TC-05` | **ПЗ: PASS** / Шасі: Фаза 2 |
 
 ---
@@ -36,8 +36,9 @@
 
 Дозвіл на автономні заїзди в житловій кімнаті (закриття віхи **M4** у [`../aspice-development-guide.md`](../aspice-development-guide.md)) видається після виконання всіх п'яти пунктів:
 
-- [x] Усі автоматичні тести ядра й клієнта (`ctest` 3/3) та Android unit-тести мають статус **PASS**.
-- [x] Усі 5 проєктів KiCad 11 проходять `make -C schematics verify` із **0 ERC / 0 DRC / 0 unrouted / 0 parity / 0 off-grid vias**.
-- [ ] Пройдено передпусковий чеклист мультиметром ([`../pre-power-multimeter-checklist.md`](../pre-power-multimeter-checklist.md)) та поплатні тести `BT-F1-01..05` і `BT-F2-01..05`.
+- [x] Усі автоматичні тести ядра й клієнта (`ctest` 3/3) мають статус **PASS**.
+- [ ] Android unit-тести мають статус **PASS** (під час аудиту не запускалися).
+- [x] Проєкти KiCad 11 проходять `make -C schematics verify` із **0 ERC / 0 DRC / 0 unrouted / 0 parity**.
+- [ ] Пройдено передпусковий чеклист мультиметром ([`../pre-power-multimeter-checklist.md`](../pre-power-multimeter-checklist.md)) та поплатні тести `Т-1.1..Т-4.2`.
 - [ ] Логічним аналізатором **Pico / Pico 2 + LogicTracer** зафіксовано `INA_ALERT → ШІМ = 0` за ≤ 10 мс та 0 % перекриття входів `MX1508` (`IT-03`, `IT-04`).
 - [ ] Успішно пройдено всі п'ять ходових приймальних тестів **`TC-01..TC-05`**.

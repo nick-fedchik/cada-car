@@ -74,8 +74,11 @@
 ```bash
 cd firmware/freertos/esp32_rover
 idf.py set-target esp32
+idf.py menuconfig
 idf.py -p /dev/ttyUSB0 build flash monitor
 ```
+
+У menuconfig відкрийте розділ CaDA rover Wi-Fi access point і задайте пароль із 12..63 символів. Він зберігається лише в локальному файлі sdkconfig, який git ігнорує. Без пароля точка доступу не піднімається.
 
 Після старту консольного монітора переведіть тумблер SA1 у положення ON: прошивка підніме точку доступу Wi-Fi та почне опитування датчика струму й напруги INA226 по шині I²C.
 
