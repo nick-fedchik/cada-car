@@ -914,7 +914,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "J" (at 0 7.62 0) (effects (font (face "DejaVu Sans") (size 1.27 1.27) bold)))
-		(property "Value" "DT-166-5,0-2P" (at 0 -7.62 0) (effects (font (face "DejaVu Sans") (size 1.15 1.15))))
+		(property "Value" "ZL211-2P" (at 0 -7.62 0) (effects (font (face "DejaVu Sans") (size 1.15 1.15))))
 		(property "Footprint" "" (at 0 0 0) (effects (font (face "DejaVu Sans") (size 1.27 1.27)) (hide yes)))
 		(property "Datasheet" "" (at 0 0 0) (effects (font (face "DejaVu Sans") (size 1.27 1.27)) (hide yes)))
 		(symbol "Conn_2Pin_Bat_0_1"

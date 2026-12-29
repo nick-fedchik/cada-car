@@ -349,7 +349,7 @@ def build_symbol_library() -> None:
         '\t\t(in_bom yes)\n'
         '\t\t(on_board yes)\n'
         '\t\t(property "Reference" "J" (at 0 7.62 0) (effects (font (face "DejaVu Sans") (size 1.27 1.27) bold)))\n'
-        '\t\t(property "Value" "DT-166-5,0-2P" (at 0 -7.62 0) (effects (font (face "DejaVu Sans") (size 1.15 1.15))))\n'
+        '\t\t(property "Value" "ZL211-2P" (at 0 -7.62 0) (effects (font (face "DejaVu Sans") (size 1.15 1.15))))\n'
         '\t\t(property "Footprint" "" (at 0 0 0) (effects (font (face "DejaVu Sans") (size 1.27 1.27)) (hide yes)))\n'
         '\t\t(property "Datasheet" "" (at 0 0 0) (effects (font (face "DejaVu Sans") (size 1.27 1.27)) (hide yes)))\n'
         '\t\t(symbol "Conn_2Pin_Bat_0_1"\n'
@@ -925,25 +925,23 @@ def build_footprint_library() -> None:
         descr="3-pin 5.0 mm blue PCB screw terminal DG301-5.0-3P12 (starboard edge, wire mouth +X)",
     )
 
-    # 1b. 2-pin blue screw terminal DT-166-5,0-2P / ВП301-5.0-02P mounted on the BOTTOM (B.Cu) of MB1 at col R.
-    # Drawn before flip_items() (X -> -X): origin at pin 1 = 14R (+BAT), pin 2 = 12R (GND); wire mouth -X here -> +X after flip.
+    # 1b. Battery input J1: 2-pin right-angle header on the TOP (F.Cu) of MB1, pins at col R pointing +X.
+    # Origin at pin 1 = 14R (+BAT), pin 2 = 13R (GND). The mating socket on the battery leads is not keyed.
     write_footprint(
-        "DT166_5.0_2P_Right_Bot", "J",
-        (-2.0, -7.08, 3.2, 2.0),
+        "ZL211_2P_Right_Bat", "J",
+        (-0.7, -P - 1.27, 3.8, 1.27),
         [
-            ("1", 0.0, 0.0, "rect", 1.8, 1.1),
-            ("2", 0.0, -2 * P, "circle", 1.8, 1.1),
+            ("1", 0.0, 0.0, "rect",   1.6, 0.95),
+            ("2", 0.0, -P,  "circle", 1.6, 0.95),
         ],
-        height_mm=0.0, gap_mm=0.0, color=(0.12, 0.36, 0.85, 1.0),
-        ref_pos=(1.0, -8.0),
-        crtyd_rect=(-2.1, -7.18, 3.3, 2.1),
+        height_mm=2.5, gap_mm=0.0, color=(0.14, 0.16, 0.20, 1.0),
+        ref_pos=(5.0, -5.0),
+        crtyd_rect=(-0.75, -P - 1.3, 3.85, 1.3),
         fab_extra=[
-            '(fp_line (start -2.0 -2.54) (end 3.2 -2.54) (stroke (width 0.14) (type solid)) (layer "F.Fab"))',
-            '(fp_line (start -1.8 -7.08) (end -1.8 2.0) (stroke (width 0.35) (type solid)) (layer "F.Fab"))',
-            '(fp_circle (center 1.8 0.0) (end 2.6 0.0) (stroke (width 0.12) (type solid)) (fill none) (layer "F.Fab"))',
-            '(fp_circle (center 1.8 -5.08) (end 2.6 -5.08) (stroke (width 0.12) (type solid)) (fill none) (layer "F.Fab"))',
+            f'(fp_line (start 3.8 {y:.3f}) (end 9.8 {y:.3f}) (stroke (width 0.64) (type solid)) (layer "F.Fab"))'
+            for y in (0.0, -P)
         ],
-        descr="Bottom-mounted 2-pin 5.0 mm blue PCB screw terminal DT-166-5.0-2P (B.Cu, 12R=GND / 14R=+BAT, wire mouth +X)",
+        descr="2-pin 2.54 mm right-angle battery header ZL211 (F.Cu, 13R=GND / 14R=+BAT, pins +X)",
     )
 
     # 2. 2-pin blue screw terminal DT-166-5,0-2P on LEFT edge (origin at pin 1 top = 11A, pin 2 = 13A; wire mouth -X!)
@@ -1251,9 +1249,10 @@ def build_footprint_library() -> None:
     )
     # Real measured INA226 module (20.0 x 20.5 mm blue PCB, 1x8 header + 4 large rings 15.24 mm = 6*P right of the header,
     # sitting half a pitch (1.27 mm) below the grid rows). The builder reams each ring upwards into an oval slot so it
-    # also covers the whole FR4 hole above it: 12R (GND lead of J1), 14R (IN+), 16R (IN-), 18R.
+    # also covers the whole FR4 hole above it: 12R (unused), 14R (IN+), 16R (IN-), 18R.
     # Origin at 12L: 12L..19L = [IN+(hdr), IN-(hdr), VBS(2), ALE(8), SCL(7), SDA(6), GND(4), VS(3)].
     # Pad 1 is an SMD slot on F.Cu lying over J1 pin 1 (14R), so +BAT needs no track; pad 5 takes the V_SHUNT lead at 16R.
+    # The slot is kept short enough to clear the J1 GND pin at 13R, which passes along the edge of the unused 12R ring.
     def reamed_slot(cx: float, y_top: float, y_bot: float, r: float = 1.5) -> list[str]:
         pts = [(cx + r * math.cos(math.radians(a)), y_top + r * math.sin(math.radians(a))) for a in range(180, 361, 30)]
         pts += [(cx + r * math.cos(math.radians(a)), y_bot + r * math.sin(math.radians(a))) for a in range(0, 181, 30)]
@@ -1274,7 +1273,7 @@ def build_footprint_library() -> None:
             ("6", 0.0,   5 * P,   "circle", 1.6, 0.95),  # 17L: SDA
             ("4", 0.0,   6 * P,   "circle", 1.6, 0.95),  # 18L: GND
             ("3", 0.0,   7 * P,   "rect",   1.6, 0.95),  # 19L: VS / VCC (+3V3)
-            ("1", 6 * P, 2 * P,   "smd_oval", (2.2, 3.6), 0.0),  # 14R: IN+ (+BAT) over J1 pin 1
+            ("1", 6 * P, 2 * P,   "smd_oval", (2.2, 2.8), 0.0),  # 14R: IN+ (+BAT) over J1 pin 1
             ("5", 6 * P, 4 * P,   "circle", 2.1, 1.10),  # 16R: IN- (V_SHUNT)
         ],
         height_mm=5.2, gap_mm=2.5, color=(0.12, 0.36, 0.72, 1.0),
@@ -1285,7 +1284,7 @@ def build_footprint_library() -> None:
         ],
         crtyd_rect=(-1.0, -1.0, 6 * P - 0.8, 7 * P + 1.0),  # ends before the J1 holes at col R
         joined_pads=True,
-        descr="Real INA226 20x20.5 mm module (1x8 header 12L..19L; rings reamed onto col R: 14R=IN+, 16R=IN-)",
+        descr="Real INA226 20x20.5 mm module (1x8 header 12L..19L; rings reamed onto col R: 14R=IN+, 16R=IN-; J1 header passes at 13R/14R)",
     )
 
     # 10. MX1508 motor driver modules

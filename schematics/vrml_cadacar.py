@@ -960,8 +960,8 @@ def build_component_3d_models() -> Dict[str, str]:
 FLOOR1_SOLDER_BUSES: List[Tuple[str, float, List[Tuple[float, str]]]] = [
     # Central Star GND spine along the free column I on B.Cu (23I up to 04I)
     ("GND", 0.90, [(23, "I"), (4, "I")]),
-    # Battery minus J1:2 (12R) -> one step up -> free row 11 -> 11I Star GND
-    ("GND", 0.85, [(12, "R"), (11, "R"), (11, "I")]),
+    # Battery minus J1:2 (13R) -> two steps up -> free row 11 -> 11I Star GND
+    ("GND", 0.85, [(13, "R"), (11, "R"), (11, "I")]),
     # C4- (23Q) -> 23I Star GND
     ("GND", 0.85, [(23, "Q"), (23, "I")]),
     # U1:GND (18L) -> 18I Star GND
@@ -1285,7 +1285,7 @@ def build_floor1_perfboard_and_jumpers(
         (2,  "I", 10, "R"),  # U2 real 21x25 mm MX1508 at right edge (03J..09Q) + bottom J2/J3 (06Q..09Q)
         (11, "B", 24, "H"),  # Single flat U4 real 17x37 mm MT3608 (12D..24G)
         (11, "K", 20, "R"),  # U1 real 20x20.5 mm INA226 (12L..19L + slots over col R) + TP1 (20N)
-        (11, "Q", 15, "R"),  # Bottom-mounted 2-pin battery terminal J1 (12R..14R)
+        (11, "Q", 15, "R"),  # Right-angle battery header J1 (13R..14R)
         (19, "N", 24, "R"),  # Ø10x13 mm C4 (21Q..23Q) + TP1 (20N)
     ]
     crtyd_holes: set[Tuple[int, int]] = set()
@@ -1343,16 +1343,12 @@ def build_floor1_perfboard_and_jumpers(
                 0.32, CLR_GOLD, shininess=0.78,
             )
 
-    # Bottom-mounted screw terminal J1 (12R=GND, 14R=+BAT), mouth +X, pins soldered into the reamed INA226 slots
+    # Right-angle battery header J1 (13R=GND, 14R=+BAT) on top of the INA226 ring area, pins +X
     vx_r = 17.0 * P
-    z_face = -PCB_THICK_MM - 10.0
-    vb_pb.add_box(vx_r - 0.6, -12.0 * P, -PCB_THICK_MM - 5.0, 5.2, 2 * P + 4.0, 10.0, CLR_TERM_BLUE, shininess=0.38)
-    for vy_pin in (-11.0 * P, -13.0 * P):
-        vb_pb.add_polyline([(vx_r, vy_pin, -PCB_THICK_MM), (vx_r, vy_pin, 4.4)], 0.50, CLR_TIN, shininess=0.74)
-        vb_pb.add_cone_z(vx_r, vy_pin, 4.05, 4.75, 1.10, 0.45, solder_joint_rgb, specular=(0.82, 0.85, 0.88), shininess=0.72)
-        vb_pb.add_cylinder_z(vx_r, vy_pin, z_face - 0.05, z_face + 0.05, 1.45, (0.08, 0.12, 0.18), shininess=0.15)
-        vb_pb.add_cylinder_z(vx_r, vy_pin, z_face - 0.10, z_face + 0.10, 1.22, CLR_STEEL, specular=(0.75, 0.75, 0.78), shininess=0.78)
-        vb_pb.add_box(vx_r + 1.65, vy_pin, -PCB_THICK_MM - 4.0, 0.8, 2.4, 3.2, (0.08, 0.09, 0.11), shininess=0.1)
+    vb_pb.add_box(vx_r + 2.5, -12.5 * P, 5.6, 2.5, 2 * P, 2.5, (0.10, 0.11, 0.13), shininess=0.15)
+    for vy_pin in (-12.0 * P, -13.0 * P):
+        vb_pb.add_polyline([(vx_r, vy_pin, 0.0), (vx_r, vy_pin, 5.6), (vx_r + 9.8, vy_pin, 5.6)], 0.32, CLR_GOLD, shininess=0.78)
+        vb_pb.add_cone_z(vx_r, vy_pin, 4.05, 4.75, 0.90, 0.34, solder_joint_rgb, specular=(0.82, 0.85, 0.88), shininess=0.72)
 
     # Unobstructed outer 3D coordinate ruler bars (`A..R` & `01..24`) placed outside all connector overhangs!
     # All ruler positions are relative to hole 01A (the carrier origin), independent of the sheet position.

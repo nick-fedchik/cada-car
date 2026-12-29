@@ -506,9 +506,9 @@ def run_inside_blender() -> None:
     # --------------------------------------------------------------------------
     m_led_amber = get_mat("LedAmber", (0.98, 0.56, 0.04, 1.0), metallic=0.10, roughness=0.16)
 
-    # --- MB1 (Power & Drives, Z_F1_TOP = 53.3 mm): bottom J1 (12R/14R), right-edge U2 MX1508 + bottom J2/J3 (06Q..09Q), U1 INA226, flat U4 MT3608 & 3x 470 uF ---
-    add_box("J1_JBAT_Bot", 31.0, -21.5, Z_F1_BOT - 5.0, 10.2, 7.5, 10.0, m_term_blue, col_boards_solid, bevel=0.35)
-    add_box("J1_JBAT_Idc", 31.0, -21.5, Z_F1_BOT - 5.0, 10.2, 7.5, 10.0, m_term_blue, col_idc, bevel=0.35)
+    # --- MB1 (Power & Drives, Z_F1_TOP = 53.3 mm): top J1 header (13R/14R), right-edge U2 MX1508 + bottom J2/J3 (06Q..09Q), U1 INA226, flat U4 MT3608 & 3x 470 uF ---
+    add_box("J1_JBAT_Top", 31.0, -26.0, Z_F1_TOP + 5.0, 5.1, 8.0, 2.5, m_idc_blk, col_boards_solid, bevel=0.2)
+    add_box("J1_JBAT_Idc", 31.0, -26.0, Z_F1_TOP + 5.0, 5.1, 8.0, 2.5, m_idc_blk, col_idc, bevel=0.2)
     # Right-edge bottom-mounted (B.Cu, mouth facing -Y right!) motor sockets J2 (06Q..07Q) & J3 (08Q..09Q)
     add_box("J2_M1_Bot", 52.8, -21.5, Z_F1_BOT - 2.2, 5.2, 8.4, 4.3, m_idc_blk, col_idc, bevel=0.2)
     add_box("J2_M1_Solid", 52.8, -21.5, Z_F1_BOT - 2.2, 5.2, 8.4, 4.3, m_idc_blk, col_boards_solid, bevel=0.2)
@@ -742,7 +742,7 @@ def run_inside_blender() -> None:
             "mb2_board": (52.0, 4.0, Z_F2_TOP + 10.0),
             "front_fb2": (148.5, -1.2, Z_FF2_TOP + 16.5),
             "steer_wheel": (160.0, 68.0, 48.0),
-            "j_bat": (31.0, -24.5, Z_F1_BOT - 5.0),
+            "j_bat": (31.0, -28.0, Z_F1_TOP + 5.0),
             "xp1": (XP1_X, 38.0, 0.5 * (Z_F1_TOP + Z_F2_TOP) + 4.5),
             "xp2": (86.0, -7.5, 0.5 * (Z_XP2_REAR + Z_XP2_FRONT)),
             "u14_tof": (159.5, 0.0, Z_F1_TOP + 10.3),
@@ -816,7 +816,7 @@ def run_inside_blender() -> None:
             "xp2_rear_mb2": (72.4, -13.97, Z_XP2_REAR + 2.8),
             "xp2_bridge": (86.0, -7.5, 0.5 * (Z_XP2_REAR + Z_XP2_FRONT)),
             "xf1_front": (XF1_X, 32.5, 0.5 * (Z_F1_TOP + Z_FF2_TOP) + 4.5),
-            "j1_bat_bot": (31.0, -22.0, Z_F1_BOT - 6.0),
+            "j1_bat": (31.0, -28.0, Z_F1_TOP + 5.0),
             "xp1_red_j1": (XP1_X + 6.2, 38.0, 61.5),
             "j23_motor_bot": (50.0, -22.0, Z_F1_BOT - 3.2),
             "xp2_front_fb1": (99.6, -1.27, Z_XP2_FRONT + 2.8),
@@ -967,7 +967,7 @@ def annotate_all_views() -> None:
     draw_callout_band(
         s_iso,
         [
-            (a_iso["j_bat"], "Плата MB1: J1, INA226 і MX1508", ["J1 знизу (12R, 14R), U1 (12L..19L),", "U2 + нижні роз'єми моторів J2/J3"], C_AMBER),
+            (a_iso["j_bat"], "Плата MB1: J1, INA226 і MX1508", ["J1 (13R, 14R), U1 (12L..19L),", "U2 + нижні роз'єми моторів J2/J3"], C_AMBER),
             (a_iso["xp1"], "Лівий шлейф XP1 (IDC 2 × 5, AWP-10)", ["Лівий борт 06A..10B: рівно один", "над одним на платах MB1 і MB2"], C_BLUE),
             (a_iso["xp2"], "5-жильний міст XP2 (MB2 ↔ FB1)", ["01M..Q ↔ 20F..J: GND, +5V_CAM,", "FRONT_TX, FRONT_RX, RADAR_OUT"], C_PURPLE),
             (a_iso["u14_tof"], "Передній далекомір U14 і фари", ["VL53L0X (01E..01J) на FB1 під камерою", "вертикально перед фарами HL1/HL2"], C_BLUE),
@@ -985,7 +985,7 @@ def annotate_all_views() -> None:
     s_prof, a_prof = make_sheet(
         "profile",
         "3D-профіль висот чотириплатної системи v2.0 (MB1→MB2, FB1→FB2), OLED і шпильок M2,5",
-        "Ближні праві колеса приховано для огляду нижнього зазору ≥ 10 мм та роз'ємів J1, J2, J3 знизу MB1",
+        "Ближні праві колеса приховано для огляду нижнього зазору ≥ 10 мм та роз'ємів J2, J3 знизу MB1",
     )
     d_prof = ImageDraw.Draw(s_prof, "RGBA")
     x_dim = 325
@@ -1057,7 +1057,7 @@ def annotate_all_views() -> None:
     draw_callout_band(
         s_idc,
         [
-            (a_idc["j1_bat_bot"], "Вхід батареї J1 (B.Cu, 12R/14R)", ["Синій клемник DT-166 знизу MB1:", "12R = GND, 14R = +BAT (у кільце IN+)"], C_RED),
+            (a_idc["j1_bat"], "Вхід батареї J1 (F.Cu, 13R/14R)", ["Кутова вилка зверху MB1:", "13R = GND, 14R = +BAT (у кільце IN+)"], C_RED),
             (a_idc["xp1_red_j1"], "Червона жила XP1 = 1▲ (06A)", ["1..4 ШІМ моторів, 5 GND, 6 ALE,", "7..8 I²C, 9 +3V3_IO, 10 +5V_LOGIC"], C_RED),
             (a_idc["j23_motor_bot"], "Двигуни J2 і J3 (B.Cu, 06Q..09Q)", ["Кутові пари знизу MB1 вікнами", "праворуч прямо у виходи U2 MX1508"], C_AMBER),
             (a_idc["xp2_front_fb1"], "XP2 на FB1 (20F..20J, F.Cu)", ["Живлення радара й камери + UART", "крізь захисні резистори R9, R10"], C_PURPLE),

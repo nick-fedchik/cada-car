@@ -1357,7 +1357,7 @@ def gen_mb1_project(kicad: KiCad) -> None:
 
     occupied_f1_holes = (
         [(r, c) for r in range(6, 11) for c in ("A", "B")]  # XP1 10P (06A..10B)
-        + [(12, "R"), (14, "R")]                            # J1 bottom-mounted 2-pin battery terminal (DT-166-5.0-2P)
+        + [(13, "R"), (14, "R")]                            # J1 top-side right-angle battery header (13R=GND, 14R=+BAT)
         + [(20, "N"), (21, "Q"), (23, "Q")]                 # TP1 (20N) & Ø10x13 mm C4 MT3608 input buffer (21Q+/23Q-)
         + [(r, "L") for r in range(12, 20)] + [(16, "R")]      # U1 INA226 (12L..19L + IN- at 16R)
         + [(3, "J"), (4, "J")]                              # U2 MX1508 at right edge (03J=+, 04J=-; row 05 empty!)
@@ -1379,7 +1379,7 @@ def gen_mb1_project(kicad: KiCad) -> None:
     # Sync 3D FR4 perfboard carrier (lower-left, clear of border & title block)
     sb.place("CadaCar:Mechanical_Sync", "H5", "FR4_MB1", 22.86, 175.26, fp="CadaCar:Perfboard_FR4_MB1")
 
-    # 1. Off-board chassis battery pack GB1 + switch SA1 -> screw terminal J1 under MB1 right edge (14R/12R)
+    # 1. Off-board chassis battery pack GB1 + switch SA1 -> header J1 on MB1 right edge (14R/13R)
     sb.dashed_box(16.51, 77.47, 48.26, 132.08)
     sb.note_text(32.38, 82.55, "Поза платою MB1 (шасі)", size=1.18, bold=True)
 
@@ -1393,8 +1393,8 @@ def gen_mb1_project(kicad: KiCad) -> None:
     sb.label("BAT_RAW", Vector2.from_xy(p_gb_pos.x + from_mm(1.27), p_sa_com.y - from_mm(0.0)), spin=SchematicLabelSpinStyle.SLSS_RIGHT)
     sb.nc(sb.pin(sa1, "3"))
 
-    # Screw terminal J1 (14R=+BAT, 12R=GND), mounted on B.Cu at the board boundary
-    j_bat = sb.place("CadaCar:Conn_2Pin_Bat", "J1", "DT-166-5,0-2P", 55.88, 101.60, fp="CadaCar:DT166_5.0_2P_Right_Bot")
+    # Right-angle header J1 (14R=+BAT, 13R=GND), mounted on F.Cu at the board boundary
+    j_bat = sb.place("CadaCar:Conn_2Pin_Bat", "J1", "ZL211-2P", 55.88, 101.60, fp="CadaCar:ZL211_2P_Right_Bat")
     p_j1_pos = sb.pin(j_bat, "1")
     p_j1_gnd = sb.pin(j_bat, "2")
 
@@ -1593,7 +1593,7 @@ def gen_mb1_project(kicad: KiCad) -> None:
         "XP1": (6,  "A", 0.0, False),     # Left-edge 10P IDC 06A..10B, mouth facing -X!
         "J2":  (6,  "Q", 0.0, True),      # Bottom-mounted (B.Cu!) M1 rear motor pair, legs in U2 MOTOR_A holes 06Q, 07Q
         "J3":  (8,  "Q", 0.0, True),      # Bottom-mounted (B.Cu!) M2 front motor pair, legs in U2 MOTOR_B holes 08Q, 09Q
-        "J1":  (14, "R", 0.0, True),      # Bottom-mounted (B.Cu!) battery DT-166-5.0-2P: 14R(+BAT), 12R(GND)
+        "J1":  (14, "R", 0.0, False),     # Top-side right-angle battery header: 14R(+BAT), 13R(GND)
         "TP1": (20, "N", 0.0, False),     # V_SYS probe point at 20N (clear outside Ø10mm C4!)
         "U1":  (12, "L", 0.0, False),     # Real 20x20.5 mm INA226 (12L..19L + 14R=IN+, 16R=IN-)
         "C4":  (21, "Q", 0.0, False),     # Hitano 470 uF Ø10x13 mm MT3608 input buffer at 21Q(+)/23Q(-) (center 22Q)
@@ -1629,7 +1629,7 @@ def gen_mb1_project(kicad: KiCad) -> None:
         ("C5",  (8.00,  5.00),  (8.00,  5.00),  0.88),
         ("U4",  (18.00, 4.00),  (18.00, 4.00),  1.00),
         ("U1",  (15.50, 14.20), (15.50, 14.20), 1.00),
-        ("J1",  (13.00, 18.45), (13.00, 18.45), 0.90),
+        ("J1",  (12.00, 18.45), (12.00, 18.45), 0.90),
         ("TP1", (20.00, 12.10), (20.00, 12.10), 0.82),
         ("C4",  (22.00, 16.00), (22.00, 16.00), 0.88),
     ]

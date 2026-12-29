@@ -372,16 +372,16 @@ def f1_stage1_seg(chunk: str) -> bool:
         if not c:
             return False
         x1, y1, x2, y2 = c
-        # Star GND main spine along Col I + C4- return (row 23) + J1 minus bridge 12R -> 11R -> 11I
+        # Star GND main spine along Col I + C4- return (row 23) + J1 minus bridge 13R -> 11R -> 11I
         x_i, y_11 = f1_rc_xy(11, "I")
-        x_r, y_12 = f1_rc_xy(12, "R")
+        x_r, y_13 = f1_rc_xy(13, "R")
         y_23 = f1_rc_xy(23, "I")[1]
         if abs(x1 - x_i) < 0.05 and abs(x2 - x_i) < 0.05:
             return True
         if min(x1, x2) >= x_i - 0.07:
             if any(abs(y1 - y) < 0.05 and abs(y2 - y) < 0.05 for y in (y_11, y_23)):
                 return True
-            if abs(x1 - x_r) < 0.05 and abs(x2 - x_r) < 0.05 and max(y1, y2) <= y_12 + 0.07:
+            if abs(x1 - x_r) < 0.05 and abs(x2 - x_r) < 0.05 and max(y1, y2) <= y_13 + 0.07:
                 return True
     return False
 
@@ -404,16 +404,16 @@ STAGES: Sequence[StageSpec] = [
     StageSpec(
         out_name="mb1-stage1.svg",
         pcb_rel="mb1-power-drives/cada-mb1-power-drives.kicad_pcb",
-        header_title="Плата MB1 — Етап 1.1: магістраль Star GND (колонка I), нижній правий ввід батареї J1 та контрольні штирі TP1, TP2",
+        header_title="Плата MB1 — Етап 1.1: магістраль Star GND (колонка I) та контрольні штирі TP1, TP2",
         right_col_letter="R",
-        keep_refs={"J1", "TP1", "TP2"},
+        keep_refs={"TP1", "TP2"},
         keep_segment_pred=f1_stage1_seg,
         keep_via_pred=lambda _: False,
     ),
     StageSpec(
         out_name="mb1-stage2.svg",
         pcb_rel="mb1-power-drives/cada-mb1-power-drives.kicad_pcb",
-        header_title="Плата MB1 — Етап 1.2: U1 (INA226), U2 (MX1508 на правому краю), U4 (MT3608 плазом), C1/C4/C5 (Ø10×13 мм) і калібрування +5,00 В на TP2",
+        header_title="Плата MB1 — Етап 1.2: U1 (INA226) із вилкою J1, U2 (MX1508), U4 (MT3608 плазом), C1/C4/C5 (Ø10×13 мм) і калібрування +5,00 В на TP2",
         right_col_letter="R",
         keep_refs={
             "U1", "U2", "U4",
