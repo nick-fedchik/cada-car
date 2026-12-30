@@ -700,8 +700,13 @@ class PerfboardBuilder:
         manual_segments: list[tuple[str, int, float, list[tuple[float, float]]]] | None = None,
         power_nets: set[str] | None = None,
         keepout_rects: list[tuple[float, float, float, float]] | None = None,
+        frozen_routes: Path | None = None,
     ) -> None:
-        """Route manual power buses + 2-layer orthogonal A* jumper router for 0 unrouted nets & 0 DRC violations."""
+        """Route manual power buses + 2-layer orthogonal A* jumper router for 0 unrouted nets & 0 DRC violations.
+
+        `frozen_routes` is a JSON list of already soldered wiring, kept verbatim so that later placement
+        changes do not reshuffle it: [net, "B"|"F", x1, y1, x2, y2] or [net, "via", x, y] in mm.
+        """
         power_nets = power_nets or {"GND", "V_SYS", "+BAT", "+5V_LOGIC", "+5V_CAM"}
 
         # Refresh footprints and pad positions after placement/flip
@@ -975,6 +980,36 @@ class PerfboardBuilder:
                         gx, gy = to_grid(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t)
                         st_set.add((lidx, gx, gy))
 
+        # Pads already reached by soldered wiring; only the remaining pads of those nets get new wires.
+        frozen_ends: dict[str, list[tuple[float, float]]] = {}
+        for nname, kind, *c in json.loads(frozen_routes.read_text()) if frozen_routes else []:
+            if kind == "via":
+                via = Via()
+                via.position = Vector2.from_xy_mm(*c)
+                via.diameter = from_mm(1.00)
+                via.drill_diameter = from_mm(0.55)
+                via.net = net_objs[nname]
+                created_items.append(via)
+                cgx, cgy = to_grid(*c)
+                for dx in range(-3, 4):
+                    for dy in range(-3, 4):
+                        if math.hypot(dx * STEP, dy * STEP) <= 0.85:
+                            via_occ[(cgx + dx, cgy + dy)] = nname
+                            occ[(0, cgx + dx, cgy + dy)] = nname
+                            occ[(1, cgx + dx, cgy + dy)] = nname
+                continue
+            x1, y1, x2, y2 = c
+            w_mm = net_wire_style(nname)[0]
+            trk = Track()
+            trk.layer = BoardLayer.BL_B_Cu if kind == "B" else BoardLayer.BL_F_Cu
+            trk.width = from_mm(w_mm)
+            trk.start = Vector2.from_xy_mm(x1, y1)
+            trk.end = Vector2.from_xy_mm(x2, y2)
+            trk.net = net_objs[nname]
+            created_items.append(trk)
+            mark_segment(0 if kind == "B" else 1, x1, y1, x2, y2, nname, w_mm)
+            frozen_ends.setdefault(nname, []).extend([(x1, y1), (x2, y2)])
+
         base_occ = dict(occ)
         base_via_occ = dict(via_occ)
         base_created = list(created_items)
@@ -1001,6 +1036,13 @@ class PerfboardBuilder:
                     connected = [to_mm_pt(gx, gy) for _, gx, gy in manual_states[nname]]
                     connected_states: set[tuple[int, int, int]] = set(manual_states[nname])
                     remaining = list(uniq_pts)
+                elif nname in frozen_ends:
+                    remaining = [
+                        p for p in uniq_pts
+                        if not any(math.hypot(p[0] - q[0], p[1] - q[1]) < 0.05 for q in frozen_ends[nname])
+                    ]
+                    connected = [p for p in uniq_pts if p not in remaining]
+                    connected_states = {(lidx, *to_grid(*p)) for p in connected for lidx in (0, 1)}
                 else:
                     connected = [uniq_pts[0]]
                     g0x, g0y = to_grid(*uniq_pts[0])
@@ -1786,7 +1828,7 @@ def gen_mb2_project(kicad: KiCad) -> None:
 
     # SHR-14 Passive Piezo Buzzer BZ1 (1-4 kHz audio only) wired continuously from U6:L6 (clear left of x=101.60!)
     r2 = sb.place("CadaCar:R_H", "R2", "100 Ом", 68.58, 157.48, fp="CadaCar:Res_THT_V_P5.08", ori=SSO.SSO_0)
-    bz1 = sb.place("CadaCar:Buzzer_Passive_2P", "BZ1", "Piezo 1-4 кГц", 88.90, 160.02, fp="CadaCar:Header_1x2_Buzzer")
+    bz1 = sb.place("CadaCar:Buzzer_Passive_2P", "BZ1", "Piezo 1-4 кГц", 88.90, 160.02, fp="CadaCar:Buzzer_Piezo_D12_P5.08")
     p_u6_bz = sb.pin(u6, "L6")
     sb.wire_chain([p_u6_bz, Vector2.from_xy_mm(62.23, to_mm(p_u6_bz.y)), Vector2.from_xy_mm(62.23, to_mm(sb.pin(r2, "1").y)), sb.pin(r2, "1")])
     sb.label("BUZZER_PWM", Vector2.from_xy_mm(95.25, to_mm(p_u6_bz.y)))
@@ -1979,8 +2021,8 @@ def gen_mb2_project(kicad: KiCad) -> None:
             "U7":  (1,  "C", 0.0, False),     # HW-127 compass 01C(VCC)..01G(DRDY), body towards row 05
             "U15": (24, "B", 0.0, False),     # Pin header 24B(VIN)..24G(XSHUT) for the off-board rear VL53L0X
             "U10": (1,  "H", 0.0, False),     # LSM6DS3 long row 01H(VIN)..07H(SAO), short row 02L..06L
-            "BZ1": (4,  "O", 0.0, False),     # 2P header for the off-board buzzer: 04O(+), 04P(GND)
-            "R2":  (8,  "K", 0.0, False),     # 100 Ohm buzzer series resistor 08K..10K
+            "BZ1": (16, "I", 180.0, False),   # Piezo buzzer under the ESP32: 16I(+), 16G(GND)
+            "R2":  (14, "L", 0.0, False),     # 100 Ohm buzzer series resistor 14L..16L
             "R4":  (18, "N", 0.0, False),     # 220 Ohm TAIL_STOP 18N..22N, lying under the ESP32 above J4
             "R5":  (18, "O", 0.0, False),     # 100 Ohm REV_WHT 18O..22O
             "R6":  (18, "P", 0.0, False),     # 220 Ohm TURN_RL 18P..22P
@@ -1994,6 +2036,7 @@ def gen_mb2_project(kicad: KiCad) -> None:
     pb.route_all_nets(
         power_nets={"GND", "+3V3", "+5V_LOGIC", "ESP_VIN"},
         keepout_rects=[(xr_ant - 1.1, yr14 - 1.2, pb.x_max, yr22 + 1.2)],
+        frozen_routes=proj_dir / "frozen-routes.json",
     )
     pb.export_3d_wiring_to_carrier("Perfboard_FR4_MB2")
     pb.build_mirrored_bottom_panel_on_sheet()

@@ -455,7 +455,7 @@ STAGES: Sequence[StageSpec] = [
     StageSpec(
         out_name="mb2-stage2.svg",
         pcb_rel="mb2-esp32-sensors/cada-mb2-esp32-sensors.kicad_pcb",
-        header_title="Плата MB2 — Етап 2.2: навігація U7 (HW-127), U10 (LSM6DS3), штирі U15 (виносний VL53L0X_R), кормовий OLED U19 (24H..24K), колодка зумера BZ1 (04O..04P) + R2 та світло J4 (24M..24Q) + R4..R7",
+        header_title="Плата MB2 — Етап 2.2: навігація U7 (HW-127), U10 (LSM6DS3), штирі U15 (виносний VL53L0X_R), кормовий OLED U19 (24H..24K), зумер BZ1 (16G..16I) + R2 (14L..16L) під ESP32 та світло J4 (24M..24Q) + R4..R7",
         right_col_letter="R",
         keep_refs={
             "R3", "JP1", "TP4", "C8", "C9", "U6", "XP1", "XP2",

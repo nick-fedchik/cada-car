@@ -499,11 +499,12 @@ def build_component_3d_models() -> Dict[str, str]:
     _add_pls_post(vb, 0.0, -P)
     reg("Jumper_1x2_V", vb)
 
-    # 1x2 header for the off-board buzzer BZ1: pin 1 (+) at (0,0), pin 2 (GND) at (P,0)
+    # Piezo buzzer BZ1 under the ESP32: pin 1 (+) at (0,0), pin 2 (GND) at (2P,0)
     vb = VrmlBuilder()
-    _add_pls_post(vb, 0.0, 0.0)
-    _add_pls_post(vb, P, 0.0)
-    reg("Header_1x2_Buzzer", vb)
+    vb.add_cylinder_z(P, 0.0, 0.2, 8.0, 6.3, CLR_IC_BLACK, shininess=0.25, n_sides=28)
+    _add_solder_joint_bottom(vb, 0.0, 0.0)
+    _add_solder_joint_bottom(vb, 2 * P, 0.0)
+    reg("Buzzer_Piezo_D12_P5.08", vb)
 
     # 4. Right-angle shrouded IDC 2x8 XP1 (03Q..10R, +X) & v2.0 2x5 XP1 on LEFT edge (06A..10B, mouth facing -X)
     vb = VrmlBuilder()

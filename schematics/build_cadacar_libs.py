@@ -1533,16 +1533,15 @@ def build_footprint_library() -> None:
         descr="1x5 2.54 mm HW-127 compass socket (VCC-GND-SCL-SDA-DRDY)",
     )
     write_footprint(
-        "Header_1x2_Buzzer", "BZ",
-        (-1.1, -1.3, P + 1.1, 1.5),
+        "Buzzer_Piezo_D12_P5.08", "BZ",
+        (P - 6.3, -6.3, P + 6.3, 6.3),
         [
-            ("1", 0.0, 0.0, "rect", 1.55, 0.90),
-            ("2", P, 0.0, "circle", 1.55, 0.90),
+            ("1", 0.0, 0.0, "rect", 1.6, 0.95),
+            ("2", 2 * P, 0.0, "circle", 1.6, 0.95),
         ],
-        height_mm=8.5, gap_mm=0.0, color=(0.14, 0.15, 0.18, 1.0),
-        ref_pos=(0.5 * P, 2.35),
-        crtyd_rect=(-1.0, -1.0, P + 1.0, 1.0),
-        descr="1x2 2.54 mm header for the off-board passive piezo buzzer (pin 1 +, pin 2 GND)",
+        height_mm=8.0, gap_mm=0.0, color=(0.14, 0.15, 0.18, 1.0),
+        ref_pos=(P, 2.35),
+        descr="Passive piezo buzzer D <= 12.6 mm, height <= 8 mm, pitch 5.0 mm, soldered under the ESP32 (pin 1 +, pin 2 GND)",
     )
     write_footprint(
         "Header_1x5_Rear_Light", "J",

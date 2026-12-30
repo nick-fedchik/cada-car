@@ -23,7 +23,7 @@ enum {
     CADA_PIN_TURN_RL     = 14, /* 13G -> R6 -> HL7 */
     CADA_PIN_TURN_RR     = 23, /* 23Q -> R7 -> HL8 */
 
-    CADA_PIN_BUZZER      = 32, /* 13L -> R2 -> BZ1 socket */
+    CADA_PIN_BUZZER      = 32, /* 13L -> R2 -> BZ1 piezo */
 
     CADA_PIN_I2C_SDA     = 21, /* 23M */
     CADA_PIN_I2C_SCL     = 22, /* 23P */
