@@ -16,6 +16,7 @@
 
 typedef struct {
     uint16_t ina_regs[256];
+    uint8_t  ina_addr;
     uint8_t  vl53_addr[2];
     bool     xshut_high[2];
     uint32_t delay_calls;
@@ -34,7 +35,7 @@ static uint8_t active_vl53_index(const mock_i2c_ctx_t *m, uint8_t dev_addr) {
 
 static bool mock_i2c_write(void *ctx, uint8_t dev_addr, const uint8_t *data, size_t len) {
     mock_i2c_ctx_t *m = (mock_i2c_ctx_t *)ctx;
-    if (dev_addr == CADA_I2C_ADDR_INA226 && len == 3u) {
+    if (dev_addr == m->ina_addr && len == 3u) {
         m->ina_regs[data[0]] = (uint16_t)(((uint16_t)data[1] << 8) | data[2]);
         return true;
     }
@@ -54,7 +55,7 @@ static bool mock_i2c_write_read(void *ctx, uint8_t dev_addr,
         m->fail_next_read = false;
         return false;
     }
-    if (dev_addr == CADA_I2C_ADDR_INA226 && tx_len == 1u && rx_len == 2u) {
+    if (dev_addr == m->ina_addr && tx_len == 1u && rx_len == 2u) {
         const uint16_t v = m->ina_regs[tx[0]];
         rx[0] = (uint8_t)(v >> 8);
         rx[1] = (uint8_t)(v & 0xFFu);
@@ -93,6 +94,7 @@ static void mock_delay_us(void *ctx, uint32_t us) {
 static void test_i2c_drivers(void) {
     mock_i2c_ctx_t m;
     memset(&m, 0, sizeof(m));
+    m.ina_addr = CADA_I2C_ADDR_INA226;
     m.ina_regs[CADA_INA226_REG_MANUF_ID] = CADA_INA226_MANUF_TI;
     m.ina_regs[CADA_INA226_REG_DIE_ID]   = CADA_INA226_DIE_ID_VAL;
 
@@ -121,6 +123,14 @@ static void test_i2c_drivers(void) {
     assert(m.ina_regs[CADA_INA226_REG_CALIBRATION] == 512u);
     assert(m.ina_regs[CADA_INA226_REG_ALERT_LIMIT] == 32000u);
     assert((m.ina_regs[CADA_INA226_REG_MASK_ENABLE] & 0x8000u) != 0u);
+
+    /* Module without A0 bridge: found at 0x40 */
+    m.ina_addr = CADA_I2C_ADDR_INA226_NOBRIDGE;
+    cada_ina226_cfg_t cfg40 = { .i2c_addr = CADA_I2C_ADDR_INA226 };
+    assert(cada_ina226_init(&bus, &cfg40));
+    assert(cfg40.i2c_addr == CADA_I2C_ADDR_INA226_NOBRIDGE);
+    m.ina_addr = CADA_I2C_ADDR_INA226;
+    m.scl_recover_calls = 0u;
 
     /* Simulate 3850 mV (3080 LSB * 1.25 mV) and -240 mA inductive charging (-2400 LSB * 0.1 mA) */
     m.ina_regs[CADA_INA226_REG_BUS_VOLT]   = 3080u;
@@ -162,6 +172,38 @@ static void test_i2c_drivers(void) {
     assert(strstr(oled[0], "ARMED") != NULL);
     assert(strstr(oled[1], "3.78V") != NULL || strstr(oled[1], "3780") != NULL);
     assert(strstr(oled[1], "-195") != NULL || strstr(oled[2], "-195") != NULL);
+}
+
+static uint8_t g_oled_ram[8][128];
+static uint8_t g_oled_page, g_oled_col;
+
+static bool oled_mock_write(void *ctx, uint8_t addr, const uint8_t *data, size_t len) {
+    (void)ctx;
+    assert(addr == CADA_I2C_ADDR_SSD1306);
+    if (len == 4u && data[0] == 0x00u && (data[1] & 0xF0u) == 0xB0u) {
+        g_oled_page = data[1] & 0x07u;
+        g_oled_col = (uint8_t)((data[2] & 0x0Fu) | ((data[3] & 0x0Fu) << 4u));
+    } else if (data[0] == 0x40u) {
+        assert((size_t)g_oled_col + len - 1u <= 128u);
+        memcpy(&g_oled_ram[g_oled_page][g_oled_col], &data[1], len - 1u);
+    }
+    return true;
+}
+
+static void test_ssd1306_chunked_render(void) {
+    const cada_i2c_bus_t bus = {.write_bytes = oled_mock_write};
+    memset(g_oled_ram, 0xFF, sizeof(g_oled_ram));
+    assert(cada_ssd1306_init(&bus));
+    assert(g_oled_ram[7][127] == 0u); /* power-on garbage cleared */
+
+    /* The 6th character straddles the first two 32-column chunks */
+    const char lines[4][22] = {"", "     1", "", ""};
+    for (uint8_t c = 0u; c < CADA_SSD1306_CHUNKS; ++c) {
+        assert(cada_ssd1306_write_chunk(&bus, lines, c));
+    }
+    static const uint8_t one[5] = {0x00, 0x42, 0x7F, 0x40, 0x00};
+    assert(memcmp(&g_oled_ram[2][30], one, sizeof(one)) == 0);
+    assert(!cada_ssd1306_write_chunk(&bus, lines, CADA_SSD1306_CHUNKS));
 }
 
 static void test_int8_surface_ml_golden_vectors(void) {
@@ -514,6 +556,7 @@ static void test_rear_lights(void) {
 
 int main(void) {
     test_i2c_drivers();
+    test_ssd1306_chunked_render();
     test_int8_surface_ml_golden_vectors();
     test_guard_coincidence_and_servo_blanking();
     test_inductive_docking_lifecycle();

@@ -19,6 +19,7 @@ enum {
     CADA_I2C_ADDR_SSD1306      = 0x3Cu,
     CADA_I2C_ADDR_HDC1080      = 0x40u,
     CADA_I2C_ADDR_INA226       = 0x41u, /* A0 bridged to VS on Board #1 */
+    CADA_I2C_ADDR_INA226_NOBRIDGE = 0x40u, /* shares the address with HDC1080 */
     CADA_I2C_ADDR_LSM6DS3      = 0x6Au
 };
 
@@ -97,6 +98,15 @@ void cada_ssd1306_format_status(char out_lines[4][22],
                                 uint16_t vsys_mv,
                                 int16_t isys_ma,
                                 int8_t rssi_dbm);
+
+/* One screen refresh = 4 text lines x 4 horizontal parts */
+#define CADA_SSD1306_CHUNKS 16u
+
+/* Configure a 128x64 SSD1306 and clear it; false if the panel does not answer */
+bool cada_ssd1306_init(const cada_i2c_bus_t *bus);
+
+/* Send 32 columns of one text line (< 1 ms at 400 kHz); chunk is 0..CADA_SSD1306_CHUNKS-1 */
+bool cada_ssd1306_write_chunk(const cada_i2c_bus_t *bus, const char lines[4][22], uint8_t chunk);
 
 #ifdef __cplusplus
 }

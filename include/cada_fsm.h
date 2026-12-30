@@ -12,6 +12,9 @@ enum {
     CADA_VSYS_CUTOFF_MV         = 3150u, /* < 3.15 V cutoff threshold */
     CADA_VSYS_DEBOUNCE_MS       = 100u,  /* > 100 ms undervoltage triggers FAULT_LOCKOUT */
     CADA_OC_THRESHOLD_MA        = 800,   /* >= 0.80 A shunt overcurrent threshold */
+    CADA_OC_INRUSH_MS           = 200u,  /* motor start allowance: trips only when held > 200 ms */
+    /* INA_ALERT limit. R100 shunt full scale is ~0.82 A, so it never asserts with this shunt */
+    CADA_OC_HW_ALERT_MA         = 1000u,
     CADA_RAMP_UP_SLEW_PER_S     = 2500,  /* 250 %/s = 2500 permille/s (400 ms 0->100%, 240 ms 0->60%) */
     CADA_RAMP_DOWN_SLEW_PER_S   = 5000,  /* 500 %/s = 5000 permille/s (200 ms 100%->0%) */
     CADA_MIN_OBSTACLE_MM        = 180u,  /* VL53L0X admission barrier distance */
@@ -74,6 +77,7 @@ typedef struct {
     uint32_t             telem_seq;
 
     uint32_t             undervolt_accum_ms;
+    uint32_t             overcurrent_accum_ms;
     uint32_t             steer_active_ms;
     int16_t              last_steer_sign;
 

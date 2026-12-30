@@ -286,6 +286,37 @@ static void test_tc_poc_02_03_deadman_and_no_autorestart(void) {
     CHECK(fsm.state == CADA_STATE_RAMP_UP);
 }
 
+static void test_overcurrent_inrush_window(void) {
+    cada_fsm_t fsm;
+    cada_fsm_init(&fsm, 0u);
+    cada_board_sensors_t s = healthy_sensors(0u);
+    cada_fsm_step(&fsm, &s);
+
+    /* Two 200 ms bursts separated by a normal sample must not trip; the window restarts */
+    uint32_t t = 0u;
+    for (int burst = 0; burst < 2; ++burst) {
+        for (int i = 0; i < 20; ++i) {
+            t += 10u;
+            s = healthy_sensors(t);
+            s.isys_ma = 819; /* R100 shunt saturated */
+            cada_fsm_step(&fsm, &s);
+        }
+        CHECK(fsm.state == CADA_STATE_DISARMED);
+        t += 10u;
+        s = healthy_sensors(t);
+        cada_fsm_step(&fsm, &s);
+    }
+
+    for (int i = 0; i < 21; ++i) {
+        t += 10u;
+        s = healthy_sensors(t);
+        s.isys_ma = 819;
+        cada_fsm_step(&fsm, &s);
+    }
+    CHECK(fsm.state == CADA_STATE_FAULT_LOCKOUT);
+    CHECK((fsm.fault_flags & CADA_FAULT_OVERCURRENT) != 0u);
+}
+
 static void test_tc_poc_04_05_overcurrent_undervolt_and_gate(void) {
     cada_fsm_t fsm;
     uint32_t seq = 0u;
@@ -463,6 +494,7 @@ int main(void) {
     test_crc_and_wire_codec();
     test_tc_poc_01_nominal_cycle_and_slew();
     test_tc_poc_02_03_deadman_and_no_autorestart();
+    test_overcurrent_inrush_window();
     test_tc_poc_04_05_overcurrent_undervolt_and_gate();
     test_handoff_and_large_dt_clamp();
     printf("ALL CADA PROTO & FSM UNIT TESTS PASSED\n");

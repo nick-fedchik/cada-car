@@ -335,8 +335,14 @@ void cada_fsm_step(cada_fsm_t *fsm, const cada_board_sensors_t *sensors) {
         return;
     }
 
-    /* Barrier 2: Hardware INA_ALERT or shunt current >= 0.80 A */
-    if (sensors->ina_alert_low || abs_i32(sensors->isys_ma) >= CADA_OC_THRESHOLD_MA) {
+    /* Barrier 2: Hardware INA_ALERT (immediate) or shunt current >= 0.80 A held > 200 ms */
+    if (abs_i32(sensors->isys_ma) >= CADA_OC_THRESHOLD_MA) {
+        fsm->overcurrent_accum_ms += (dt_ms > 1000u) ? 1000u : dt_ms;
+    } else {
+        fsm->overcurrent_accum_ms = 0u;
+    }
+    if (sensors->ina_alert_low || fsm->overcurrent_accum_ms > CADA_OC_INRUSH_MS) {
+        fsm->overcurrent_accum_ms = 0u;
         enter_fault_lockout(fsm, CADA_FAULT_OVERCURRENT);
         return;
     }

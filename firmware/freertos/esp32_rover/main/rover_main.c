@@ -95,7 +95,7 @@ void cada_rover_runtime_init(cada_rover_runtime_t *rt, uint32_t now_ms) {
     rt->ina_cfg.i2c_addr = CADA_I2C_ADDR_INA226;
     rt->ina_cfg.shunt_mohm = 100u;
     rt->ina_cfg.current_lsb_ua = 100u;
-    rt->ina_cfg.alert_limit_ma = (uint16_t)CADA_OC_THRESHOLD_MA;
+    rt->ina_cfg.alert_limit_ma = (uint16_t)CADA_OC_HW_ALERT_MA;
 }
 
 void cada_rover_latch_overcurrent_isr(cada_rover_runtime_t *rt) {
@@ -369,6 +369,27 @@ static void core1_realtime_task(void *arg) {
 
     const bool ina_ok = cada_ina226_init(&bus, &g_rover.ina_cfg);
     const bool vl53_ok = cada_vl53l0x_assign_rear_address(&bus, CADA_I2C_ADDR_VL53L0X_REAR);
+    bool oled_ok = cada_ssd1306_init(&bus);
+    uint8_t oled_fails = 0u;
+    char oled_lines[4][22] = {{0}};
+
+    /* Boot-time bus inventory for wiring checks over the USB console */
+    ESP_LOGI(TAG, "I2C idle levels: SDA %d, SCL %d (both must be 1)",
+             gpio_get_level((gpio_num_t)CADA_PIN_I2C_SDA),
+             gpio_get_level((gpio_num_t)CADA_PIN_I2C_SCL));
+    for (uint8_t addr = 0x08u; addr < 0x78u; ++addr) {
+        const uint8_t zero = 0x00u;
+        const esp_err_t err = i2c_master_write_to_device(I2C_NUM_0, addr, &zero, 1u,
+                                                         pdMS_TO_TICKS(4));
+        if (err == ESP_OK) {
+            ESP_LOGI(TAG, "I2C device at 0x%02X", addr);
+        } else if (err == ESP_ERR_TIMEOUT) {
+            /* A stuck bus would otherwise outlast the 300 ms task watchdog */
+            ESP_LOGE(TAG, "I2C bus stuck, scan stopped at 0x%02X", addr);
+            break;
+        }
+    }
+    ESP_LOGI(TAG, "INA226 %d, rear ToF %d, OLED %d", ina_ok, vl53_ok, oled_ok);
 
     cada_cam_uart_parser_t cam_parser;
     cada_cam_uart_parser_init(&cam_parser);
@@ -419,7 +440,8 @@ static void core1_realtime_task(void *arg) {
         if (vl53_ok && (slow_poll_tick % 10u) == 0u) { /* 20 Hz ToF polling */
             cached_rear_mm = poll_vl53l0x_range_mm(&bus, CADA_I2C_ADDR_VL53L0X_REAR);
         }
-        if ((slow_poll_tick % 100u) == 0u) { /* 2 Hz HDC1080 battery temperature check */
+        /* 2 Hz HDC1080 battery temperature check; skipped when INA226 occupies 0x40 */
+        if (g_rover.ina_cfg.i2c_addr != CADA_I2C_ADDR_HDC1080 && (slow_poll_tick % 100u) == 0u) {
             if (!hdc_triggered) {
                 const uint8_t trig_t = 0x00u;
                 hdc_triggered = esp_i2c_write(NULL, CADA_I2C_ADDR_HDC1080, &trig_t, 1u);
@@ -435,10 +457,24 @@ static void core1_realtime_task(void *arg) {
         }
         sens.range_front_mm = CADA_RANGE_UNAVAILABLE; /* TODO(SW-11): range frames from ESP32-CAM */
         sens.range_rear_mm = cached_rear_mm;
+        sens.oled_ok = oled_ok;
 
         cada_telem_frame_t tlm;
         cada_rover_core1_step(&g_rover, &sens, &tlm);
         apply_ledc_pwm(&g_rover.last_pwm);
+
+        /* One OLED chunk every 25 ms, offset from the ToF tick: full screen in 400 ms */
+        if (oled_ok && (slow_poll_tick % 5u) == 3u) {
+            const uint8_t chunk = (uint8_t)((slow_poll_tick / 5u) % CADA_SSD1306_CHUNKS);
+            if (chunk == 0u) {
+                cada_ssd1306_format_status(oled_lines, tlm.fsm_state, tlm.fault_flags,
+                                           tlm.vsys_mv, tlm.isys_ma, tlm.rssi_dbm);
+            }
+            /* Give up on a lost panel; re-init is too slow for this loop, so it needs a reset */
+            oled_fails = cada_ssd1306_write_chunk(&bus, (const char (*)[22])oled_lines, chunk)
+                             ? 0u : (uint8_t)(oled_fails + 1u);
+            oled_ok = oled_fails < 3u;
+        }
         cada_rear_lights_t lights;
         cada_rover_rear_lights(&g_rover.fsm, now_ms, &lights);
         apply_rear_lights(&lights);
@@ -617,8 +653,9 @@ void app_main(void) {
     };
     ESP_ERROR_CHECK(ledc_timer_config(&tmr));
 
+    /* Drive pins are swapped: with M1 as installed on J2, IN2 moves the car forward */
     const int pwm_pins[4] = {
-        CADA_PIN_DRV_IN1, CADA_PIN_DRV_IN2, CADA_PIN_STR_IN3, CADA_PIN_STR_IN4
+        CADA_PIN_DRV_IN2, CADA_PIN_DRV_IN1, CADA_PIN_STR_IN3, CADA_PIN_STR_IN4
     };
     for (int ch = 0; ch < 4; ++ch) {
         const ledc_channel_config_t ch_cfg = {

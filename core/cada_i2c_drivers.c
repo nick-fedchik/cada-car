@@ -64,6 +64,14 @@ uint16_t cada_ina226_compute_sol_limit(uint16_t shunt_mohm, uint16_t alert_limit
     return (raw > 0x7FFFu) ? 0x7FFFu : (uint16_t)raw;
 }
 
+static bool ina226_identify(const cada_i2c_bus_t *bus, uint8_t addr) {
+    uint16_t manuf = 0u;
+    uint16_t die = 0u;
+    return i2c_read_reg16_be(bus, addr, CADA_INA226_REG_MANUF_ID, &manuf) &&
+           i2c_read_reg16_be(bus, addr, CADA_INA226_REG_DIE_ID, &die) &&
+           manuf == CADA_INA226_MANUF_TI && (die & 0xFFF0u) == CADA_INA226_DIE_ID_VAL;
+}
+
 bool cada_ina226_init(const cada_i2c_bus_t *bus, cada_ina226_cfg_t *cfg) {
     if (bus == NULL || bus->write_bytes == NULL || bus->write_read == NULL || cfg == NULL) {
         return false;
@@ -81,14 +89,13 @@ bool cada_ina226_init(const cada_i2c_bus_t *bus, cada_ina226_cfg_t *cfg) {
         cfg->alert_limit_ma = 800u; /* 0.80 A overcurrent hardware cutoff */
     }
 
-    uint16_t manuf = 0u;
-    uint16_t die = 0u;
-    if (!i2c_read_reg16_be(bus, cfg->i2c_addr, CADA_INA226_REG_MANUF_ID, &manuf) ||
-        !i2c_read_reg16_be(bus, cfg->i2c_addr, CADA_INA226_REG_DIE_ID, &die)) {
-        return false;
-    }
-    if (manuf != CADA_INA226_MANUF_TI || (die & 0xFFF0u) != CADA_INA226_DIE_ID_VAL) {
-        return false;
+    if (!ina226_identify(bus, cfg->i2c_addr)) {
+        /* Module without the A0 -> VS solder bridge answers at 0x40 */
+        if (cfg->i2c_addr != CADA_I2C_ADDR_INA226 ||
+            !ina226_identify(bus, CADA_I2C_ADDR_INA226_NOBRIDGE)) {
+            return false;
+        }
+        cfg->i2c_addr = CADA_I2C_ADDR_INA226_NOBRIDGE;
     }
 
     cfg->cal_reg = cada_ina226_compute_cal(cfg->shunt_mohm, cfg->current_lsb_ua);
@@ -245,6 +252,101 @@ static const char *state_short_name(uint8_t st) {
         case CADA_STATE_FAULT_LOCKOUT: return "FAULT";
         default:                       return "UNKN";
     }
+}
+
+/* 5x7 column glyphs, bit 0 = top pixel */
+static const uint8_t *ssd1306_glyph(char c) {
+    static const uint8_t digits[10][5] = {
+        {0x3E, 0x51, 0x49, 0x45, 0x3E}, {0x00, 0x42, 0x7F, 0x40, 0x00},
+        {0x42, 0x61, 0x51, 0x49, 0x46}, {0x21, 0x41, 0x45, 0x4B, 0x31},
+        {0x18, 0x14, 0x12, 0x7F, 0x10}, {0x27, 0x45, 0x45, 0x45, 0x39},
+        {0x3C, 0x4A, 0x49, 0x49, 0x30}, {0x01, 0x71, 0x09, 0x05, 0x03},
+        {0x36, 0x49, 0x49, 0x49, 0x36}, {0x06, 0x49, 0x49, 0x29, 0x1E}
+    };
+    static const uint8_t letters[26][5] = {
+        {0x7E, 0x11, 0x11, 0x11, 0x7E}, {0x7F, 0x49, 0x49, 0x49, 0x36},
+        {0x3E, 0x41, 0x41, 0x41, 0x22}, {0x7F, 0x41, 0x41, 0x22, 0x1C},
+        {0x7F, 0x49, 0x49, 0x49, 0x41}, {0x7F, 0x09, 0x09, 0x09, 0x01},
+        {0x3E, 0x41, 0x49, 0x49, 0x7A}, {0x7F, 0x08, 0x08, 0x08, 0x7F},
+        {0x00, 0x41, 0x7F, 0x41, 0x00}, {0x20, 0x40, 0x41, 0x3F, 0x01},
+        {0x7F, 0x08, 0x14, 0x22, 0x41}, {0x7F, 0x40, 0x40, 0x40, 0x40},
+        {0x7F, 0x02, 0x0C, 0x02, 0x7F}, {0x7F, 0x04, 0x08, 0x10, 0x7F},
+        {0x3E, 0x41, 0x41, 0x41, 0x3E}, {0x7F, 0x09, 0x09, 0x09, 0x06},
+        {0x3E, 0x41, 0x51, 0x21, 0x5E}, {0x7F, 0x09, 0x19, 0x29, 0x46},
+        {0x46, 0x49, 0x49, 0x49, 0x31}, {0x01, 0x01, 0x7F, 0x01, 0x01},
+        {0x3F, 0x40, 0x40, 0x40, 0x3F}, {0x1F, 0x20, 0x40, 0x20, 0x1F},
+        {0x3F, 0x40, 0x38, 0x40, 0x3F}, {0x63, 0x14, 0x08, 0x14, 0x63},
+        {0x07, 0x08, 0x70, 0x08, 0x07}, {0x61, 0x51, 0x49, 0x45, 0x43}
+    };
+    static const uint8_t blank[5] = {0x00, 0x00, 0x00, 0x00, 0x00};
+    static const uint8_t plus[5] = {0x08, 0x08, 0x3E, 0x08, 0x08};
+    static const uint8_t minus[5] = {0x08, 0x08, 0x08, 0x08, 0x08};
+    static const uint8_t dot[5] = {0x00, 0x60, 0x60, 0x00, 0x00};
+    static const uint8_t colon[5] = {0x00, 0x36, 0x36, 0x00, 0x00};
+
+    if (c >= '0' && c <= '9') return digits[c - '0'];
+    if (c >= 'A' && c <= 'Z') return letters[c - 'A'];
+    if (c >= 'a' && c <= 'z') return letters[c - 'a'];
+    if (c == '+') return plus;
+    if (c == '-') return minus;
+    if (c == '.') return dot;
+    if (c == ':') return colon;
+    return blank;
+}
+
+static bool ssd1306_send_columns(const cada_i2c_bus_t *bus, uint8_t page, uint8_t col,
+                                 const uint8_t *data40) {
+    const uint8_t pos[4] = {
+        0x00u, (uint8_t)(0xB0u | page), (uint8_t)(col & 0x0Fu), (uint8_t)(0x10u | (col >> 4u))
+    };
+    return bus->write_bytes(bus->ctx, CADA_I2C_ADDR_SSD1306, pos, sizeof(pos)) &&
+           bus->write_bytes(bus->ctx, CADA_I2C_ADDR_SSD1306, data40, 33u);
+}
+
+bool cada_ssd1306_init(const cada_i2c_bus_t *bus) {
+    static const uint8_t setup[] = {
+        0x00u,                      /* command stream */
+        0xAEu, 0xD5u, 0x80u, 0xA8u, 0x3Fu, 0xD3u, 0x00u, 0x40u,
+        0x8Du, 0x14u,               /* internal charge pump */
+        0x20u, 0x02u,               /* page addressing */
+        0xA1u, 0xC8u,               /* upright with the pin header on top */
+        0xDAu, 0x12u, 0x81u, 0x7Fu, 0xD9u, 0xF1u, 0xDBu, 0x40u, 0xA4u, 0xA6u, 0xAFu
+    };
+    if (bus == NULL || bus->write_bytes == NULL ||
+        !bus->write_bytes(bus->ctx, CADA_I2C_ADDR_SSD1306, setup, sizeof(setup))) {
+        return false;
+    }
+    const uint8_t zeros[33] = {0x40u};
+    for (uint8_t page = 0u; page < 8u; ++page) {
+        for (uint8_t part = 0u; part < 4u; ++part) {
+            if (!ssd1306_send_columns(bus, page, (uint8_t)(part * 32u), zeros)) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+bool cada_ssd1306_write_chunk(const cada_i2c_bus_t *bus, const char lines[4][22], uint8_t chunk) {
+    if (bus == NULL || bus->write_bytes == NULL || lines == NULL || chunk >= CADA_SSD1306_CHUNKS) {
+        return false;
+    }
+    const uint8_t line = (uint8_t)(chunk / 4u);
+    const uint8_t first_col = (uint8_t)((chunk % 4u) * 32u);
+    size_t len = 0u;
+    while (len < 21u && lines[line][len] != '\0') {
+        ++len;
+    }
+
+    uint8_t data[33] = {0x40u};
+    for (uint8_t i = 0u; i < 32u; ++i) {
+        const uint8_t col = (uint8_t)(first_col + i);
+        const size_t ch = col / 6u;
+        const uint8_t x = (uint8_t)(col % 6u);
+        data[i + 1u] = (ch < len && x < 5u) ? ssd1306_glyph(lines[line][ch])[x] : 0u;
+    }
+    /* Text lines occupy every other page for spacing */
+    return ssd1306_send_columns(bus, (uint8_t)(line * 2u), first_col, data);
 }
 
 void cada_ssd1306_format_status(char out_lines[4][22],
