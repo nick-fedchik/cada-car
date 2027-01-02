@@ -7,8 +7,8 @@ enum {
     /* MX1508 U2 on MB1, 20 kHz LEDC PWM through XP1:1..4 */
     CADA_PIN_DRV_IN1     = 25, /* 13J -> XP1:4 -> U2 IN1 (260SC forward) */
     CADA_PIN_DRV_IN2     = 26, /* 13I -> XP1:3 -> U2 IN2 (260SC reverse) */
-    CADA_PIN_STR_IN3     = 27, /* 13H -> XP1:2 -> U2 IN3 (F130 steer left) */
-    CADA_PIN_STR_IN4     = 33, /* 13K -> XP1:1 -> U2 IN4 (F130 steer right) */
+    CADA_PIN_STR_IN3     = 27, /* 13H -> XP1:2 -> U2 IN3 (F130; steers right as installed) */
+    CADA_PIN_STR_IN4     = 33, /* 13K -> XP1:1 -> U2 IN4 (F130; steers left as installed) */
 
     /* Input-only pins */
     CADA_PIN_INA_ALERT   = 34, /* 13N <- XP1:6 <- INA226 ALE, external 10 kOhm R3 */

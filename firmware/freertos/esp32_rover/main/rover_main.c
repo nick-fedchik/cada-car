@@ -653,9 +653,10 @@ void app_main(void) {
     };
     ESP_ERROR_CHECK(ledc_timer_config(&tmr));
 
-    /* Drive pins are swapped: with M1 as installed on J2, IN2 moves the car forward */
+    /* Both pin pairs are swapped to match the motors as plugged into J2 and J3:
+       IN2 moves the car forward, IN3 steers right. */
     const int pwm_pins[4] = {
-        CADA_PIN_DRV_IN2, CADA_PIN_DRV_IN1, CADA_PIN_STR_IN3, CADA_PIN_STR_IN4
+        CADA_PIN_DRV_IN2, CADA_PIN_DRV_IN1, CADA_PIN_STR_IN4, CADA_PIN_STR_IN3
     };
     for (int ch = 0; ch < 4; ++ch) {
         const ledc_channel_config_t ch_cfg = {
